@@ -35,6 +35,8 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlError>
+#include <QQmlExpression>
+#include <QQuickWindow>
 #include <QSet>
 #include <QString>
 #include <QStringList>
@@ -45,7 +47,6 @@
 #include <QVariantList>
 #include <QVariantMap>
 
-#include <cstdio>
 #include <exception>
 #include <future>
 #include <memory>
@@ -55,10 +56,7 @@
 namespace {
 
     bool check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "settings-gui C++ backend/bridge behavior must hold", location);
-        }
-        return condition;
+        return ::check(name, condition, "settings-gui C++ backend/bridge behavior must hold", location);
     }
 
     QVariant unwrapMockDbusValue(const QVariant& value);
@@ -672,6 +670,152 @@ namespace {
         check("importBackup restored custom dictionary word", !backend.filterWords(QStringLiteral("lotusbackuptest"), 10).isEmpty());
     }
 
+    void testOverlayDialogLayer(I18nBridge& i18n, ThemeBridge& theme, SettingsBackend& backend) {
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral("qrc:/lotus/qml"));
+        engine.rootContext()->setContextProperty(QStringLiteral("I18n"), &i18n);
+        engine.rootContext()->setContextProperty(QStringLiteral("Theme"), &theme);
+        engine.rootContext()->setContextProperty(QStringLiteral("Backend"), &backend);
+
+        QQmlComponent component(&engine);
+        component.setData(R"QML(
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Window
+
+Window {
+    id: win
+    width: 900
+    height: 700
+    visible: true
+
+    property var dialogItem: null
+    property var dialogDropdown: null
+
+    function findDropdown(item) {
+        if (!item)
+            return null
+        if (typeof item.openDropdownMenu === "function" && typeof item.selectCurrent === "function")
+            return item
+        const kids = item.children || []
+        for (let i = 0; i < kids.length; i++) {
+            const found = findDropdown(kids[i])
+            if (found)
+                return found
+        }
+        return null
+    }
+
+    function isFocusInDropdown() {
+        let item = win.activeFocusItem
+        while (item) {
+            if (item === dialogDropdown)
+                return true
+            item = item.parent
+        }
+        return false
+    }
+
+    function isAttached() {
+        return dialogItem !== null && String(dialogItem.parent).startsWith("QQuickOverlay")
+    }
+
+    function isFocusInside() {
+        let item = win.activeFocusItem
+        while (item) {
+            if (item === dialogItem)
+                return true
+            item = item.parent
+        }
+        return false
+    }
+
+    Rectangle {
+        id: opener
+        width: 10
+        height: 10
+        focus: true
+        activeFocusOnTab: true
+    }
+
+    function focusOpener() {
+        opener.forceActiveFocus()
+    }
+
+    function openerHasFocus() {
+        return opener.activeFocus
+    }
+
+    Loader {
+        anchors.fill: parent
+        source: "qrc:/lotus/qml/dialogs/AddKeymapDialog.qml"
+        onLoaded: {
+            win.dialogItem = item
+            win.dialogDropdown = win.findDropdown(item.contentItem ? item.contentItem : item)
+        }
+    }
+}
+)QML",
+                          QUrl());
+
+        std::unique_ptr<QObject> rootObject(component.create());
+        if (!rootObject) {
+            for (const QQmlError& error : component.errors()) {
+                qWarning() << error.toString();
+            }
+            reportFailure("keymap dialog page loads", "a window is created", "component creation failed", "the dialog layering cannot be exercised");
+            return;
+        }
+        auto* window = qobject_cast<QQuickWindow*>(rootObject.get());
+        if (window == nullptr) {
+            reportFailure("keymap dialog page loads", "a window", "created object is not a window", "the dialog layering cannot be exercised");
+            return;
+        }
+
+        QCoreApplication::processEvents();
+        const auto eval = [&engine, window](const QString& code) {
+            QQmlExpression expression(engine.rootContext(), window, code);
+            return expression.evaluate();
+        };
+        const bool attached = eval(QStringLiteral("dialogItem !== null && String(dialogItem.parent).startsWith('QQuickOverlay')")).toBool();
+        check("page dialog attaches to the window overlay", attached);
+
+        auto* dialog = window->property("dialogItem").value<QObject*>();
+        check("keymap dialog is created by the loader", dialog != nullptr);
+        if (dialog == nullptr) {
+            return;
+        }
+
+        QMetaObject::invokeMethod(window, "focusOpener");
+        QCoreApplication::processEvents();
+        check("the page control owns the focus before the dialog opens", eval(QStringLiteral("openerHasFocus()")).toBool());
+
+        QMetaObject::invokeMethod(dialog, "open");
+        QCoreApplication::processEvents();
+
+        const bool focusInside =
+            eval(QStringLiteral("(function() { let item = activeFocusItem; while (item) { if (item === dialogItem) return true; item = item.parent } return false })()")).toBool();
+        check("opening the keymap dialog focuses a field inside it", focusInside);
+
+        const bool hasDropdown = eval(QStringLiteral("dialogDropdown !== null")).toBool();
+        check("keymap dialog exposes the action dropdown", hasDropdown);
+        if (hasDropdown) {
+            eval(QStringLiteral("dialogDropdown.openDropdownMenu()"));
+            QCoreApplication::processEvents();
+            eval(QStringLiteral("dialogDropdown.selectNext()"));
+            eval(QStringLiteral("dialogDropdown.selectCurrent()"));
+            for (int i = 0; i < 40; ++i) {
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+                QThread::msleep(10);
+            }
+            check("selecting a dropdown item returns the focus to the dropdown", eval(QStringLiteral("isFocusInDropdown()")).toBool());
+        }
+
+        QMetaObject::invokeMethod(dialog, "close");
+        QCoreApplication::processEvents();
+        check("closing the dialog returns the focus to the page control", eval(QStringLiteral("openerHasFocus()")).toBool());
+    }
+
     void testThemeAndI18nBridges() {
         QPalette lightPal;
         lightPal.setColor(QPalette::Window, QColor(QStringLiteral("#f5f5f5")));
@@ -766,6 +910,7 @@ int main(int argc, char* argv[]) {
 
         ThemeBridge themeBridge;
         testQmlLoadsFromQrc(i18n, themeBridge, backend);
+        testOverlayDialogLayer(i18n, themeBridge, backend);
 
         testFactoryDefaults(backend);
         testAppModeOptions(backend);

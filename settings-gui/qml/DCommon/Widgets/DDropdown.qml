@@ -230,6 +230,9 @@ FocusScope {
 
         if (dropdownPopup.parent !== host)
             dropdownPopup.parent = host;
+        // Overlay dialogs live in the same overlay with an explicit z; keep the
+        // menu above them so a dropdown inside a dialog is not covered.
+        dropdownPopup.z = 2000;
         const pos = anchorItem.mapToItem(host, 0, 0);
         const menuW = root.menuWidth;
         const menuH = root.menuHeight;
@@ -267,6 +270,9 @@ FocusScope {
         scrollHost = findScrollHost();
         positionPopup();
         root.menuOpen = true;
+        // Set the layer timestamp before opening: the popup can take focus before
+        // its opened signal runs, and the dialog focus trap reads this marker.
+        menuKeyHandler.overlayOpenedAt = Date.now();
         dropdownPopup.open();
         const currentIndex = root.optionKeys.indexOf(root.currentValue);
         scrollMenuTo(currentIndex >= 0 ? currentIndex : 0, ListView.Beginning);
@@ -492,6 +498,10 @@ FocusScope {
 
         onOpened: {
             root.menuOpen = true;
+            // The menu content is an overlay layer opened after the dialog: mark it
+            // so the dialog focus trap keeps the focus in the menu instead of
+            // reclaiming it to the dialog's first tab stop.
+            menuKeyHandler.overlayOpenedAt = Date.now();
             Qt.callLater(() => {
                 if (root.enableFuzzySearch && searchLoader.item)
                     searchLoader.item.forceActiveFocus();
@@ -540,6 +550,7 @@ FocusScope {
         contentItem: Item {
             id: menuKeyHandler
             focus: true
+            property real overlayOpenedAt: 0
 
             Keys.onPressed: event => {
                 switch (event.key) {

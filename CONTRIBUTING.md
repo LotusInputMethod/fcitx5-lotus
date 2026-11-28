@@ -184,6 +184,21 @@ Khi báo cáo lỗi, vui lòng cung cấp:
 - Log hoặc screenshot (nếu có) (Log bằng lệnh fcitx5-diagnose)
 - Môi trường (desktop environment, terminal, v.v.)
 
+Đối với các lỗi gõ phím không thường xuyên, hãy bật tính năng truy vết trên phiên bản Fcitx đang chạy. Hãy sử dụng văn bản mẫu, vì dữ liệu theo vết có thể chứa cả những gì bạn đã gõ.
+
+
+```sh
+busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetLogRule s 'lotus=5,key_trace=5'
+```
+
+Tái hiện lại lỗi trong app bị ảnh hưởng, sau đó tắt truy vết
+
+```sh
+busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetLogRule s 'lotus=0,key_trace=0'
+```
+
+Trong chế độ Uinput, so sánh `backspaces_received` với `backspaces_expected` tại phím neo Pause hoặc khi hết giờ. Các chẩn đoán hàng đợi cho ta biết phím nào đã được lotus đưa vào buffer khi gõ nhanh hoặc bị loại bỏ, cũng như số phím được lấy ra khi replay phím
+
 ## Đề xuất tính năng
 
 Trước khi đề xuất tính năng mới:
