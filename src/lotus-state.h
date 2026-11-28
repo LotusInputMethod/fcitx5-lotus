@@ -17,6 +17,7 @@
 
 #include "emoji-entry.h"
 #include "key_processor.h"
+#include "lotus-committed-history.h"
 #include "lotus-key-buffer.h"
 #include "common-protocol.h"
 #include "lotus-utils.h"
@@ -152,7 +153,8 @@ namespace fcitx {
         LotusAppRuleSetting                   appRuleSetting_;                ///< Per-app rule (mode + delay overrides) pushed by the engine
         std::u32string                        emojiBuffer_;
         std::vector<EmojiEntry>               emojiCandidates_;
-        KeyBuffer                             bufferedKeys_; ///< Keystrokes buffered during replacement
+        KeyBuffer                             bufferedKeys_;     ///< Keystrokes buffered during replacement
+        CommittedHistory                      committedHistory_; ///< Shadow buffer of recently committed words
         bool                                  isPrevSpace_           = false;
         bool                                  isPrevHyphen_          = false;
         bool                                  shouldCapitalize_      = false;
@@ -174,7 +176,10 @@ namespace fcitx {
          * @brief Performs a reset without the uinput focus-out deferral.
          * @param isFocusOut True when the reset comes from a focus-out event. Only cleans up composition state; it never commits text.
          */
-        void resetNow(bool isFocusOut);
+        [[nodiscard]] bool editAfterCommitEnabled() const;
+        void               clearCommittedHistory(const char* reason);
+
+        void               resetNow(bool isFocusOut);
 
         /**
          * @brief Whether the uinput server can be skipped because the compositor takes the virtual keyboard.

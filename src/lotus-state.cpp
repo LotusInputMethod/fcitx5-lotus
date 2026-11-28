@@ -672,9 +672,23 @@ namespace fcitx {
         }
     }
 
+    bool LotusState::editAfterCommitEnabled() const {
+        return *engine_.config().editAfterCommit && !ic_.capabilityFlags().test(CapabilityFlag::Password);
+    }
+
+    void LotusState::clearCommittedHistory([[maybe_unused]] const char* reason) {
+        if (!committedHistory_.empty()) {
+            // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
+            // LOTUS_INFO(std::string("EditAfterCommit: clear buffer (reason=") + reason + ", tokens=" + std::to_string(committedHistory_.tokenCount()) +
+            //            ", codePoints=" + std::to_string(committedHistory_.codePointCount()) + ")");
+            committedHistory_.clearAndWipe();
+        }
+    }
+
     bool LotusState::checkForwardSpecialKey(KeyEvent& keyEvent, KeySym& currentSym) {
         if (keyEvent.key().isCursorMove() || currentSym == FcitxKey_Tab || currentSym == FcitxKey_KP_Tab || currentSym == FcitxKey_ISO_Left_Tab || currentSym == FcitxKey_Escape ||
             keyEvent.key().hasModifier()) {
+            clearCommittedHistory("cursor_or_special_or_modifier");
             g_isDeleting.store(false, std::memory_order_release);
             expectedBackspaces_    = 0;
             currentBackspaceCount_ = 0;
@@ -687,6 +701,7 @@ namespace fcitx {
         }
 
         if (currentSym == FcitxKey_Delete) {
+            clearCommittedHistory("delete_key");
             return true;
         }
 
@@ -750,6 +765,12 @@ namespace fcitx {
             lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
         } else { // Uinput, Smooth, Preedit, etc.
             performReplacement(diffPart);
+            if (isUinputMode(currentMode()) && editAfterCommitEnabled()) {
+                committedHistory_.replaceTail(diffPart.deletedPart.size(), diffPart.addedPart, true);
+                // NOTE: Optional debug log kept commented out for maintainer review.
+                // LOTUS_INFO("EditAfterCommit: replaceTail -> tokens=" + std::to_string(committedHistory_.tokenCount()) +
+                //            ", codePoints=" + std::to_string(committedHistory_.codePointCount()));
+            }
         }
         LOTUS_INFO(logMsg);
     }
@@ -772,10 +793,28 @@ namespace fcitx {
 
         if (isBackspace(currentSym) || currentSym == FcitxKey_Return) {
             if (isBackspace(currentSym)) {
-                hasHistory_ = true;
-                lotusEngine_->processKey(FcitxKey_BackSpace, {});
-                oldPreBuffer_ = pullPreeditString();
+                if (oldPreBuffer_.empty() && editAfterCommitEnabled()) {
+                    const auto reclaimed = committedHistory_.popLastGraphemeAndTryReclaimWord();
+                    if (reclaimed.has_value()) {
+                        lotusEngine_->rebuildFromText(*reclaimed);
+                        oldPreBuffer_ = *reclaimed;
+                        hasHistory_   = !oldPreBuffer_.empty();
+                        // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
+                        // LOTUS_INFO("EditAfterCommit: reclaimed '" + lotus::utf8::encode(oldPreBuffer_) + "' (remainingTokens=" + std::to_string(committedHistory_.tokenCount()) +
+                        //            ")");
+                    } else {
+                        hasHistory_ = false;
+                        (*lotusEngine_).reset();
+                        oldPreBuffer_.clear();
+                        // LOTUS_INFO("EditAfterCommit: backspace on break/empty (remainingTokens=" + std::to_string(committedHistory_.tokenCount()) + ")");
+                    }
+                } else {
+                    hasHistory_ = true;
+                    lotusEngine_->processKey(FcitxKey_BackSpace, {});
+                    oldPreBuffer_ = pullPreeditString();
+                }
             } else {
+                clearCommittedHistory("return");
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
@@ -799,6 +838,7 @@ namespace fcitx {
         }
         const uint32_t keyCodePoint = Key::keySymToUnicode(currentSym);
         if (keyCodePoint == 0U) {
+            clearCommittedHistory("non_unicode_key");
             keyEvent.forward();
             return;
         }
@@ -833,6 +873,13 @@ namespace fcitx {
                 }
             }
 
+            if (editAfterCommitEnabled()) {
+                committedHistory_.pushText(commitStr);
+                // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
+                // LOTUS_INFO("EditAfterCommit: pushCommit '" + lotus::utf8::encode(commitStr) + "' (words=" + std::to_string(committedHistory_.wordCount()) +
+                //            ", tokens=" + std::to_string(committedHistory_.tokenCount()) + ", codePoints=" + std::to_string(committedHistory_.codePointCount()) + ")");
+            }
+
             hasHistory_ = false;
             (*lotusEngine_).reset();
             oldPreBuffer_.clear();
@@ -843,6 +890,11 @@ namespace fcitx {
         if (!processed) {
             const std::u32string preeditCurrent = pullPreeditString();
             if (preeditCurrent.empty()) {
+                if (editAfterCommitEnabled()) {
+                    committedHistory_.pushBreak(keyText);
+                    // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
+                    // LOTUS_INFO("EditAfterCommit: pushBreak '" + lotus::utf8::encode(keyText) + "' (tokens=" + std::to_string(committedHistory_.tokenCount()) + ")");
+                }
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
@@ -883,6 +935,7 @@ namespace fcitx {
         }
 
         if (!injectionUsable() && !engine_.kbSender().connected()) {
+            clearCommittedHistory("injection_unavailable");
             LOTUS_ERROR("Cannot connect to uinput server, commit rawkey");
             std::string rawKey = keyEvent.key().toString();
             if (!rawKey.empty()) {
@@ -1377,6 +1430,9 @@ namespace fcitx {
     }
 
     void LotusState::handleActiveMode(KeyEvent& keyEvent, KeySym currentSym) {
+        if (!editAfterCommitEnabled() || !isUinputMode(currentMode())) {
+            clearCommittedHistory("disabled_or_password_or_mode");
+        }
         switch (currentMode()) {
             case LotusMode::Smooth:
             case LotusMode::SuperSmooth: {
@@ -1437,6 +1493,7 @@ namespace fcitx {
         }
         if (getFrontendName(&ic_) != "dbus")
             clearAllBuffers(!isFocusOut);
+        clearCommittedHistory(isFocusOut ? "focus_out" : "reset_now");
 
         switch (currentMode()) {
             case LotusMode::Preedit: {
@@ -1516,6 +1573,7 @@ namespace fcitx {
             return;
         }
         resetMacroSkip();
+        clearCommittedHistory("clear_all_buffers");
         oldPreBuffer_.clear();
         hasHistory_ = false;
         if (!g_isDeleting.load(std::memory_order_acquire)) {
