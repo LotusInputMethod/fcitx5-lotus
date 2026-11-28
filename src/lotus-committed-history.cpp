@@ -6,11 +6,49 @@
 #include "lotus-committed-history.h"
 #include "utils.h"
 
+#include <algorithm>
 #include <cstring>
 #include <span>
+#include <utility>
+
+namespace {
+    bool isControlChar(char32_t codePoint) {
+        return codePoint < 0x20U || codePoint == 0x7FU;
+    }
+
+    bool isHistoryBreakChar(char32_t codePoint) {
+        if (lotus::utils::isWordBreakSymbol(codePoint)) {
+            return true;
+        }
+        switch (codePoint) {
+            case U'\u00A0': // NBSP
+            case U'–':      // en-dash
+            case U'—':      // em-dash
+            case U'‘':
+            case U'’':
+            case U'“':
+            case U'”':
+            case U'…': return true;
+            default: return false;
+        }
+    }
+} // namespace
 
 CommittedHistory::~CommittedHistory() {
     clearAndWipe();
+}
+
+CommittedHistory::CommittedHistory(CommittedHistory&& other) noexcept :
+    tokens_(std::move(other.tokens_)), wordCount_(std::exchange(other.wordCount_, 0)), codePointCount_(std::exchange(other.codePointCount_, 0)) {}
+
+CommittedHistory& CommittedHistory::operator=(CommittedHistory&& other) noexcept {
+    if (this != &other) {
+        clearAndWipe();
+        tokens_         = std::move(other.tokens_);
+        wordCount_      = std::exchange(other.wordCount_, 0);
+        codePointCount_ = std::exchange(other.codePointCount_, 0);
+    }
+    return *this;
 }
 
 bool CommittedHistory::empty() const {
@@ -75,7 +113,7 @@ void CommittedHistory::appendToken(std::u32string_view text, bool isWordBreak) {
     if (text.empty()) {
         return;
     }
-    if (text.size() > kMaxCodePoints) {
+    if (text.size() > kMaxCodePoints || std::ranges::any_of(text, isControlChar)) {
         clearAndWipe();
         return;
     }
@@ -108,12 +146,16 @@ void CommittedHistory::pushText(std::u32string_view text) {
     if (text.empty()) {
         return;
     }
+    if (std::ranges::any_of(text, isControlChar)) {
+        clearAndWipe();
+        return;
+    }
 
     size_t start = 0;
     while (start < text.size()) {
-        const bool isBreak = lotus::utils::isWordBreakSymbol(text[start]);
+        const bool isBreak = isHistoryBreakChar(text[start]);
         size_t     end     = start + 1;
-        while (end < text.size() && lotus::utils::isWordBreakSymbol(text[end]) == isBreak) {
+        while (end < text.size() && isHistoryBreakChar(text[end]) == isBreak) {
             ++end;
         }
         appendToken(text.substr(start, end - start), isBreak);

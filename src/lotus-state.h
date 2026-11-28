@@ -178,6 +178,8 @@ namespace fcitx {
          */
         [[nodiscard]] bool editAfterCommitEnabled() const;
         void               clearCommittedHistory(const char* reason);
+        void               recordCommittedText(std::u32string_view text);
+        void               recordCommittedBreak(std::u32string_view text);
 
         void               resetNow(bool isFocusOut);
 

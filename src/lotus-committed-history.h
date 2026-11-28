@@ -38,10 +38,10 @@ class LOTUS_EXPORT CommittedHistory {
   public:
     CommittedHistory() = default;
     ~CommittedHistory();
-    CommittedHistory(const CommittedHistory&)                = delete;
-    CommittedHistory& operator=(const CommittedHistory&)     = delete;
-    CommittedHistory(CommittedHistory&&) noexcept            = default;
-    CommittedHistory& operator=(CommittedHistory&&) noexcept = default;
+    CommittedHistory(const CommittedHistory&)            = delete;
+    CommittedHistory& operator=(const CommittedHistory&) = delete;
+    CommittedHistory(CommittedHistory&& other) noexcept;
+    CommittedHistory& operator=(CommittedHistory&& other) noexcept;
 
     /**
      * @brief Checks whether the history has no tokens.

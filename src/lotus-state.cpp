@@ -685,6 +685,25 @@ namespace fcitx {
         }
     }
 
+    void LotusState::recordCommittedText(std::u32string_view text) {
+        if (!editAfterCommitEnabled()) {
+            return;
+        }
+        committedHistory_.pushText(text);
+        // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
+        // LOTUS_INFO("EditAfterCommit: pushCommit '" + lotus::utf8::encode(text) + "' (words=" + std::to_string(committedHistory_.wordCount()) +
+        //            ", tokens=" + std::to_string(committedHistory_.tokenCount()) + ", codePoints=" + std::to_string(committedHistory_.codePointCount()) + ")");
+    }
+
+    void LotusState::recordCommittedBreak(std::u32string_view text) {
+        if (!editAfterCommitEnabled()) {
+            return;
+        }
+        committedHistory_.pushBreak(text);
+        // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
+        // LOTUS_INFO("EditAfterCommit: pushBreak '" + lotus::utf8::encode(text) + "' (tokens=" + std::to_string(committedHistory_.tokenCount()) + ")");
+    }
+
     bool LotusState::checkForwardSpecialKey(KeyEvent& keyEvent, KeySym& currentSym) {
         if (keyEvent.key().isCursorMove() || currentSym == FcitxKey_Tab || currentSym == FcitxKey_KP_Tab || currentSym == FcitxKey_ISO_Left_Tab || currentSym == FcitxKey_Escape ||
             keyEvent.key().hasModifier()) {
@@ -873,12 +892,7 @@ namespace fcitx {
                 }
             }
 
-            if (editAfterCommitEnabled()) {
-                committedHistory_.pushText(commitStr);
-                // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
-                // LOTUS_INFO("EditAfterCommit: pushCommit '" + lotus::utf8::encode(commitStr) + "' (words=" + std::to_string(committedHistory_.wordCount()) +
-                //            ", tokens=" + std::to_string(committedHistory_.tokenCount()) + ", codePoints=" + std::to_string(committedHistory_.codePointCount()) + ")");
-            }
+            recordCommittedText(commitStr);
 
             hasHistory_ = false;
             (*lotusEngine_).reset();
@@ -890,11 +904,7 @@ namespace fcitx {
         if (!processed) {
             const std::u32string preeditCurrent = pullPreeditString();
             if (preeditCurrent.empty()) {
-                if (editAfterCommitEnabled()) {
-                    committedHistory_.pushBreak(keyText);
-                    // NOTE: Optional debug log kept commented out for maintainer review (zero-knowledge vs diagnostics).
-                    // LOTUS_INFO("EditAfterCommit: pushBreak '" + lotus::utf8::encode(keyText) + "' (tokens=" + std::to_string(committedHistory_.tokenCount()) + ")");
-                }
+                recordCommittedBreak(keyText);
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
@@ -1304,6 +1314,7 @@ namespace fcitx {
         deletionInterruptedAt_ = 0;
         g_isDeleting.store(false, std::memory_order_release);
 
+        clearCommittedHistory("replacement_timeout");
         (*lotusEngine_).reset();
         oldPreBuffer_.clear();
         hasHistory_   = false;
@@ -1554,6 +1565,7 @@ namespace fcitx {
             case LotusMode::Smooth:
             case LotusMode::SurroundingText:
             case LotusMode::SuperSmooth: {
+                clearCommittedHistory("commit_buffer");
                 if (lotusEngine_) {
                     (*lotusEngine_).reset();
                 }
@@ -1652,8 +1664,13 @@ namespace fcitx {
             auto           sym   = static_cast<KeySym>(entry.sym);
             KeyStates      state(entry.state);
             const uint32_t keyCodePoint = Key::keySymToUnicode(sym);
-            if (keyCodePoint == 0U) {
-                continue;
+            const Key      fcitxKey(sym, state);
+            const bool     isControlOrModifier = keyCodePoint == 0U || keyCodePoint < 0x20U || keyCodePoint == 0x7FU || fcitxKey.hasModifier() || fcitxKey.isCursorMove();
+            if (isControlOrModifier) {
+                clearCommittedHistory("buffered_control_or_modifier");
+                if (keyCodePoint == 0U) {
+                    continue;
+                }
             }
             const std::u32string keyText(1, static_cast<char32_t>(keyCodePoint));
 
@@ -1673,11 +1690,17 @@ namespace fcitx {
                     appendCommit(diffPart.addedPart);
                 }
 
+                if (!isControlOrModifier) {
+                    recordCommittedText(commitStr);
+                }
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
             } else if (!processed) {
                 appendCommit(keyText);
+                if (!isControlOrModifier) {
+                    recordCommittedBreak(keyText);
+                }
             } else {
                 hasHistory_ = true;
 
