@@ -117,6 +117,7 @@ int main() {
     config.setValueByPath("InputMethod", "Telex");
     config.setValueByPath("DefaultBackspaceInterval", "1");
     config.setValueByPath("EnableMacro", "False");
+    config.setValueByPath("SpellCheck", "False");
     config.setValueByPath("DoubleSpaceToPeriod", "True");
     config.setValueByPath("AutoCapitalizeAfterPunctuation", "False");
     config.setValueByPath("EditAfterCommit", "True");
