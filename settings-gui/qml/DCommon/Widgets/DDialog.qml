@@ -112,6 +112,23 @@ FocusScope {
         (target ?? root).forceActiveFocus(Qt.TabFocusReason);
     }
 
+    /**
+     * @brief Focuses the first control of the dialog content, so opening a dialog
+     *        does not focus the header close button or leave the focus on the scope.
+     * @return True when a content control was focused.
+     */
+    function focusFirstContent() {
+        let stops = FocusNavigation.tabStops(body);
+        if (stops.length === 0)
+            stops = FocusNavigation.tabStops(actionFlow);
+        if (stops.length === 0)
+            stops = FocusNavigation.tabStops(surface);
+        if (stops.length === 0)
+            return false;
+        stops[0].forceActiveFocus(Qt.TabFocusReason);
+        return true;
+    }
+
     data: [
         Rectangle {
             anchors.fill: parent
