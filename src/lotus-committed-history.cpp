@@ -30,8 +30,8 @@ size_t CommittedHistory::codePointCount() const {
 }
 
 void CommittedHistory::wipeString(std::u32string& text) {
-    if (text.capacity() > 0) {
-        explicit_bzero(text.data(), text.capacity() * sizeof(char32_t));
+    if (!text.empty()) {
+        explicit_bzero(text.data(), text.size() * sizeof(char32_t));
     }
     text.clear();
 }
