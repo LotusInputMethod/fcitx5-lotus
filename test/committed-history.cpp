@@ -106,5 +106,37 @@ int main() {
                "clearAndWipe must reset all counts and empty the deque");
     }
 
+    // Control characters (\n, \t) wipe history instead of risking line/indent desync.
+    {
+        CommittedHistory history;
+        history.pushText(U"chào ");
+        history.pushText(U"bạn\n");
+        expect(history.empty(), "control char wipes", "empty", "not empty", "newlines or tabs must invalidate history");
+    }
+
+    // Non-ASCII punctuation (e.g. smart quotes / em-dash) acts as word break.
+    {
+        CommittedHistory history;
+        history.pushText(U"“chào”");
+        const auto reclaimed = history.popLastGraphemeAndTryReclaimWord();
+        expect(reclaimed.has_value() && *reclaimed == U"chào", "smart quote break", "chào", reclaimed.has_value() ? "other" : "none",
+               "closing smart quote must be treated as a word break exposing the word");
+    }
+
+    // Move assignment replaces previous destination contents with moved-in tokens.
+    {
+        CommittedHistory src;
+        src.pushText(U"tiếng ");
+        CommittedHistory dst;
+        dst.pushText(U"cũ ");
+        dst = std::move(src);
+        expect(dst.wordCount() == 1 && dst.codePointCount() == 6, "move target counts", "1, 6", std::to_string(dst.wordCount()) + ", " + std::to_string(dst.codePointCount()),
+               "move assignment must replace old destination counts with moved-in counts");
+        const auto reclaimed = dst.popLastGraphemeAndTryReclaimWord();
+        expect(reclaimed.has_value() && *reclaimed == U"tiếng", "move target data", "tiếng", reclaimed.has_value() ? "other" : "none",
+               "move assignment must preserve moved-in tokens");
+        expect(dst.empty(), "move target empty after reclaim", "empty", "not empty", "no stale destination tokens may remain after move assignment");
+    }
+
     return checkExitCode("committed-history: all checks passed");
 }
