@@ -184,17 +184,13 @@ When reporting a bug, please provide:
 - Log or screenshot (if any) (Log via `fcitx5-diagnose` command)
 - Environment (desktop environment, terminal, etc.)
 
-For intermittent typing errors, enable tracing on the running Fcitx instance. Use sample text because the trace can contain what you type.
+For intermittent typing errors, restart Fcitx with tracing enabled. Use sample text because the trace can contain  what you type.
 
 ```sh
-busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetLogRule s 'lotus=5,key_trace=5'
+fcitx5 --verbose 'lotus=5,key_trace=5'
 ```
 
-Reproduce the issue in the affected application, then turn off tracing.
-
-```sh
-busctl --user call org.fcitx.Fcitx5 /controller org.fcitx.Fcitx.Controller1 SetLogRule s 'lotus=0,key_trace=0'
-```
+Reproduce the issue in the affected application, then restart Fcitx normally to turn off tracing.
 
 In Smooth modes, compare `backspaces_received` with `backspaces_expected` at the Pause anchor or timeout. Queue diagnostics show
 which keys Lotus buffered or dropped and how many it dequeued on each replay.
