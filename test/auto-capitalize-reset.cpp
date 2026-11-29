@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// "Auto capitalize after sentence-ending punctuation (. ! ? Enter)" must survive the client reset
-// every GTK frontend sends when Enter inserts a newline: the user keeps typing in the same input
-// context, so the sentence state cannot be dropped there. A focus-out is a real context switch and
-// must still clear it.
+/**
+ * @file auto-capitalize-reset.cpp
+ * @brief Auto-capitalization must survive a client reset but clear on a real focus-out.
+ */
 #include "lotus-engine.h"
 #include "test-input-context.h"
 #include "test-utils.h"
@@ -28,6 +27,9 @@ namespace {
         fcitx::InputContextEvent event(&context, type);
         engine.reset(entry, event);
     }
+
+    // The engine's focus-bounce window is 100 ms; waiting past it takes the non-bounce flush path.
+    constexpr std::chrono::milliseconds kBounceWindowWait{150};
 
 } // namespace
 
@@ -74,7 +76,7 @@ int main() {
     fcitx::InputContextEvent out(context.get(), fcitx::EventType::InputContextFocusOut);
     engine.deactivate(entry, out);
     engine.reset(entry, out);
-    std::this_thread::sleep_for(std::chrono::milliseconds(150));
+    std::this_thread::sleep_for(kBounceWindowWait);
     context->focusIn();
     fcitx::InputContextEvent focusIn(context.get(), fcitx::EventType::InputContextFocusIn);
     engine.activate(entry, focusIn);

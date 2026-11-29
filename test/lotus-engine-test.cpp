@@ -1,13 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Port of every Test* function of bamboo/bamboo-core/bamboo_test.go, in file order, plus a replay of
-// the whole test/golden/engine_core.tsv corpus that the Go engine dumped itself. Every mode, input
-// and expectation is copied verbatim from the Go tests (or from the golden file); nothing is hand
-// guessed. Column semantics of the corpus are documented in bamboo/golden_dump_test.go: the "mode"
-// column is only the mode handed to ProcessKey, while processedHex is always
-// GetProcessedString(VietnameseMode | FullText) (mask 33) and isValid is IsValid(true).
+/**
+ * @file lotus-engine-test.cpp
+ * @brief Go-parity engine checks plus a differential replay of the whole golden/engine_core.tsv corpus.
+ */
 #include "engine.h"
 
 #include "input_method.h"
@@ -622,14 +619,6 @@ namespace {
 
     // Replays test/golden/engine_core.tsv: one engine per case id, built from the flags/w2u/bracket
     // of its first row, then one ProcessKey per step. Returns the number of rows checked.
-    // LOTUS_GOLDEN_DIR redirects the replay to a locally generated sweep; the compiled in
-    // LOTUS_TEST_GOLDEN_DIR stays the default for the committed corpus.
-    const char* goldenDir() {
-        if (const char* override = std::getenv("LOTUS_GOLDEN_DIR")) {
-            return override;
-        }
-        return LOTUS_TEST_GOLDEN_DIR;
-    }
 
     // The corpus stores the modes as the integers of the Go API; -1 is the engine internal "follow the
     // flags" state, which is the state a fresh engine starts in, so the setter stays untouched.

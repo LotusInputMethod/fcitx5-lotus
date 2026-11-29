@@ -9,27 +9,10 @@
 
 #include "engine-fixture.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <cstddef>
 #include <memory>
 #include <string>
-
-namespace {
-
-    bool receiveBackspaceRequest(KbSocketListener& listener, KbMsg& msg, const char* meaning, const char* timeoutExpected = "request within 5000 ms") {
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Backspace || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=backspace, count > 0", "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count),
-                          meaning);
-            return false;
-        }
-        return true;
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-lotus-replacement-delays");
@@ -66,7 +49,7 @@ int main() {
         return 1;
 
     KbMsg first{};
-    if (!receiveBackspaceRequest(listener, first, "the initial Telex replacement request did not arrive"))
+    if (!listener.receiveBackspace(first, "the initial Telex replacement request did not arrive"))
         return 1;
     if (first.interval != 17 || first.postDelay != 33 || first.preDelay != 0) {
         reportFailure("default delays on the first request", "interval=17, postDelay=33, preDelay=0",
@@ -88,7 +71,7 @@ int main() {
         return 1;
 
     KbMsg second{};
-    if (!receiveBackspaceRequest(listener, second, "buffered key was not replayed after deletion", "buffered x replay starts another replacement request within 5000 ms"))
+    if (!listener.receiveBackspace(second, "buffered key was not replayed after deletion", "buffered x replay starts another replacement request within 5000 ms"))
         return 1;
     if (second.preDelay < 900 || second.preDelay > 1000) {
         reportFailure("commit cooldown on the repeated request", "preDelay in [900, 1000]", "preDelay=" + std::to_string(second.preDelay),

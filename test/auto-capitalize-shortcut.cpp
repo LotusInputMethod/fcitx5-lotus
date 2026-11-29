@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Regression (section-2): shortcut punctuation (e.g. Ctrl+.) is forwarded
-// without input, so it must never arm sentence state in
-// LotusState::applyAutoCapitalize (guard: key().hasModifier() over SimpleMask,
-// which includes Shift; normalize strips Shift only for unicode/letter syms).
-// Without the guard: Ctrl+. arms isPrevPunctuation_ (later Space mis-capitalizes),
-// and Ctrl+C clears a pending isPrevPunctuation_ before Space can arm it.
+/**
+ * @file auto-capitalize-shortcut.cpp
+ * @brief Modifier shortcuts (e.g. Ctrl+.) must never arm the sentence state.
+ */
 #include "lotus-engine.h"
 #include "test-input-context.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <memory>
 #include <string>
 

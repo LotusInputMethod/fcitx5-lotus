@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Uinput modes must keep the composed word across a focus bounce: Brave's ibus input context on
-// Wayland (iCloud Notes) reports focus-out/focus-in on every key, and the focus-out reset used to
-// destroy the word before activate() could recognise the bounce.
+/**
+ * @file focus-bounce-word-survival.cpp
+ * @brief A focus bounce must resume the composition; a real handoff must flush it untouched.
+ *
+ * Brave's ibus input context on Wayland reports focus-out/focus-in on every key, and the focus-out
+ * reset used to destroy the word before activate() could recognise the bounce.
+ */
 #include "engine-fixture.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <chrono>
 #include <cstddef>

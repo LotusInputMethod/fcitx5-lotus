@@ -8,7 +8,6 @@
 #include "lotus-utils.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <source_location>
 
 namespace {
@@ -22,6 +21,8 @@ int main() {
     check("smooth clears the buffers", mouseClickAction(fcitx::LotusMode::Smooth) == MouseClickAction::ClearBuffers);
     check("super smooth clears the buffers", mouseClickAction(fcitx::LotusMode::SuperSmooth) == MouseClickAction::ClearBuffers);
     check("off clears the buffers", mouseClickAction(fcitx::LotusMode::Off) == MouseClickAction::ClearBuffers);
+    check("surrounding text clears the buffers", mouseClickAction(fcitx::LotusMode::SurroundingText) == MouseClickAction::ClearBuffers);
+    check("emoji clears the buffers", mouseClickAction(fcitx::LotusMode::Emoji) == MouseClickAction::ClearBuffers);
 
     return checkExitCode("lotus mouse click plan: all checks passed");
 }

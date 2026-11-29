@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * @file test-input-context.h
+ * @brief Headless fcitx5 scaffolding: sandboxed paths, a bare Instance and a recording InputContext.
+ */
 #pragma once
 
 #include <array>

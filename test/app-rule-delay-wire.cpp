@@ -8,29 +8,12 @@
 
 #include "engine-fixture.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <memory>
 #include <string>
-
-namespace {
-
-    bool receiveBackspaceRequest(KbSocketListener& listener, KbMsg& msg, const char* meaning, const char* timeoutExpected = "request within 5000 ms") {
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Backspace || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=backspace, count > 0", "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count),
-                          meaning);
-            return false;
-        }
-        return true;
-    }
-
-} // namespace
 
 int main() {
     const char* testName = "fcitx5-lotus-app-rule-delay-wire";
@@ -69,7 +52,7 @@ int main() {
         return 1;
 
     KbMsg msg{};
-    if (!receiveBackspaceRequest(listener, msg, "the initial Telex replacement request did not arrive"))
+    if (!listener.receiveBackspace(msg, "the initial Telex replacement request did not arrive"))
         return 1;
     if (msg.interval != 20 || msg.postDelay != 25) {
         reportFailure("per-app delays on the request", "interval=20, postDelay=25", "interval=" + std::to_string(msg.interval) + ", postDelay=" + std::to_string(msg.postDelay),

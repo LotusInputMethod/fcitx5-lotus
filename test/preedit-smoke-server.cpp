@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * @file preedit-smoke-server.cpp
+ * @brief Without the Preedit capability the composition renders in the server preedit only.
+ */
 #include "engine-fixture.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <fcitx-utils/utf8.h>
 #include <memory>

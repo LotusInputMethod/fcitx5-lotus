@@ -1,16 +1,15 @@
 // SPDX-FileCopyrightText: 2026 LotusInputMethod contributors
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A server socket that fails bind()/listen() must be reported, never used
-// deaf. Exercises the wrappers with real syscalls: a duplicate bind must be
-// refused with EADDRINUSE and listen() on an invalid fd with EBADF.
+/**
+ * @file server-socket-init.cpp
+ * @brief A server socket that fails bind()/listen() must be reported, never used deaf.
+ */
 #include "common-fd-guard.h"
 #include "lotus-abstract-socket.h"
 #include "lotus-server-socket.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <source_location>
 #include <string>
 #include <sys/socket.h>

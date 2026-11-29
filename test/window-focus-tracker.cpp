@@ -135,7 +135,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     setenv("AT_SPI_BUS_ADDRESS", address, 1);
-    setenv("WAYLAND_DISPLAY", "lotus-focus-test", 1);
     configureTestPaths("fcitx5-lotus-window-focus-tracker");
     dbusEnsureThreadsInitialised();
     Registry registry;
@@ -147,6 +146,10 @@ int main(int argc, char* argv[]) {
     const auto        rulesFile = std::filesystem::temp_directory_path() / "fcitx5-lotus-window-focus-tracker/config/fcitx5/conf/lotus-app-rules.conf";
     {
         std::ofstream file(rulesFile);
+        if (!file.is_open()) {
+            reportFailure("write app rules file", "file open", rulesFile.string(), "the test needs the app rule on disk");
+            return 1;
+        }
         file << program << "=0\n";
     }
 

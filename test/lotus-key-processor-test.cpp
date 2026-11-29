@@ -1,19 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Port of every Test* function of bamboo/fcitxbambooengine_test.go (24 tests) and of
-// bamboo/options_test.go (7 tests), in file order, plus a replay of the whole
-// test/golden/key_processor.tsv corpus that the Go wrapper dumped itself. Every input, modifier mask,
-// option and expectation is copied verbatim from the Go tests or from the golden file. Go's
-// newTestEngine()/typeKeys() build a FcitxBambooEngine around a cgo handle; the port builds the
-// KeyProcessor directly and feeds it the keysym of each rune.
-//
-// Two Go fields have no counterpart: `w2u` (never read by the engine, so TestEnglishNumberW2UInMacroMode
-// only keeps its assertions) and `shouldRestoreKeyStrokes`, which is exposed through a setter because
-// the Go test drives it directly. `formatTime`/`expandMacro`/`updatePreedit`/`toUpper`/
-// `mustFallbackToEnglish`/`shouldFallbackToEnglish`/`commitPreeditAndReset` are called by the ported
-// tests, so they are public on the C++ class (Go has no visibility rules).
+/**
+ * @file lotus-key-processor-test.cpp
+ * @brief Port of every Test* of bamboo/fcitxbambooengine_test.go and options_test.go, in file order,
+ *        plus a replay of the whole golden/key_processor.tsv corpus.
+ *
+ * Every input, modifier mask, option and expectation is copied verbatim from the Go tests or the
+ * golden file. Go's newTestEngine()/typeKeys() build a FcitxBambooEngine around a cgo handle; the
+ * port builds the KeyProcessor directly and feeds it the keysym of each rune. Two Go fields have no
+ * counterpart: `w2u` (never read by the engine) and `shouldRestoreKeyStrokes` (setter-driven).
+ */
 #include "key_processor.h"
 
 #include "dictionary.h"
@@ -765,15 +762,6 @@ namespace {
     // then one preeditProcessKeyEvent per step. Columns are case, step, keyHex, state, opts, flags,
     // w2u, bracket, accepted, preeditHex, commitHex; keyHex is a keysym and preeditHex/commitHex are
     // the UTF-8 bytes of preeditText / commitText (commitText cleared after each step, like the dump).
-    // LOTUS_GOLDEN_DIR redirects the replay to a locally generated sweep; the compiled in
-    // LOTUS_TEST_GOLDEN_DIR stays the default for the committed corpus.
-    const char* goldenDir() {
-        if (const char* override = std::getenv("LOTUS_GOLDEN_DIR")) {
-            return override;
-        }
-        return LOTUS_TEST_GOLDEN_DIR;
-    }
-
     // The corpus stores the modes as the integers of the Go API; -1 is the engine internal "follow the
     // flags" state, which is the state a fresh engine starts in, so the setter stays untouched.
     std::optional<lotus::W2uMode> w2uModeOf(const std::string& field) {
@@ -795,14 +783,19 @@ namespace {
     }
 
     long replayGolden() {
-        const std::string                             path = std::string(goldenDir()) + "/key_processor.tsv";
-        const auto                                    rows = readGolden(path);
+        const std::string path = std::string(goldenDir()) + "/key_processor.tsv";
+        const auto        rows = readGolden(path);
+        check("key processor golden corpus has rows", !rows.empty(), "an empty or missing corpus would make the replay pass vacuously");
 
         std::unordered_map<std::string, KeyProcessor> processors;
         long                                          checked    = 0;
         int                                           mismatches = 0;
         int                                           shown      = 0;
         for (const auto& row : rows) {
+            if (row.fields.size() != 11U) {
+                reportFailure("golden corpus layout", "11 fields", std::to_string(row.fields.size()), "the corpus column layout must stay fixed");
+                continue;
+            }
             const std::string& id = row.fields[0];
             auto               it = processors.find(id);
             if (it == processors.end()) {
@@ -892,5 +885,5 @@ int run_key_processor() {
     case_horn_elongation_dict_edges();
     const long goldenRows = replayGolden();
 
-    return checkExitCode("lotus key processor: all checks passed (35 cases + golden " + std::to_string(goldenRows) + " rows)");
+    return checkExitCode("lotus key processor: all checks passed (golden " + std::to_string(goldenRows) + " rows)");
 }

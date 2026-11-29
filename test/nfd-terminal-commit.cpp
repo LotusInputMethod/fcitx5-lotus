@@ -1,35 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A terminal (xterm.js) does not compose a combining mark that arrives in its own commit, and it
-// inserts the raw key when the input method lets it through. With InputMethod=VNI and
-// OutputCharset=Unicode tổ hợp, typing "co1" must still leave "có" in the client: the base and its
-// tone mark arrive together, in one replacement, and the tone key never reaches the application.
-#include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
-#include "utf8.h"
+/**
+ * @file nfd-terminal-commit.cpp
+ * @brief VNI + Unicode tổ hợp in a terminal: base and tone mark arrive in one replacement commit.
+ *
+ * A terminal cannot compose a combining mark that arrives on its own and inserts the raw key the
+ * input method lets through, so typing "co1" must still leave "có" in the client text.
+ */
 #include "engine-fixture.h"
+#include "kb-socket-listener.h"
 #include "test-utils.h"
+#include "utf8.h"
 
 #include <algorithm>
-#include <cstdio>
+#include <memory>
 #include <string>
-#include <string_view>
 #include <vector>
 
 #include <fcitx-utils/keysym.h>
 
 namespace {
-
-    // Runs the fcitx event loop long enough for the post-delay replacement timers to fire.
-    void pumpEventLoop(TestInstance& testInstance) {
-        auto&      loop      = testInstance.instance.eventLoop();
-        const auto exitTimer = loop.addTimeEvent(CLOCK_MONOTONIC, fcitx::now(CLOCK_MONOTONIC) + 5000, 0, [&loop](fcitx::EventSourceTime*, uint64_t) {
-            loop.exit();
-            return false;
-        });
-        loop.exec();
-    }
 
     // Appends what a client would show for a forwarded key.
     void appendForwardedKey(std::u32string& text, const std::vector<fcitx::ForwardKeyEvent>& forwarded, size_t from) {
@@ -118,7 +107,8 @@ int main() {
         KbMsg msg{};
         while (listener.tryReceive(msg)) {
             if (msg.op != KbOp::Backspace || msg.count <= 0) {
-                reportFailure("read replacement request", "op=backspace, count > 0", "op=" + std::to_string(static_cast<int>(msg.op)), "unexpected request kind");
+                reportFailure("read replacement request", "op=backspace, count > 0", "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count),
+                              "unexpected request kind");
                 return false;
             }
             backspaceCounts.push_back(msg.count);
@@ -148,15 +138,6 @@ int main() {
         return 1;
     }
 
-    std::string commitHex;
-    for (const auto& commit : context->commits()) {
-        commitHex += "[" + hexOf(lotus::utf8::decode(commit), "<empty>") + "]";
-    }
-    std::printf("trace: commits=%s forwarded=%zu backspaces=", commitHex.c_str(), context->forwarded().size());
-    for (const size_t count : backspaceCounts) {
-        std::printf("%zu ", count);
-    }
-    std::printf("client=[%s]\n", hexOf(clientText, "<empty>").c_str());
     for (const auto& commit : context->commits()) {
         const std::u32string text = lotus::utf8::decode(commit);
         const bool           bare = !text.empty() && std::ranges::all_of(text, [](char32_t codePoint) { return isCombiningMark(codePoint); });

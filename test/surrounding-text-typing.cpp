@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Duc Vu <ducvd89@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Types whole words in Surrounding Text mode against a simulated client text: every commit and
-// deleteSurroundingText is applied to the text, and a key the engine lets through is appended as
-// the client would. Guards the W2U undo: "ww" must leave "w", not "ưw".
+/**
+ * @file surrounding-text-typing.cpp
+ * @brief Whole words typed in Surrounding Text mode against a simulated client document.
+ */
 #include "lotus-engine.h"
 #include "test-input-context.h"
 #include "test-utils.h"
@@ -100,5 +100,5 @@ int main() {
                           "every commit and deleteSurroundingText must keep the simulated client text consistent with the engine");
         }
     }
-    return checkExitCode();
+    return checkExitCode("lotus surrounding text typing: all checks passed");
 }

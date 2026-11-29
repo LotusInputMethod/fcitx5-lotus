@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * @file canvas-check.h
+ * @brief Checks that flattening a composition in a mode renders the expected canvas.
+ */
 
 #pragma once
 

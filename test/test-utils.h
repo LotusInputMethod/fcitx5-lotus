@@ -4,7 +4,7 @@
 //
 /**
  * @file test-utils.h
- * @brie Failure reporting and code point formatting.
+ * @brief Failure reporting and code point formatting.
  */
 #pragma once
 

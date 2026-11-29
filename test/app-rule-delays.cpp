@@ -41,6 +41,10 @@ int main() {
     {
         std::filesystem::create_directories(rulesFile.parent_path());
         std::ofstream file(rulesFile);
+        if (!file.is_open()) {
+            reportFailure("write app rules file", "file open", rulesFile.string(), "the test needs the app rule fixtures on disk");
+            return 1;
+        }
         file << "# comment\n";
         file << "test=1,40,20,25\n";
         file << "legacy=2\n";

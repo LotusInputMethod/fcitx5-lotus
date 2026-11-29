@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo-core/utils_test.go 1:1 (same cases, same expectations) plus the case map helpers.
+/**
+ * @file lotus-utils-test.cpp
+ * @brief Go-parity checks for bamboo-core/utils_test.go plus the case map helpers.
+ */
 #include "case_map.h"
 #include "test-utils.h"
 #include "utils.h"
 
-#include <cstdio>
 #include <source_location>
 
 namespace {

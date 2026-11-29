@@ -1,16 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Unit test for lotus::utf8. The decoding rules must match Go's `for range string` and
-// `utf8.DecodeRuneInString` (invalid sequence -> U+FFFD, one byte consumed) because the port
-// of bamboo-core relies on that parity.
+/**
+ * @file lotus-utf8-test.cpp
+ * @brief lotus::utf8 must match Go's DecodeRuneInString behaviour, invalid sequences included.
+ */
 #include "test-utils.h"
 #include "utf8.h"
 
 #include <algorithm>
 #include <cstddef>
-#include <cstdio>
 #include <source_location>
 #include <string>
 #include <string_view>

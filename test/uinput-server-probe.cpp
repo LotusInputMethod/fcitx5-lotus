@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Switching to a uinput mode must know whether the uinput server is running. The probe reuses the
-// keyboard socket: no listener means no server, a listening socket means the server is up.
+/**
+ * @file uinput-server-probe.cpp
+ * @brief The uinput probe reflects whether the keyboard server is reachable over kbSocket.
+ */
 #include "kb-socket-listener.h"
 #include "lotus-kb-sender.h"
 #include "lotus-utils.h"
 #include "test-input-context.h"
 #include "test-utils.h"
 
-#include <cstdio>
+#include <cstdlib>
 #include <source_location>
 
 namespace {
@@ -19,6 +20,10 @@ namespace {
 
 int main() {
     configureTestPaths("fcitx5-lotus-uinput-server-probe");
+    if (std::getenv("LOTUS_SOCKET_NAMESPACE") == nullptr) {
+        reportFailure("socket namespace", "LOTUS_SOCKET_NAMESPACE set", "unset", "without the ctest namespace the probe would observe the session's live socket");
+        return 1;
+    }
     KbSender sender(buildSocketPath("kbSocket"));
 
     check("no server is detected before the socket exists", !sender.ensureConnected());

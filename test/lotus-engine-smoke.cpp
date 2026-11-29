@@ -1,17 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Smoke checks of the ported engine core (step 9). The syllable level cases of bamboo_test.go are
-// ported with the golden differential in step 10; here only a handful of end to end paths are driven
-// by hand.
+/**
+ * @file lotus-engine-smoke.cpp
+ * @brief Hand-driven end-to-end paths of the ported engine core.
+ */
 #include "engine.h"
 
 #include "input_method.h"
 #include "test-utils.h"
 #include "types.h"
 
-#include <cstdio>
 #include <source_location>
 #include <string>
 

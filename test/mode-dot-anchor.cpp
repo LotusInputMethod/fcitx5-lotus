@@ -1,34 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Smooth targets clients with autocomplete: the addon commits the anchor U+202F right before the
-// burst and deletes one extra character. Super Smooth targets clients without autocomplete and uses
-// the plain backspace burst.
+/**
+ * @file mode-dot-anchor.cpp
+ * @brief Smooth commits the U+202F anchor before the burst; Super Smooth uses the plain burst.
+ */
 #include "engine-fixture.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <cstddef>
-#include <cstdio>
 #include <memory>
 #include <string>
 #include <vector>
-
-namespace {
-
-    bool receiveReplacementRequest(KbSocketListener& listener, KbMsg& msg, size_t expectedCount, const char* meaning) {
-        if (!listener.receive(msg, meaning)) {
-            return false;
-        }
-        if (msg.op != KbOp::Backspace || msg.count != expectedCount) {
-            reportFailure("receive replacement request", "op=backspace, count=" + std::to_string(expectedCount),
-                          "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count), meaning);
-            return false;
-        }
-        return true;
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-lotus-mode-dot-anchor");
@@ -67,7 +48,12 @@ int main() {
         }
 
         KbMsg msg{};
-        if (!receiveReplacementRequest(listener, msg, expectAnchor ? 2U : 1U, "the Telex replacement request did not arrive")) {
+        if (!listener.receive(msg, "the Telex replacement request did not arrive")) {
+            return false;
+        }
+        if (msg.op != KbOp::Backspace || msg.count != (expectAnchor ? 2U : 1U)) {
+            reportFailure("receive replacement request", "op=backspace, count=" + std::to_string(expectAnchor ? 2U : 1U),
+                          "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count), "Smooth requests one extra deletion for the dot anchor");
             return false;
         }
 
@@ -75,7 +61,7 @@ int main() {
         const std::vector<std::string>  noCommits{};
         const std::vector<std::string>& expectedStart = expectAnchor ? anchorOnly : noCommits;
         if (context->commits() != expectedStart) {
-            reportFailure("anchor commit", expectAnchor ? "commits=['·']" : "no commit before the burst", commitList(*context),
+            reportFailure("anchor commit", expectAnchor ? "commits=['\\u202F']" : "no commit before the burst", commitList(*context),
                           "Smooth mode commits the dot anchor before the burst and Super Smooth must not");
             return false;
         }
@@ -93,8 +79,16 @@ int main() {
         const std::vector<std::string>  superFinal{"á"};
         const std::vector<std::string>& expectedFinal = expectAnchor ? smoothFinal : superFinal;
         if (context->commits() != expectedFinal) {
-            reportFailure("commit on the anchor", expectAnchor ? "commits=['·']['á']" : "commits=['á']", commitList(*context),
+            reportFailure("commit on the anchor", expectAnchor ? "commits=['\\u202F']['á']" : "commits=['á']", commitList(*context),
                           "the anchor echo must finish the replacement with the composed word");
+            return false;
+        }
+
+        if (!sendKey(engine, entry, *context, FcitxKey_Pause, false, "a stray anchor after the replacement is a no-op key and must echo to the app")) {
+            return false;
+        }
+        if (context->commits() != expectedFinal) {
+            reportFailure("anchor leak", "commits unchanged", commitList(*context), "the anchor key produced text");
             return false;
         }
         return true;
