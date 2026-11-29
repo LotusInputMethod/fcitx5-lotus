@@ -1,15 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Hand built compositions covering every branch of bamboo-core/flattener.go (mark, tone, raw mark,
-// English mode, virtual keys, ToneLess/MarkLess/LowerCase) plus the composition split helpers.
+/**
+ * @file lotus-flattener-test.cpp
+ * @brief Every branch of bamboo-core/flattener.go, plus the composition split helpers.
+ */
 #include "canvas-check.h"
 #include "composition.h"
 #include "flattener.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <memory>
 #include <source_location>
 #include <string>

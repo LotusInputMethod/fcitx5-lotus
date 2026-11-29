@@ -1,18 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Covers bamboo-core/spelling.go through the generated tables: lookup(), isValidVC() and isValidCVC()
-// including the "first consonant only" and "empty split" branches. The syllable level cases of
-// bamboo_test.go ("nghieng", "ngieng", "tieengs", ...) go through IsValid() and are ported with the
-// engine tests in step 10.
+/**
+ * @file lotus-spelling-test.cpp
+ * @brief bamboo-core/spelling.go through the generated tables: lookup, isValidVC, isValidCVC.
+ */
 #include "spelling.h"
 
 #include "data/spelling_data.h"
 #include "test-utils.h"
 
 #include <algorithm>
-#include <cstdio>
 #include <source_location>
 #include <string_view>
 #include <vector>

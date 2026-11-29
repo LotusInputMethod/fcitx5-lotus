@@ -20,6 +20,7 @@
 #include <QDBusConnection>
 #include <QDBusVariant>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
@@ -59,9 +60,11 @@ namespace {
         return ::check(name, condition, "settings-gui C++ backend/bridge behavior must hold", location);
     }
 
-    QVariant unwrapMockDbusValue(const QVariant& value);
+    constexpr int kVniPresetBindingCount = 10;
 
-    QVariant readMockDbusElement(const QDBusArgument& arg) {
+    QVariant      unwrapMockDbusValue(const QVariant& value);
+
+    QVariant      readMockDbusElement(const QDBusArgument& arg) {
         switch (arg.currentType()) {
             case QDBusArgument::BasicType: return arg.asVariant();
             case QDBusArgument::VariantType: {
@@ -666,7 +669,7 @@ namespace {
         check("importBackup restored app rule kitty",
               backend.appRules().size() == 1 && backend.appRules().first().toMap().value(QStringLiteral("app")).toString() == QLatin1String("kitty"));
         check("importBackup restored macro btw", backend.macros().size() == 1 && backend.macros().first().toMap().value(QStringLiteral("key")).toString() == QLatin1String("btw"));
-        check("importBackup restored VNI keymap bindings", backend.keymapBindings().size() == 10);
+        check("importBackup restored VNI keymap bindings", backend.keymapBindings().size() == kVniPresetBindingCount);
         check("importBackup restored custom dictionary word", !backend.filterWords(QStringLiteral("lotusbackuptest"), 10).isEmpty());
     }
 
@@ -710,20 +713,6 @@ Window {
         let item = win.activeFocusItem
         while (item) {
             if (item === dialogDropdown)
-                return true
-            item = item.parent
-        }
-        return false
-    }
-
-    function isAttached() {
-        return dialogItem !== null && String(dialogItem.parent).startsWith("QQuickOverlay")
-    }
-
-    function isFocusInside() {
-        let item = win.activeFocusItem
-        while (item) {
-            if (item === dialogItem)
                 return true
             item = item.parent
         }
@@ -804,11 +793,18 @@ Window {
             QCoreApplication::processEvents();
             eval(QStringLiteral("dialogDropdown.selectNext()"));
             eval(QStringLiteral("dialogDropdown.selectCurrent()"));
-            for (int i = 0; i < 40; ++i) {
+            QElapsedTimer focusWait;
+            focusWait.start();
+            bool focusReturned = false;
+            while (!focusWait.hasExpired(2000)) {
                 QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+                if (eval(QStringLiteral("isFocusInDropdown()")).toBool()) {
+                    focusReturned = true;
+                    break;
+                }
                 QThread::msleep(10);
             }
-            check("selecting a dropdown item returns the focus to the dropdown", eval(QStringLiteral("isFocusInDropdown()")).toBool());
+            check("selecting a dropdown item returns the focus to the dropdown", focusReturned);
         }
 
         QMetaObject::invokeMethod(dialog, "close");

@@ -1,12 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Hand built compositions covering the helpers ported from bamboo-core/bamboo_utils.go: validation,
-// tone and mark targets, the transformation generators, the last syllable split and the two hand
-// written replacements for the Go regular expressions. Every expectation is derived from the Go code
-// with the data tables generated from it; the "uo" + "w" and the "uwow" states are the ones of
-// test/golden/engine_core.tsv (curated-10 and curated-48).
+/**
+ * @file lotus-engine-utils-test.cpp
+ * @brief Hand-built compositions covering the helpers ported from bamboo-core/bamboo_utils.go.
+ */
 #include "canvas-check.h"
 #include "composition.h"
 #include "engine_utils.h"
@@ -17,7 +15,6 @@
 #include "transformation.h"
 #include "types.h"
 
-#include <cstdio>
 #include <memory>
 #include <source_location>
 #include <string>

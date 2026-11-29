@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * @file modifier-key-bypasses-surrounding-text.cpp
+ * @brief A modifier press bypasses surrounding-text handling entirely.
+ */
 #include "lotus-engine.h"
 #include "test-input-context.h"
 #include "test-utils.h"
 
-#include <iostream>
 #include <memory>
 #include <string>
 

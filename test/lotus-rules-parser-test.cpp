@@ -1,16 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo-core/rules_parser_test.go 1:1 (same lines, same expectations, including the rule
-// counts and the index based assertions) plus direct cases for the hand written DSL matchers.
-// The Go test TestParseRulesWithIm is empty and therefore has nothing to port.
+/**
+ * @file lotus-rules-parser-test.cpp
+ * @brief Go-parity checks for rules_parser plus the hand-written DSL matchers.
+ */
 #include "input_method.h"
 #include "rules_parser.h"
 #include "test-utils.h"
 
 #include <cstddef>
-#include <cstdio>
 #include <optional>
 #include <source_location>
 #include <string>

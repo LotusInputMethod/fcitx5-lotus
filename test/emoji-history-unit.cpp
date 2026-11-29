@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Regression tests for EmojiLoader history: newest-9 cap, dedup,
-// malformed-line filtering, record ordering, save round-trip and
-// failed-write preservation.
+/**
+ * @file emoji-history-unit.cpp
+ * @brief EmojiLoader history: newest-9 cap, dedup, malformed-line filtering, round-trip, failed-write preservation.
+ */
 #include "emoji.h"
 #include "test-utils.h"
 
@@ -29,6 +29,10 @@ namespace {
 
     void writeText(const std::filesystem::path& path, const std::string& text) {
         std::ofstream file(path, std::ios::binary | std::ios::trunc);
+        if (!file.is_open()) {
+            reportFailure("write history fixture", "file open", path.string(), "the test needs its history fixtures on disk");
+            return;
+        }
         file << text;
     }
 

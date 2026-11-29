@@ -33,6 +33,10 @@ namespace {
         for (const auto& path : {root / "data/fcitx5/lotus/vietnamese.cm.dict", root / "pkgdata/fcitx5/lotus/vietnamese.cm.dict"}) {
             std::filesystem::create_directories(path.parent_path());
             std::ofstream file(path);
+            if (!file.is_open()) {
+                reportFailure("write dictionary fixture", "file open", path.string(), "the test needs its dictionary fixtures on disk");
+                return;
+            }
             file << words;
         }
     }

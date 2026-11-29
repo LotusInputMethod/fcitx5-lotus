@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The dbus frontend of fcitx5-gtk delivers a commit that is produced while the uinput replacement
-// consumes its anchor backspace together with the reply of that key event, and GTK4 apps on Wayland
-// then attach the text to the already consumed backspace and drop it (#441, #286). The addon must
-// therefore hand the commit to the event loop instead of committing inside the key event.
+/**
+ * @file dbus-deferred-commit.cpp
+ * @brief The dbus frontend receives commits deferred out of the key event, batched and in order.
+ *
+ * GTK4 on Wayland attaches a commit produced while the uinput replacement consumes its anchor
+ * backspace to that consumed key and drops it (#441, #286), so the addon hands commits to the
+ * event loop instead.
+ */
 #include "engine-fixture.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <cstddef>
-#include <cstdio>
 #include <ctime>
 #include <fcitx-utils/event.h>
 #include <memory>
@@ -18,29 +18,6 @@
 #include <vector>
 
 namespace {
-
-    bool receiveBackspaceRequest(KbSocketListener& listener, size_t& count, const char* meaning, const char* timeoutExpected = "request within 5000 ms") {
-        KbMsg msg{};
-        if (!listener.receive(msg, meaning, timeoutExpected))
-            return false;
-        if (msg.op != KbOp::Backspace || msg.count <= 0) {
-            reportFailure("receive replacement request", "op=backspace, count > 0", "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count),
-                          meaning);
-            return false;
-        }
-        count = msg.count;
-        return true;
-    }
-
-    // Runs the fcitx event loop long enough for the 0 ms deferred-commit timer to fire.
-    void pumpEventLoop(TestInstance& testInstance) {
-        auto&      loop      = testInstance.instance.eventLoop();
-        const auto exitTimer = loop.addTimeEvent(CLOCK_MONOTONIC, fcitx::now(CLOCK_MONOTONIC) + 5000, 0, [&loop](fcitx::EventSourceTime*, uint64_t) {
-            loop.exit();
-            return false;
-        });
-        loop.exec();
-    }
 
     // Drives one "a" then "s" Telex replacement through the kb_socket transport and replays the
     // echoed backspaces, so the last echo runs finishReplacement().
@@ -56,10 +33,10 @@ namespace {
         if (!sendKey(engine, entry, *context, FcitxKey_a, false, "plain letters before the trigger must echo to the app") ||
             !sendKey(engine, entry, *context, FcitxKey_s, true, "the trigger key must be swallowed to start the replacement"))
             return nullptr;
-        size_t backspaces = 0;
-        if (!receiveBackspaceRequest(listener, backspaces, "the Telex replacement request did not arrive"))
+        KbMsg msg{};
+        if (!listener.receiveBackspace(msg, "the Telex replacement request did not arrive"))
             return nullptr;
-        for (size_t i = 0; i < backspaces; ++i) {
+        for (size_t i = 0; i < msg.count; ++i) {
             if (!sendKey(engine, entry, *context, FcitxKey_BackSpace, false, "the burst backspace must echo to the app so it deletes the old word"))
                 return nullptr;
         }
@@ -115,14 +92,13 @@ int main() {
     pumpEventLoop(testInstance);
     const std::vector<std::string> expected{"á"};
     if (dbusContext->commits() != expected) {
-        reportFailure("deferred commit delivered", "one commit of the replaced word", "commits=" + std::to_string(dbusContext->commits().size()),
-                      "the deferred commit must reach the client after the key event");
+        reportFailure("deferred commit delivered", "one commit of the replaced word", commitList(*dbusContext), "the deferred commit must reach the client after the key event");
         return 1;
     }
     // The buffered character of Phase 0 is replayed right after its commit, so the client sees "ái" as one commit.
     const std::vector<std::string> pendingExpected{"ái"};
     if (pendingContext->commits() != pendingExpected) {
-        reportFailure("buffered key replayed after the commit", "one commit \"ái\"", "commits=" + std::to_string(pendingContext->commits().size()),
+        reportFailure("buffered key replayed after the commit", "one commit \"ái\"", commitList(*pendingContext),
                       "the character typed during the deferred commit was not merged after it");
         return 1;
     }
@@ -132,8 +108,7 @@ int main() {
     if (syncContext == nullptr)
         return 1;
     if (syncContext->commits() != expected) {
-        reportFailure("synchronous commit kept", "one commit right after the key event", "commits=" + std::to_string(syncContext->commits().size()),
-                      "frontends other than dbus must keep the immediate commit");
+        reportFailure("synchronous commit kept", "one commit right after the key event", commitList(*syncContext), "frontends other than dbus must keep the immediate commit");
         return 1;
     }
 

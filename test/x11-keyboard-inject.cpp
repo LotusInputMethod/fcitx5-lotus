@@ -40,7 +40,7 @@ namespace {
                 }
             }
         }
-        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
         return found;
     }
 
@@ -51,7 +51,7 @@ namespace {
         }
         const std::span<const xcb_keysym_t> keysyms(xcb_get_keyboard_mapping_keysyms(reply), static_cast<size_t>(xcb_get_keyboard_mapping_keysyms_length(reply)));
         const xcb_keysym_t                  keysym = keysyms.empty() ? XCB_NO_SYMBOL : keysyms.front();
-        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
         return keysym;
     }
 
@@ -66,13 +66,14 @@ namespace {
             if (static_cast<uint8_t>(event->response_type & 0x7fU) == XCB_KEY_PRESS) {
                 return reinterpret_cast<xcb_key_press_event_t*>(event);
             }
-            std::free(event); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+            std::free(event); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
         }
         return nullptr;
     }
 
     void sync(xcb_connection_t* conn) {
-        std::free(xcb_get_input_focus_reply(conn, xcb_get_input_focus(conn), nullptr)); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        xcb_get_input_focus_reply_t* reply = xcb_get_input_focus_reply(conn, xcb_get_input_focus(conn), nullptr);
+        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
     }
 } // namespace
 
@@ -120,7 +121,7 @@ int main() {
     xcb_keycode_t textKeycode = XCB_NO_SYMBOL;
     if (xcb_key_press_event_t* first = waitKeyPress(conn, 3000); first != nullptr) {
         check("first injected key is a BackSpace", first->detail == backspaceKey);
-        std::free(first); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(first); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
     } else {
         check("first injected key is a BackSpace", false);
     }
@@ -130,7 +131,7 @@ int main() {
         check("the interval between the keys is honoured", elapsed >= kIntervalMs - 10);
         textKeycode = second->detail;
         check("the text key carries the Unicode keysym of ế", level0(conn, textKeycode) == (0x01000000U | 0x1EBFU));
-        std::free(second); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(second); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
     } else {
         check("second injected key is the text key", false);
     }

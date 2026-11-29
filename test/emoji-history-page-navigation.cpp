@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+/**
+ * @file emoji-history-page-navigation.cpp
+ * @brief Emoji-mode candidate navigation wraps inside the single history page.
+ */
 #include "engine-fixture.h"
-#include "lotus-engine.h"
 #include "lotus-utils.h"
-#include "test-input-context.h"
-#include "test-utils.h"
 
 #include <fcitx/candidatelist.h>
 #include <fcitx/inputpanel.h>
@@ -11,7 +12,6 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <memory>
 #include <string>
 
@@ -19,6 +19,10 @@ int main() {
     configureTestPaths("fcitx5-lotus-emoji-history-page-navigation");
     const auto    historyPath = std::filesystem::path(getEnv("XDG_CONFIG_HOME")) / "fcitx5/conf/lotus-emoji-history.conf";
     std::ofstream history(historyPath);
+    if (!history.is_open()) {
+        reportFailure("write emoji history fixture", "file open", historyPath.string(), "the test needs its history fixture on disk");
+        return 1;
+    }
     // History is capped at the newest 9 (EmojiLoader::kMaxEmojiHistory), so a
     // single page is the most this mode can show from history alone.
     const std::array<const char*, 9> emoji = {"😀", "😁", "😂", "😃", "😄", "😅", "😆", "😉", "😊"};

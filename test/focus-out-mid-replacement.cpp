@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// A focus bounce in the middle of a replacement loses the backspace echo for the injected keys: the
-// input context is unfocused, so fcitx never delivers those key events back to the addon. The state
-// must not stay in the deleting state forever - every further key would be queued and dropped.
+/**
+ * @file focus-out-mid-replacement.cpp
+ * @brief A focus bounce mid-replacement loses the backspace echoes; the state must still recover.
+ */
 #include "engine-fixture.h"
 #include "kb-socket-listener.h"
-#include "lotus-engine.h"
-#include "test-input-context.h"
 
 #include <chrono>
 #include <fcitx-utils/log.h>
@@ -75,7 +73,6 @@ int main() {
     fcitx::Log::setLogStream(trace);
     gainFocus(engine, entry, *context);
     fcitx::Log::setLogStream(std::cerr);
-    fcitx::Log::logStream(); // Rebind this thread's log buffer before trace goes out of scope.
     const std::string log = trace.str();
     if (log.find("backspaces_received=1 backspaces_expected=3 queued=1") == std::string::npos || log.find("Buffered key replay: dequeued=1 remaining=0") == std::string::npos) {
         reportFailure("trace overdue replacement", "one of three echoes and one queued key replayed", log, "the diagnostic must capture the counts before recovery resets them");

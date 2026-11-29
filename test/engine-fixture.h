@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
 /**
  * @file engine-fixture.h
  * @brief Key event and focus helpers for the headless tests that drive fcitx::LotusEngine
@@ -13,11 +12,13 @@
 #include "test-input-context.h"
 #include "test-utils.h"
 
+#include <fcitx-utils/event.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/keysym.h>
 #include <fcitx/event.h>
 #include <fcitx/inputmethodentry.h>
 
+#include <ctime>
 #include <source_location>
 #include <string>
 #include <string_view>
@@ -79,4 +80,14 @@ inline std::string commitList(const TestInputContext& context) {
         actual += "['" + commit + "']";
     }
     return actual;
+}
+
+/** @brief Runs the fcitx event loop briefly so queued deferred timers fire. */
+inline void pumpEventLoop(TestInstance& testInstance) {
+    auto&      loop      = testInstance.instance.eventLoop();
+    const auto exitTimer = loop.addTimeEvent(CLOCK_MONOTONIC, fcitx::now(CLOCK_MONOTONIC) + 5000, 0, [&loop](fcitx::EventSourceTime*, uint64_t) {
+        loop.exit();
+        return false;
+    });
+    loop.exec();
 }

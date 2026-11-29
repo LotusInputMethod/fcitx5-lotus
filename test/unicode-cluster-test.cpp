@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Pure logic checks for the diff and for the backspace unit behind the fake-backspace replacement,
-// exercised with the decomposed output of "Unicode tổ hợp": the base keeps its diacritic and the tone
-// becomes its own code point, so a word can hold more code points than the characters a client
-// deletes. No input context, no socket, no injected key.
+/**
+ * @file unicode-cluster-test.cpp
+ * @brief Grapheme-cluster diff and backspace logic over decomposed "Unicode tổ hợp" output.
+ */
 #include "lotus-utils.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <source_location>
 #include <string>
 
