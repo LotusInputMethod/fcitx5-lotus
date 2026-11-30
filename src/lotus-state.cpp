@@ -798,34 +798,17 @@ namespace fcitx {
             keyEvent.forward();
             return;
         }
-        const auto rawStates       = keyEvent.rawKey().states();
-        KeyStates  effectiveStates = rawStates;
-        // Wayland virtual-keyboard keymap uploads can cause the compositor's keyboard_grab
-        // to drop Shift from subsequent rawKey events while physical Shift is still held.
-        if (vkUsable() && isShiftHeld() && !rawStates.test(KeyState::Shift)) {
-            effectiveStates |= KeyState::Shift;
-            if (rawStates.test(KeyState::CapsLock)) {
-                if (currentSym >= FcitxKey_A && currentSym <= FcitxKey_Z) {
-                    currentSym = static_cast<KeySym>(currentSym + (FcitxKey_a - FcitxKey_A));
-                }
-            } else if (currentSym >= FcitxKey_a && currentSym <= FcitxKey_z) {
-                currentSym = static_cast<KeySym>(currentSym - (FcitxKey_a - FcitxKey_A));
-            }
-        }
+        const auto     rawStates    = keyEvent.rawKey().states();
         const uint32_t keyCodePoint = Key::keySymToUnicode(currentSym);
         if (keyCodePoint == 0U) {
             keyEvent.forward();
             return;
         }
         const std::u32string keyText(1, static_cast<char32_t>(keyCodePoint));
-        // Wayland keymap uploads reset the virtual keyboard's modifiers (including Shift and locked
-        // CapsLock), so forwarded keys can lose uppercase state on the compositor/fcitx5 seat; and
-        // on echo frontends (e.g. dbus), a fast forwarded key can overtake a just-sent commitString.
-        // Deliver printable characters directly in both cases.
-        const bool           bypassForwardForCaseMod = vkUsable() && (isShiftHeld() || effectiveStates.test(KeyState::Shift) || effectiveStates.test(KeyState::CapsLock));
-        const bool           deliverDirectly         = bypassForwardForCaseMod || isRecentEchoCommit();
+        // On echo frontends a forwarded key could overtake a just-sent commitString.
+        const bool           deliverDirectly = isRecentEchoCommit();
 
-        bool                 processed = lotusEngine_->processKey(engineKeyValue(currentSym), lotus::keyStatesFromBits(static_cast<uint32_t>(effectiveStates)));
+        bool                 processed = lotusEngine_->processKey(engineKeyValue(currentSym), lotus::keyStatesFromBits(static_cast<uint32_t>(rawStates)));
 
         const std::u32string commitStr = pullCommitString();
         if (!commitStr.empty()) {
@@ -1154,7 +1137,10 @@ namespace fcitx {
         if (injectionBackend_ != InjectionBackend::X11Test) {
             auto& vk = LotusWlrVirtualKeyboard::instance();
             if (vk.injecting()) {
-                keyEvent.filterAndAccept();
+                // Lotus never injects modifiers, so these come from the user.
+                if (!keyEvent.rawKey().isModifier()) {
+                    keyEvent.filterAndAccept();
+                }
                 return true;
             }
             if (vk.consumeEcho(static_cast<uint32_t>(keyEvent.rawKey().code()), static_cast<uint32_t>(keyEvent.time()))) {
@@ -1178,19 +1164,8 @@ namespace fcitx {
     }
 
     void LotusState::keyEvent(KeyEvent& keyEvent) {
-        trackShiftModifier(keyEvent);
         if (handleKeyEventGuards(keyEvent)) {
-            if (keyEvent.rawKey().check(FcitxKey_Caps_Lock) && keyEvent.isRelease()) {
-                const auto rawStates = keyEvent.rawKey().states();
-                LotusWlrVirtualKeyboard::instance().setUserModifiers(isShiftHeld() || rawStates.test(KeyState::Shift), rawStates.test(KeyState::CapsLock), true);
-            }
             return;
-        }
-        // Record Shift/CapsLock without flushing before emitImpl(); flushing early can
-        // activate the virtual keyboard under the compositor keymap before uploadKeymap().
-        if (!keyEvent.rawKey().isModifier()) {
-            const auto rawStates = keyEvent.rawKey().states();
-            LotusWlrVirtualKeyboard::instance().setUserModifiers(isShiftHeld() || rawStates.test(KeyState::Shift), rawStates.test(KeyState::CapsLock), false);
         }
 
         if (deferredCommitPending_ || !deferredCommitText_.empty()) {
@@ -1341,7 +1316,7 @@ namespace fcitx {
             } else if (currentSym == FcitxKey_Pause) {
                 handleUInputKeyPress(keyEvent, currentSym);
                 return true;
-            } else {
+            } else if (!keyEvent.rawKey().isModifier()) {
                 // Buffer incoming keys during the short uinput replacement
                 // burst to prevent them from interfering with backspaces
                 // and the pending commit. Some non-text keys may be consumed
@@ -1721,24 +1696,6 @@ namespace fcitx {
 
     void LotusState::cancelModifierTap() {
         trackingModifierTap_ = false;
-    }
-
-    void LotusState::trackShiftModifier(const KeyEvent& keyEvent) {
-        const KeySym sym     = keyEvent.rawKey().sym();
-        const bool   pressed = !keyEvent.isRelease();
-        if (sym == FcitxKey_Shift_L) {
-            shiftLeftHeld_ = pressed;
-            LotusWlrVirtualKeyboard::instance().setUserShift(isShiftHeld());
-        } else if (sym == FcitxKey_Shift_R) {
-            shiftRightHeld_ = pressed;
-            LotusWlrVirtualKeyboard::instance().setUserShift(isShiftHeld());
-        }
-    }
-
-    void LotusState::forgetShiftState() {
-        shiftLeftHeld_  = false;
-        shiftRightHeld_ = false;
-        LotusWlrVirtualKeyboard::instance().setUserShift(false);
     }
 
     void LotusState::reEnableMacroAfterWordEnd() {
