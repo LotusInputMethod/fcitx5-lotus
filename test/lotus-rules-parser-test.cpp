@@ -1,16 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo-core/rules_parser_test.go 1:1 (same lines, same expectations, including the rule
-// counts and the index based assertions) plus direct cases for the hand written DSL matchers.
-// The Go test TestParseRulesWithIm is empty and therefore has nothing to port.
+/**
+ * @file lotus-rules-parser-test.cpp
+ * @brief Go-parity checks for rules_parser plus the hand-written DSL matchers.
+ */
 #include "input_method.h"
 #include "rules_parser.h"
 #include "test-utils.h"
 
 #include <cstddef>
-#include <cstdio>
 #include <optional>
 #include <source_location>
 #include <string>
@@ -27,27 +26,20 @@ namespace {
     using lotus::parseRules;
     using lotus::parseTonelessRules;
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "the parsed rules must match the expectations ported from bamboo-core/rules_parser_test.go", location);
-        }
+        ::check(name, condition, "the parsed rules must match the expectations ported from bamboo-core/rules_parser_test.go", location);
     }
 
     void checkMarkRule(const char* name, const std::vector<Rule>& rules, std::size_t index, char32_t key, Mark mark, char32_t effectOn,
                        const std::source_location& location = std::source_location::current()) {
         const bool ok = index < rules.size() && rules[index].key == key && rules[index].effectType == EffectType::MarkTransformation && rules[index].mark() == mark &&
             rules[index].effectOn == effectOn;
-        if (!ok) {
-            reportFailure(std::string(name) + " (index " + std::to_string(index) + ")", "the parsed rule carries the ported key, mark and target", "the parsed rule diverges",
-                          "the rule parser must reproduce the Go rule tables exactly", location);
-        }
+        ::check(ok, std::string(name) + " (index " + std::to_string(index) + ")", "the parsed rule carries the ported key, mark and target", "the parsed rule diverges",
+                "the rule parser must reproduce the Go rule tables exactly", location);
     }
 
     void checkAppendRule(const char* name, const Rule& rule, char32_t key, char32_t effectOn, const std::source_location& location = std::source_location::current()) {
         const bool ok = rule.key == key && rule.effectType == EffectType::Appending && rule.effectOn == effectOn;
-        if (!ok) {
-            reportFailure(name, "the parsed rule appends the ported key and target", "the parsed rule diverges", "the rule parser must reproduce the Go rule tables exactly",
-                          location);
-        }
+        ::check(ok, name, "the parsed rule appends the ported key and target", "the parsed rule diverges", "the rule parser must reproduce the Go rule tables exactly", location);
     }
 
 } // namespace

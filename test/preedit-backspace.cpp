@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Backspace inside a Preedit composition must edit the composition, not commit it: the engine is
-// addressed by keysym, so the addon must hand over FcitxKey_BackSpace, never the Unicode 0x08 the
-// keysym maps to (0x08 is an unknown key for the engine, which then commits the whole preedit).
+/**
+ * @file preedit-backspace.cpp
+ * @brief Backspace inside a Preedit composition edits it; addressed by keysym, never the Unicode byte.
+ */
 #include "engine-fixture.h"
 #include "lotus-engine.h"
 #include "test-input-context.h"
 
-#include <cstdio>
 #include <memory>
 #include <string>
 #include <vector>

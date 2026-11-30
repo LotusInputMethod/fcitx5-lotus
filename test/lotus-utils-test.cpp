@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo-core/utils_test.go 1:1 (same cases, same expectations) plus the case map helpers.
+/**
+ * @file lotus-utils-test.cpp
+ * @brief Go-parity checks for bamboo-core/utils_test.go plus the case map helpers.
+ */
 #include "case_map.h"
 #include "test-utils.h"
 #include "utils.h"
 
-#include <cstdio>
 #include <source_location>
 
 namespace {
@@ -23,9 +24,7 @@ namespace {
     using lotus::utils::findToneFromChar;
     using lotus::utils::isVowel;
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "the C++ port must behave exactly like bamboo-core's utils", location);
-        }
+        ::check(name, condition, "the C++ port must behave exactly like bamboo-core's utils", location);
     }
 
     constexpr std::u32string_view kAllVowels = U"aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ";

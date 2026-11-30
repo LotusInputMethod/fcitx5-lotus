@@ -13,7 +13,6 @@
 #include "test-input-context.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <thread>
 
 int main() {

@@ -12,18 +12,9 @@
 #include "test-utils.h"
 
 #include <cstdint>
-#include <source_location>
 #include <string>
-#include <string_view>
 
 namespace {
-    void check(bool ok, const std::string& step, const std::string& expected, const std::string& actual, std::string_view meaning,
-               const std::source_location& location = std::source_location::current()) {
-        if (ok)
-            return;
-        reportFailure(step, expected, actual, meaning, location);
-    }
-
     std::string entryStr(const KeyEntry& e) {
         return "(" + std::to_string(e.sym) + "," + std::to_string(e.state) + ")";
     }
@@ -49,8 +40,11 @@ int main() {
     {
         KeyBuffer buf;
         for (uint32_t i = 0; i < 60; ++i) {
-            buf.push({.sym = i, .state = i * 2});
+            const bool queued = buf.push({.sym = i, .state = i * 2});
+            check(queued == (i < 50), "push at index " + std::to_string(i), i < 50 ? "queued" : "dropped", queued ? "queued" : "dropped",
+                  "diagnostics must distinguish admitted keys from overflow");
         }
+        check(buf.size() == 50, "queue depth at capacity", "50", std::to_string(buf.size()), "dropped keys must not increase the reported replay backlog");
         bool inOrder = true;
         for (uint32_t i = 0; i < 50; ++i) {
             const KeyEntry e = buf.pop();

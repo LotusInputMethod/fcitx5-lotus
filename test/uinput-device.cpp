@@ -1,23 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The server injects keys through a libevdev-uinput keyboard. Describing that keyboard in memory
-// needs no privileges, so this test pins the identity and the exact key set the old raw UI_SET_*
-// setup produced, without opening /dev/uinput (it passes inside a user namespace as well).
+/**
+ * @file uinput-device.cpp
+ * @brief The libevdev uinput keyboard exposes exactly the identity and key set the server injects with.
+ */
 #include "lotus-uinput-device.h"
 #include "test-utils.h"
 
-#include <cstdio>
 #include <exception>
 #include <source_location>
 #include <string_view>
 
 namespace {
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "the uinput keyboard must expose exactly the key set the server injects with", location);
-        }
+        ::check(name, condition, "the uinput keyboard must expose exactly the key set the server injects with", location);
     }
 
 } // namespace

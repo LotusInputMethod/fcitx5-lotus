@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Regression #370: a macro whose key is made of digits only used to lose the letter case of its
-// value when auto-capitalization is enabled. Driven through the C++ engine (the Go C ABI is gone).
+/**
+ * @file numeric-macro-case-preservation.cpp
+ * @brief Regression #370: a digit-only macro key must not lose its expansion's letter case.
+ */
 #include "key_processor.h"
 
 #include "input_method.h"
@@ -10,7 +11,6 @@
 #include "utf8.h"
 
 #include <cstdint>
-#include <cstdio>
 #include <memory>
 #include <string>
 
@@ -53,7 +53,7 @@ int run_numeric_macro_case() {
 
     // Tab terminates the numeric key sequence and triggers macro expansion.
     bool accepted = true;
-    for (const uint32_t key : {static_cast<uint32_t>('1'), static_cast<uint32_t>('2'), static_cast<uint32_t>('3'), 0xFF09U}) {
+    for (const uint32_t key : {static_cast<uint32_t>('1'), static_cast<uint32_t>('2'), static_cast<uint32_t>('3'), lotus::kFcitxTab}) {
         accepted = processor.processKey(key, {}) && accepted;
     }
 

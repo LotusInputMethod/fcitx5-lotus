@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Regression tests for EmojiLoader history: newest-9 cap, dedup,
-// malformed-line filtering, record ordering, save round-trip and
-// failed-write preservation.
+/**
+ * @file emoji-history-unit.cpp
+ * @brief EmojiLoader history: newest-9 cap, dedup, malformed-line filtering, round-trip, failed-write preservation.
+ */
 #include "emoji.h"
 #include "test-utils.h"
 
@@ -10,21 +10,11 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
-#include <source_location>
 #include <string>
-#include <string_view>
 #include <unistd.h>
 #include <vector>
 
 namespace {
-
-    void check(bool ok, const std::string& step, const std::string& expected, const std::string& actual, std::string_view meaning,
-               const std::source_location& location = std::source_location::current()) {
-        if (ok) {
-            return;
-        }
-        reportFailure(step, expected, actual, meaning, location);
-    }
 
     std::string outputsStr(const std::vector<EmojiEntry>& entries) {
         std::string out = "[";
@@ -39,6 +29,10 @@ namespace {
 
     void writeText(const std::filesystem::path& path, const std::string& text) {
         std::ofstream file(path, std::ios::binary | std::ios::trunc);
+        if (!file.is_open()) {
+            reportFailure("write history fixture", "file open", path.string(), "the test needs its history fixtures on disk");
+            return;
+        }
         file << text;
     }
 

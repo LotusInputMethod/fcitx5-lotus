@@ -70,12 +70,10 @@ namespace fcitx {
         // Linux evdev codes for the printable section of a PC keyboard. Chromium may
         // fall back to a key's physical meaning even when its keysym is printable.
         // Never put literal text on Escape, Backspace, Tab, Enter, or modifier codes.
-        constexpr auto     kTextKeys = std::to_array<uint32_t>({
+        constexpr auto kTextKeys = std::to_array<uint32_t>({
             2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27,
             30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 57,
         });
-        constexpr uint32_t kShiftMod = 1;
-        constexpr uint32_t kLockMod  = 2;
 
         struct RegistryData {
             wl_seat*                         seat    = nullptr;
@@ -114,6 +112,14 @@ namespace fcitx {
         }
 
         void appendXkbSymName(std::string& out, uint32_t cp) {
+            if (cp == '\n' || cp == '\r') {
+                out += "Return";
+                return;
+            }
+            if (cp == '\t') {
+                out += "Tab";
+                return;
+            }
             std::array<char, 16> buf{};
             if (cp <= 0xFFFF) {
                 std::snprintf(buf.data(), buf.size(), "U%04X", cp);
@@ -153,10 +159,6 @@ namespace fcitx {
     }
 
     void LotusWlrVirtualKeyboard::disconnect() {
-        if (keyboard_ && keymapSet_) {
-            zwp_virtual_keyboard_v1_modifiers(keyboard_.get(), 0, 0, 0, 0);
-            wl_display_flush(display_.get());
-        }
         // Proxies first, then the display that owns the underlying connection.
         keyboard_.reset();
         keymapObserver_.reset();
@@ -203,7 +205,7 @@ namespace fcitx {
         }
         watchCompositorKeymap();
         keyboard_.reset(zwp_virtual_keyboard_manager_v1_create_virtual_keyboard(manager_.get(), seat_.get()));
-        if (!keyboard_) {
+        if (!keyboard_ || wl_display_roundtrip(display_.get()) < 0) {
             disconnect();
             return false;
         }
@@ -303,8 +305,6 @@ namespace fcitx {
         zwp_virtual_keyboard_v1_keymap(keyboard_.get(), WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, fd, static_cast<uint32_t>(keymap.size() + 1));
         keymapSet_ = true;
         // The caller batches the actual key events and drains the connection once.
-        // It mirrors the user's Shift after the last upload; an upload in between
-        // would reset the modifiers again.
         return true;
     }
 
@@ -502,36 +502,6 @@ namespace fcitx {
         zwp_virtual_keyboard_v1_key(keyboard_.get(), time_++, evdevKey, WL_KEYBOARD_KEY_STATE_RELEASED);
     }
 
-    void LotusWlrVirtualKeyboard::syncModifiers(bool flush) {
-        if (!keyboard_ || !keymapSet_) {
-            return;
-        }
-        const uint32_t depressed = userShift_.load(std::memory_order_acquire) ? kShiftMod : 0U;
-        const uint32_t locked    = userCapsLock_.load(std::memory_order_acquire) ? kLockMod : 0U;
-        zwp_virtual_keyboard_v1_modifiers(keyboard_.get(), depressed, 0, locked, 0);
-        if (flush) {
-            wl_display_flush(display_.get());
-        }
-    }
-
-    void LotusWlrVirtualKeyboard::setUserShift(bool down) {
-        if (userShift_.exchange(down, std::memory_order_acq_rel) == down) {
-            return;
-        }
-        std::scoped_lock lock(deviceMutex_);
-        syncModifiers();
-    }
-
-    void LotusWlrVirtualKeyboard::setUserModifiers(bool shiftDown, bool capsLockOn) {
-        const bool prevShift = userShift_.exchange(shiftDown, std::memory_order_acq_rel);
-        const bool prevCaps  = userCapsLock_.exchange(capsLockOn, std::memory_order_acq_rel);
-        if (prevShift == shiftDown && prevCaps == capsLockOn) {
-            return;
-        }
-        std::scoped_lock lock(deviceMutex_);
-        syncModifiers();
-    }
-
     bool LotusWlrVirtualKeyboard::consumeEcho(uint32_t code, uint32_t time) {
         std::scoped_lock lock(deviceMutex_);
         for (auto it = echo_.begin(); it != echo_.end(); ++it) {
@@ -599,17 +569,11 @@ namespace fcitx {
         };
         size_t pos = 0;
         if (cps.empty()) {
-            const bool needSync = !keymapIsCompositor_ || !keymapSet_;
             // Movement-only bursts stay on the compositor keymap so its xkb state is not recreated.
             if (!restoreCompositorKeymap()) {
                 ok = uploadKeymap(nullptr, 0);
             }
             if (ok) {
-                if (needSync) {
-                    // Restore Shift and locked CapsLock before tapping Backspace so the seat never
-                    // broadcasts (0, 0, 0, 0) to dbus/GTK clients.
-                    syncModifiers(false);
-                }
                 moveKeys();
             }
         } else {
@@ -627,13 +591,18 @@ namespace fcitx {
                 for (size_t i = (anchored && pos == 0) ? 1 : 0; i < n; ++i) {
                     tap(kTextKeys[i], trackEcho); // NOLINT(cppcoreguidelines-pro-bounds-constant-array-index)
                 }
+                // Drain key taps under the temporary keymap before overwriting it with
+                // the next chunk or restoring the compositor keymap.
+                if (wl_display_roundtrip(display_.get()) < 0) {
+                    ok = false;
+                    break;
+                }
                 pos += n;
             }
             // Always put the compositor keymap back, even when a later chunk
             // failed, so a broken burst cannot leave the text keymap behind.
             restoreCompositorKeymap();
         }
-        syncModifiers(false);
         if (wl_display_roundtrip(display_.get()) < 0) {
             ok = false;
         }

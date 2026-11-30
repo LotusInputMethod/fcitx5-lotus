@@ -1,18 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo/macrotable_test.go (TestMacroTableEmpty, TestMacroTableGet) and the single test of
-// bamboo/dictionary_test.go (TestDictionaryLookup) 1:1 (same inputs, same expectations), plus two
-// cases for loading a dictionary file. Go's nil *MacroTable / *dictionary are replaced by a
-// default-constructed object: on the C++ side the engine holds both in a std::shared_ptr, so a
-// missing table or dictionary is a null pointer the caller checks before calling them.
+/**
+ * @file lotus-macro-dictionary-test.cpp
+ * @brief Go-parity checks for the macro table and the dictionary (load, lookup, case handling).
+ */
 #include "dictionary.h"
 #include "macro_table.h"
 #include "test-utils.h"
 #include "utf8.h"
 
-#include <cstdio>
 #include <source_location>
 #include <string>
 #include <string_view>
@@ -20,24 +17,18 @@
 
 namespace {
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "macro table and dictionary behaviour must match the Go tests", location);
-        }
+        ::check(name, condition, "macro table and dictionary behaviour must match the Go tests", location);
     }
 
-    void checkU32(const char* name, std::u32string_view actual, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
-        if (actual != expected) {
-            reportFailure(name, lotus::utf8::encode(expected), lotus::utf8::encode(actual), "macro table lookups must return the value the Go tests expect", location);
-        }
+    // Vietnamese macro values: UTF-8 text, not checkU32()'s hex.
+    void checkText(const char* name, std::u32string_view actual, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
+        ::check(actual == expected, name, lotus::utf8::encode(expected), lotus::utf8::encode(actual), "macro table lookups must return the value the Go tests expect", location);
     }
 
     // TestMacroTableEmpty.
     void case_macro_table_empty() {
         const lotus::MacroTable nilTable;
         check("nil MacroTable: Empty() got [false] expected [true]", nilTable.empty());
-
-        const lotus::MacroTable emptyTable{};
-        check("empty MacroTable: Empty() got [false] expected [true]", emptyTable.empty());
 
         lotus::MacroTable nonEmpty;
         nonEmpty.set("vn", "Việt Nam");
@@ -51,11 +42,11 @@ namespace {
 
         const auto vnValue = table.get(U"VN");
         check("Get(VN) got [missing] expected [found] (case-insensitive)", vnValue.has_value());
-        checkU32("Get(VN) got [Việt Nam] expected [Việt Nam] (case-insensitive)", vnValue.value_or(U""), U"Việt Nam");
+        checkText("Get(VN) got [Việt Nam] expected [Việt Nam] (case-insensitive)", vnValue.value_or(U""), U"Việt Nam");
 
         const auto vnLower = table.get(U"vn");
         check("Get(vn) got [missing] expected [found]", vnLower.has_value());
-        checkU32("Get(vn) got [Việt Nam] expected [Việt Nam]", vnLower.value_or(U""), U"Việt Nam");
+        checkText("Get(vn) got [Việt Nam] expected [Việt Nam]", vnLower.value_or(U""), U"Việt Nam");
 
         check("Get(empty key) got [found] expected [missing]", !table.get(U"").has_value());
 

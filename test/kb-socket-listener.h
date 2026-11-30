@@ -29,6 +29,7 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+/** @brief Test-side peer of the addon on the kbSocket: accepts the connection and reads its requests. */
 class KbSocketListener {
   public:
     KbSocketListener() : fd_(socket(AF_UNIX, SOCK_SEQPACKET, 0)) {
@@ -54,8 +55,9 @@ class KbSocketListener {
     KbSocketListener(KbSocketListener&&)                 = delete;
     KbSocketListener& operator=(KbSocketListener&&)      = delete;
 
-    bool              receive(KbMsg& msg, std::string_view meaning, std::string_view requestTimeoutExpected = "request within 5000 ms",
-                              const std::source_location& location = std::source_location::current()) {
+    /** @brief Waits for one KbMsg request from the addon. */
+    bool receive(KbMsg& msg, std::string_view meaning, std::string_view requestTimeoutExpected = "request within 5000 ms",
+                 const std::source_location& location = std::source_location::current()) {
         int remainingTimeout = kDefaultTimeoutMs;
 
         while (remainingTimeout > 0) {
@@ -131,6 +133,19 @@ class KbSocketListener {
         return false;
     }
 
+    /** @brief Receives one request and checks it is a Backspace burst with a positive count. */
+    bool receiveBackspace(KbMsg& msg, std::string_view meaning, std::string_view requestTimeoutExpected = "request within 5000 ms") {
+        if (!receive(msg, meaning, requestTimeoutExpected))
+            return false;
+        if (msg.op != KbOp::Backspace || msg.count <= 0) {
+            reportFailure("receive replacement request", "op=backspace, count > 0", "op=" + std::to_string(static_cast<int>(msg.op)) + ", count=" + std::to_string(msg.count),
+                          meaning);
+            return false;
+        }
+        return true;
+    }
+
+    /** @brief True when the listener owns the kbSocket name. */
     [[nodiscard]] bool valid() const {
         return fd_.isValid();
     }

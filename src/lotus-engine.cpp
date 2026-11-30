@@ -752,16 +752,13 @@ namespace fcitx {
         if (uinputMode && g_isDeleting.load(std::memory_order_acquire) && state->expectedBackspaces_ > 0) {
             state->lastDeactivateTime_    = nowMs();
             state->deletionInterruptedAt_ = state->lastDeactivateTime_;
-            LOTUS_INFO("Replacement interrupted by focus out");
+            LOTUS_INFO("Replacement interrupted by focus out: " << state->replacementProgress());
             return;
         }
 
         const bool surrvalid       = ic->surroundingText().isValid();
         const bool isDbus          = getFrontendName(ic) == "dbus";
         state->lastDeactivateTime_ = nowMs();
-        if (event.type() == EventType::InputContextFocusOut) {
-            state->forgetShiftState();
-        }
         if (currentMode() == LotusMode::Preedit && event.type() != EventType::InputContextFocusOut) {
             state->commitBuffer();
         } else {

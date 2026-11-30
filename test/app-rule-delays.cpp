@@ -26,12 +26,9 @@ namespace {
     bool expectSetting(const fcitx::LotusEngine& engine, const std::string& app, const fcitx::LotusAppRuleSetting& expected, const std::string& meaning,
                        const std::source_location& location = std::source_location::current()) {
         const auto actual = engine.getAppRuleSetting(app);
-        if (actual.mode != expected.mode || actual.commitInterval != expected.commitInterval || actual.backspaceInterval != expected.backspaceInterval ||
-            actual.postDelay != expected.postDelay) {
-            reportFailure("app rule for " + app, settingText(expected), settingText(actual), meaning, location);
-            return false;
-        }
-        return true;
+        const bool ok     = actual.mode == expected.mode && actual.commitInterval == expected.commitInterval && actual.backspaceInterval == expected.backspaceInterval &&
+            actual.postDelay == expected.postDelay;
+        return ::check(ok, "app rule for " + app, settingText(expected), settingText(actual), meaning, location);
     }
 
 } // namespace
@@ -44,6 +41,10 @@ int main() {
     {
         std::filesystem::create_directories(rulesFile.parent_path());
         std::ofstream file(rulesFile);
+        if (!file.is_open()) {
+            reportFailure("write app rules file", "file open", rulesFile.string(), "the test needs the app rule fixtures on disk");
+            return 1;
+        }
         file << "# comment\n";
         file << "test=1,40,20,25\n";
         file << "legacy=2\n";

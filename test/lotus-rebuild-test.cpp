@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Port of every Test* function of bamboo/bamboo-core/rebuild_test.go, in file order. Every input,
-// expectation and table entry is copied verbatim from the Go tests; TestXxx became case_xxx(). The
-// last case is an extra one that checks the rebuild path against the key stroke path of the engine.
+/**
+ * @file lotus-rebuild-test.cpp
+ * @brief Go-parity checks for the composition rebuild path, including a rebuild-vs-keystroke diff.
+ */
 #include "engine.h"
 
 #include "flattener.h"
@@ -16,8 +16,6 @@
 #include "test-utils.h"
 
 #include <array>
-
-#include <cstdio>
 #include <source_location>
 #include <string>
 #include <string_view>
@@ -44,10 +42,7 @@ namespace {
         std::u32string_view want;
     };
     void checkU32(const char* name, std::u32string_view actual, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
-        if (actual == expected) {
-            return;
-        }
-        reportFailure(name, hexOf(expected), hexOf(actual), "the rebuild path must reproduce the composition the Go engine rebuilds", location);
+        ::checkU32(name, actual, expected, "the rebuild path must reproduce the composition the Go engine rebuilds", location);
     }
 
     // Go's RebuildCompositionFromText(text, stdStyle) followed by Flatten(composition, VietnameseMode).

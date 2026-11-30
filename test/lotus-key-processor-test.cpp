@@ -1,19 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Port of every Test* function of bamboo/fcitxbambooengine_test.go (24 tests) and of
-// bamboo/options_test.go (7 tests), in file order, plus a replay of the whole
-// test/golden/key_processor.tsv corpus that the Go wrapper dumped itself. Every input, modifier mask,
-// option and expectation is copied verbatim from the Go tests or from the golden file. Go's
-// newTestEngine()/typeKeys() build a FcitxBambooEngine around a cgo handle; the port builds the
-// KeyProcessor directly and feeds it the keysym of each rune.
-//
-// Two Go fields have no counterpart: `w2u` (never read by the engine, so TestEnglishNumberW2UInMacroMode
-// only keeps its assertions) and `shouldRestoreKeyStrokes`, which is exposed through a setter because
-// the Go test drives it directly. `formatTime`/`expandMacro`/`updatePreedit`/`toUpper`/
-// `mustFallbackToEnglish`/`shouldFallbackToEnglish`/`commitPreeditAndReset` are called by the ported
-// tests, so they are public on the C++ class (Go has no visibility rules).
+/**
+ * @file lotus-key-processor-test.cpp
+ * @brief Port of every Test* of bamboo/fcitxbambooengine_test.go and options_test.go, in file order,
+ *        plus a replay of the whole golden/key_processor.tsv corpus.
+ *
+ * Every input, modifier mask, option and expectation is copied verbatim from the Go tests or the
+ * golden file. Go's newTestEngine()/typeKeys() build a FcitxBambooEngine around a cgo handle; the
+ * port builds the KeyProcessor directly and feeds it the keysym of each rune. Two Go fields have no
+ * counterpart: `w2u` (never read by the engine) and `shouldRestoreKeyStrokes` (setter-driven).
+ */
 #include "key_processor.h"
 
 #include "dictionary.h"
@@ -49,8 +46,6 @@ namespace {
     constexpr uint32_t kOptSpellCheckWithDicts = 1U << 2U;
     constexpr uint32_t kOptMacroEnabled        = 1U << 3U;
 
-    int                failures = 0;
-
     // Engine flags of the Go tests: EstdFlags without the W2U / std tone style / free tone marking bit.
     lotus::EngineFlags withoutW2u() {
         lotus::EngineFlags flags = lotus::kEstdFlags;
@@ -79,27 +74,15 @@ namespace {
     }
 
     void checkU32(const char* name, std::u32string_view actual, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
-        if (actual == expected) {
-            return;
-        }
-        reportFailure(name, hexOf(expected), hexOf(actual), "key processing must match the expectations ported from the Go tests", location);
-        ++failures;
+        ::checkU32(name, actual, expected, "key processing must match the expectations ported from the Go tests", location);
     }
 
     void checkStr(const char* name, std::string_view actual, std::string_view expected, const std::source_location& location = std::source_location::current()) {
-        if (actual == expected) {
-            return;
-        }
-        reportFailure(name, expected, actual, "string results must match the Go engine's output", location);
-        ++failures;
+        ::check(actual == expected, name, expected, actual, "string results must match the Go engine's output", location);
     }
 
     void checkBool(const char* name, bool actual, bool expected, const std::source_location& location = std::source_location::current()) {
-        if (actual == expected) {
-            return;
-        }
-        reportFailure(name, expected ? "true" : "false", actual ? "true" : "false", "boolean results must match the Go engine's behaviour", location);
-        ++failures;
+        ::check(actual == expected, name, boolText(expected), boolText(actual), "boolean results must match the Go engine's behaviour", location);
     }
 
     // Go's newTestEngine(dict, spellCheckWithDicts).
@@ -170,7 +153,6 @@ namespace {
             if (got != c.want) {
                 reportFailure("determineMacroCase(" + hexOf(c.in) + ")", "MacroCase " + std::to_string(static_cast<int>(c.want)),
                               "MacroCase " + std::to_string(static_cast<int>(got)), "macro case detection must match the Go implementation");
-                ++failures;
             }
         }
     }
@@ -368,7 +350,6 @@ namespace {
             if (got != c.want) {
                 reportFailure("toUpper(" + hexOf(std::u32string(1, c.in)) + ") with bracket mode", hexOf(std::u32string(1, c.want)), hexOf(std::u32string(1, got)),
                               "bracket mode must transform opening and closing brackets symmetrically");
-                ++failures;
             }
         }
     }
@@ -574,15 +555,14 @@ namespace {
             engine.options().autoNonVnRestore = c.autoRestore;
             typeKeys(engine, "chaof");
             engine.processKey(lotus::kFcitxSpace, {});
-            const std::string name = "matrix auto=" + std::string(c.autoRestore ? "true" : "false") + " dict=" + std::string(c.withDicts ? "true" : "false") + ": [chaof] commit";
+            const std::string name = "matrix auto=" + std::string(boolText(c.autoRestore)) + " dict=" + std::string(boolText(c.withDicts)) + ": [chaof] commit";
             checkU32(name.c_str(), engine.takeCommit(), c.wantChaofCommit);
 
             engine                            = newTestEngine(dict, c.withDicts);
             engine.options().autoNonVnRestore = c.autoRestore;
             typeKeys(engine, "boawjm");
             engine.processKey(lotus::kFcitxSpace, {});
-            const std::string boawjmName =
-                "matrix auto=" + std::string(c.autoRestore ? "true" : "false") + " dict=" + std::string(c.withDicts ? "true" : "false") + ": [boawjm] commit";
+            const std::string boawjmName = "matrix auto=" + std::string(boolText(c.autoRestore)) + " dict=" + std::string(boolText(c.withDicts)) + ": [boawjm] commit";
             checkU32(boawjmName.c_str(), engine.takeCommit(), c.wantBoawjm);
         }
     }
@@ -733,7 +713,7 @@ namespace {
                 KeyProcessor engine = newTestEngine(dict, withDicts);
                 typeKeys(engine, c.keys);
                 engine.processKey(lotus::kFcitxSpace, {});
-                const std::string name = "horn elongation dict=" + std::string(withDicts ? "true" : "false") + ": [" + std::string(c.keys) + "] commit";
+                const std::string name = "horn elongation dict=" + std::string(boolText(withDicts)) + ": [" + std::string(c.keys) + "] commit";
                 checkU32(name.c_str(), engine.takeCommit(), c.want);
             }
         }
@@ -772,7 +752,7 @@ namespace {
             KeyProcessor engine = newTestEngine(dict, withDicts);
             typeKeys(engine, "uwfaa");
             engine.processKey(lotus::kFcitxSpace, {});
-            const std::string name = "horn elongation dict=" + std::string(withDicts ? "true" : "false") + ": [uwfaa] commit";
+            const std::string name = "horn elongation dict=" + std::string(boolText(withDicts)) + ": [uwfaa] commit";
             checkU32(name.c_str(), engine.takeCommit(), U"uwfaa ");
         }
     }
@@ -782,15 +762,6 @@ namespace {
     // then one preeditProcessKeyEvent per step. Columns are case, step, keyHex, state, opts, flags,
     // w2u, bracket, accepted, preeditHex, commitHex; keyHex is a keysym and preeditHex/commitHex are
     // the UTF-8 bytes of preeditText / commitText (commitText cleared after each step, like the dump).
-    // LOTUS_GOLDEN_DIR redirects the replay to a locally generated sweep; the compiled in
-    // LOTUS_TEST_GOLDEN_DIR stays the default for the committed corpus.
-    const char* goldenDir() {
-        if (const char* override = std::getenv("LOTUS_GOLDEN_DIR")) {
-            return override;
-        }
-        return LOTUS_TEST_GOLDEN_DIR;
-    }
-
     // The corpus stores the modes as the integers of the Go API; -1 is the engine internal "follow the
     // flags" state, which is the state a fresh engine starts in, so the setter stays untouched.
     std::optional<lotus::W2uMode> w2uModeOf(const std::string& field) {
@@ -812,14 +783,19 @@ namespace {
     }
 
     long replayGolden() {
-        const std::string                             path = std::string(goldenDir()) + "/key_processor.tsv";
-        const auto                                    rows = readGolden(path);
+        const std::string path = std::string(goldenDir()) + "/key_processor.tsv";
+        const auto        rows = readGolden(path);
+        check("key processor golden corpus has rows", !rows.empty(), "an empty or missing corpus would make the replay pass vacuously");
 
         std::unordered_map<std::string, KeyProcessor> processors;
         long                                          checked    = 0;
         int                                           mismatches = 0;
         int                                           shown      = 0;
         for (const auto& row : rows) {
+            if (row.fields.size() != 11U) {
+                reportFailure("golden corpus layout", "11 fields", std::to_string(row.fields.size()), "the corpus column layout must stay fixed");
+                continue;
+            }
             const std::string& id = row.fields[0];
             auto               it = processors.find(id);
             if (it == processors.end()) {
@@ -865,7 +841,7 @@ namespace {
             }
         }
         std::printf("checked=%ld mismatches=%d\n", checked, mismatches);
-        failures += mismatches;
+        addSilentFailures(mismatches, shown);
         return checked;
     }
 
@@ -909,10 +885,5 @@ int run_key_processor() {
     case_horn_elongation_dict_edges();
     const long goldenRows = replayGolden();
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus key processor: all checks passed (35 cases + golden %ld rows)\n", goldenRows);
-    return 0;
+    return checkExitCode("lotus key processor: all checks passed (golden " + std::to_string(goldenRows) + " rows)");
 }

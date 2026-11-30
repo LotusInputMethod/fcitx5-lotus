@@ -1,32 +1,27 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Smoke checks of the ported engine core (step 9). The syllable level cases of bamboo_test.go are
-// ported with the golden differential in step 10; here only a handful of end to end paths are driven
-// by hand.
+/**
+ * @file lotus-engine-smoke.cpp
+ * @brief Hand-driven end-to-end paths of the ported engine core.
+ */
 #include "engine.h"
 
 #include "input_method.h"
 #include "test-utils.h"
 #include "types.h"
 
-#include <cstdio>
 #include <source_location>
 #include <string>
 
 namespace {
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "the engine must expose the structure the ported Go tests rely on", location);
-        }
+        ::check(name, condition, "the engine must expose the structure the ported Go tests rely on", location);
     }
 
     void checkPreedit(const char* name, lotus::Engine& engine, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
         const std::u32string actual = engine.processedString(lotus::Mode::VietnameseMode | lotus::Mode::FullText);
-        if (actual != expected) {
-            reportFailure(name, hexOf(expected), hexOf(actual), "the engine must process the smoke strings into the expected preedit", location);
-        }
+        ::check(actual == expected, name, hexOf(expected), hexOf(actual), "the engine must process the smoke strings into the expected preedit", location);
     }
 
     void type(lotus::Engine& engine, std::u32string_view text) {

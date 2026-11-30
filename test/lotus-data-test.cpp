@@ -1,27 +1,24 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Sanity checks for the generated data tables: counts and spot values must match the Go sources
-// they were generated from (bamboo/bamboo-core/{charset_def,utils,spelling,input_method_def}.go).
+/**
+ * @file lotus-data-test.cpp
+ * @brief Spot checks that the generated data tables match the Go sources they were generated from.
+ */
 #include "data/data.h"
 #include "test-utils.h"
 
 #include <algorithm>
 #include <array>
 #include <cstddef>
-#include <cstdio>
 #include <source_location>
-#include <span>
 #include <string_view>
 
 using namespace lotus::data;
 
 namespace {
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "the generated data tables must stay identical to the Go sources they were generated from", location);
-        }
+        ::check(name, condition, "the generated data tables must stay identical to the Go sources they were generated from", location);
     }
 
     template <typename Table>
@@ -45,7 +42,6 @@ int run_data() {
     for (const auto& table : kCharsetTables) {
         totalEntries += table.size();
     }
-    check("charset table count", kCharsetTables.size() == kCharsetCount);
     check("charset entry count", totalEntries == 2112);
     check("Unicode has no table", kCharsetTables.at(static_cast<std::size_t>(Charset::Unicode)).empty());
     check("TCVN3 'đ'", kCharsetTables.at(static_cast<std::size_t>(Charset::Tcvn3Abc)).at(U'đ') == "\xC2\xAE");
@@ -79,7 +75,6 @@ int run_data() {
     check("vc matrix row 7", std::ranges::equal(kVcMatrix[7], std::array<int, 1>{4}));
 
     // Input methods: 8 ids, the 7 built-in ones have a definition and Custom has none.
-    check("input method count", kInputMethodDefinitions.size() == kInputMethodCount);
     check("custom has no definition", kInputMethodDefinitions.at(static_cast<std::size_t>(InputMethodId::Custom)).empty());
     std::size_t definedMethods = 0;
     for (const auto& definition : kInputMethodDefinitions) {

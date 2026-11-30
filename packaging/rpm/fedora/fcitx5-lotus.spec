@@ -1,7 +1,7 @@
 %bcond_without tests
 
 Name:           fcitx5-lotus
-Version:        7.0.2
+Version:        7.0.3
 Release:        1
 Summary:        Vietnamese input method for fcitx5
 License:        GPL-3.0-or-later
@@ -125,6 +125,6 @@ fi
 %systemd_postun_with_restart fcitx5-lotus-server@.service
 
 %changelog
-* Fri Nov 27 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.0.2-1
-- Fix some issues with dbus key order
-- Fix Shift and Caps Lock stuck in Wayland
+* Mon Nov 30 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.0.3-1
+- Attach overlay dialogs and preserve focus with dropdowns in Settings
+- Stop mirroring Shift and CapsLock

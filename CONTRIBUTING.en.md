@@ -184,6 +184,17 @@ When reporting a bug, please provide:
 - Log or screenshot (if any) (Log via `fcitx5-diagnose` command)
 - Environment (desktop environment, terminal, etc.)
 
+For intermittent typing errors, restart Fcitx with tracing enabled. Use sample text because the trace can contain  what you type.
+
+```sh
+fcitx5 --verbose 'lotus=5,key_trace=5'
+```
+
+Reproduce the issue in the affected application, then restart Fcitx normally to turn off tracing.
+
+In Smooth modes, compare `backspaces_received` with `backspaces_expected` at the Pause anchor or timeout. Queue diagnostics show
+which keys Lotus buffered or dropped and how many it dequeued on each replay.
+
 ## Feature Requests
 
 Before proposing a new feature:

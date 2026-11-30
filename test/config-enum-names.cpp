@@ -1,11 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The engine stores the output charset and the input method as enums; the strings live in the
-// configuration (FCITX_CONFIG_ENUM_NAME in lotus-config.h). This test pins that the strings users
-// already have in lotus.conf keep resolving to the same enum values, that the configuration writes
-// those strings back, and that the names are not translated.
+/**
+ * @file config-enum-names.cpp
+ * @brief The enum strings users have in lotus.conf keep resolving, round-trip, and stay untranslated.
+ */
 #include "lotus-config.h"
 #include "test-utils.h"
 
@@ -22,9 +21,7 @@
 
 namespace {
     void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
-        if (!condition) {
-            reportFailure(name, "holds", "did not hold", "config enum names must keep resolving legacy user strings and stay untranslated", location);
-        }
+        ::check(name, condition, "config enum names must keep resolving legacy user strings and stay untranslated", location);
     }
 
     /** @brief Reads a whole file as text. */
