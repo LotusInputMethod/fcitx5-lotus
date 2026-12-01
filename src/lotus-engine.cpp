@@ -27,7 +27,6 @@
 #include "dictionary.h"
 #include "emoji.h"
 #include "macro_table.h"
-#include "utf8.h"
 
 #include <optional>
 #include <sys/socket.h>
@@ -54,9 +53,10 @@
 #include <sstream>
 
 namespace fcitx {
-    constexpr const char* CharsetActionPrefix = "lotus-charset-";
-    constexpr const char* CustomKeymapFile    = "conf/lotus-custom-keymap.conf";
-    constexpr const char* MacroTableFile      = "conf/lotus-macro-table.conf";
+    constexpr const char* CharsetActionPrefix       = "lotus-charset-";
+    constexpr const char* CustomKeymapFile          = "conf/lotus-custom-keymap.conf";
+    constexpr const char* MacroTableFile            = "conf/lotus-macro-table.conf";
+    constexpr int         kNoUinputClickKeyWindowMs = 100;
 
     EmojiLoader&          LotusEngine::emojiLoader() {
         if (!emojiLoader_) {
@@ -411,6 +411,7 @@ namespace fcitx {
     }
 
     void LotusEngine::activate(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
+        LOTUS_INFO("ACTIVATE START");
         auto*      ic        = event.inputContext();
         const bool surrvalid = ic->surroundingText().isValid();
         const bool isDbus    = getFrontendName(ic) == "dbus";
@@ -436,7 +437,9 @@ namespace fcitx {
         state->finishOverdueReplacement();
 
         const bool uinputMode         = isUinputMode(targetMode);
-        const bool focusBounce        = uinputMode && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
+        const bool uinputAvailable    = uinputMode && uinputServerAvailable();
+        const bool recentKey          = state->hadRecentKey(kNoUinputClickKeyWindowMs);
+        const bool focusBounce        = uinputMode && recentKey && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
         const bool resumeReplacement  = focusBounce && state->deletionInterruptedAt_ > 0 && g_isDeleting.load(std::memory_order_acquire);
         state->deletionInterruptedAt_ = 0;
 
@@ -456,8 +459,11 @@ namespace fcitx {
             state->flushDeferredFocusOut();
             setMode(targetMode, event.inputContext());
         }
-        if (event.type() == EventType::InputContextFocusIn && isDbus && !surrvalid) {
+        if (event.type() == EventType::InputContextFocusIn && isDbus && !surrvalid && (uinputAvailable || !uinputMode || recentKey)) {
             LOTUS_INFO("Skip clearAllBuffers");
+        } else if (uinputMode && !uinputAvailable && !recentKey) {
+            LOTUS_INFO("No uinput server and no recent key: clear buffers on activation");
+            state->clearAllBuffers();
         } else if (surrvalid && !state->oldPreBuffer_.empty() && (nowMs() - state->lastDeactivateTime_) >= 100) {
             state->clearAllBuffers();
         }
@@ -476,6 +482,7 @@ namespace fcitx {
         for (const auto& action : toggleActions_) {
             statusArea.addAction(StatusGroup::InputMethod, action);
         }
+        LOTUS_INFO("ACTIVATE END");
     }
 
     bool LotusEngine::handleAppModeMenu(KeyEvent& keyEvent) {
@@ -725,6 +732,7 @@ namespace fcitx {
     }
 
     void LotusEngine::reset(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
+        LOTUS_INFO("RESET START");
         if (g_isDeleting.load(std::memory_order_acquire)) {
             LOTUS_INFO("Ignore reset while is_deleting");
             return;
@@ -738,9 +746,11 @@ namespace fcitx {
         if (event.type() == EventType::InputContextFocusOut || event.type() == EventType::InputContextReset) {
             state->reset(event.type() == EventType::InputContextFocusOut);
         }
+        LOTUS_INFO("RESET END");
     }
 
     void LotusEngine::deactivate(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
+        LOTUS_INFO("DEACTIVATE START");
         auto* ic = event.inputContext();
         if (activeContext_.get() == ic) {
             activeContext_ = {};
@@ -776,6 +786,7 @@ namespace fcitx {
             if (currentMode() == LotusMode::Preedit || currentMode() == LotusMode::Emoji || currentMode() == LotusMode::SurroundingText)
                 ic->updatePreedit();
         }
+        LOTUS_INFO("DEACTIVATE END");
     }
 
     void LotusEngine::refreshEngine() {
@@ -1227,6 +1238,10 @@ namespace fcitx {
             return false;
         }
         return true;
+    }
+
+    bool LotusEngine::uinputServerAvailable() const {
+        return mouseEventSource_ != nullptr || kbSender_.connected();
     }
 
     void LotusEngine::syncMouseWatcher() {

@@ -121,6 +121,13 @@ namespace fcitx {
          * @return True if no history.
          */
         [[nodiscard]] bool isEmptyHistory() const;
+
+        /**
+         * @brief Reports whether a key event arrived within the given window.
+         * @param windowMs Window in milliseconds.
+         * @return True when the last key was processed inside the window.
+         */
+        [[nodiscard]] bool hadRecentKey(int windowMs) const;
         friend class EmojiCandidateWord;
         friend class LotusEngine;
 
@@ -158,6 +165,7 @@ namespace fcitx {
         bool                                  shouldCapitalize_      = false;
         bool                                  isPrevPunctuation_     = false;
         int64_t                               lastDeactivateTime_    = 0;
+        int64_t                               lastKeyTimeMs_         = 0;     ///< Last key event timestamp
         int64_t                               deletionInterruptedAt_ = 0;     ///< when deactivate() cut an in-flight replacement (0 = none)
         bool                                  deferredFocusOut_      = false; ///< uinput focus-out reset waiting for activate()
         bool                                  trackingModifierTap_   = false; ///< Selected modifier held, waiting for consecutive keyup

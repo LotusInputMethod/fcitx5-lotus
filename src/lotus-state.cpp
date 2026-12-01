@@ -1171,6 +1171,7 @@ namespace fcitx {
     }
 
     void LotusState::keyEvent(KeyEvent& keyEvent) {
+        lastKeyTimeMs_ = nowMs();
         if (handleKeyEventGuards(keyEvent)) {
             return;
         }
@@ -1546,6 +1547,10 @@ namespace fcitx {
 
     bool LotusState::isEmptyHistory() const {
         return !hasHistory_;
+    }
+
+    bool LotusState::hadRecentKey(int windowMs) const {
+        return lastKeyTimeMs_ > 0 && nowMs() - lastKeyTimeMs_ <= windowMs;
     }
 
     void LotusState::appendCommit(std::u32string_view text) {

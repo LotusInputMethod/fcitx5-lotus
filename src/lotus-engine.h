@@ -77,6 +77,12 @@ namespace fcitx {
         }
 
         /**
+         * @brief Whether a uinput server can currently receive keyboard requests.
+         * @return True when the mouse watcher is connected or the keyboard socket is open.
+         */
+        [[nodiscard]] bool uinputServerAvailable() const;
+
+        /**
          * @brief Returns the Lotus state of an input context.
          * @param ic Input context, may be null.
          * @return The state, or null when the context is gone.
