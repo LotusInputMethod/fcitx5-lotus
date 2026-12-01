@@ -477,6 +477,11 @@ namespace fcitx {
         void flushCommitBatch();
 
         /**
+         * @brief Flushes the batch immediately, merging any commit deferred for the event loop.
+         */
+        void flushCommitBatchNow();
+
+        /**
          * @brief Arms the deferred commit timer when it is not armed yet.
          */
         void scheduleDeferredCommit();

@@ -147,6 +147,12 @@ add_lotus_headless_test(TARGET preedit_backspace SOURCES preedit-backspace.cpp L
 add_lotus_headless_test(TARGET mode_dot_anchor SOURCES mode-dot-anchor.cpp LABELS "integration;uinput" USES_KB_SOCKET)
 add_lotus_headless_test(TARGET replacement_delays SOURCES replacement-delays.cpp LABELS "integration;smooth" USES_KB_SOCKET)
 add_lotus_headless_test(TARGET merged_replacement_commit SOURCES merged-replacement-commit.cpp LABELS "integration;smooth" USES_KB_SOCKET)
+add_lotus_headless_test(
+    TARGET smooth_ibus_anchor_batch
+    SOURCES smooth-ibus-anchor-batch.cpp
+    LABELS "integration;smooth;ibus"
+    USES_KB_SOCKET
+)
 add_lotus_headless_test(TARGET dict_reload SOURCES dict-reload.cpp LABELS "integration;dictionary")
 add_lotus_headless_test(TARGET config_enum_names SOURCES config-enum-names.cpp LABELS "unit;config")
 if(BUILD_UINPUT)

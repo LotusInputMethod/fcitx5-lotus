@@ -70,12 +70,14 @@ int main() {
     if (!sendKey(engine, entry, *context, FcitxKey_Pause, true, "the anchor of the replayed replacement must be swallowed"))
         return 1;
 
-    const std::vector<std::string> expected{"\u202F", "á", "\u202F", "ã"};
+    // The replayed replacement starts before the first final text reaches the client, so the first
+    // final commit ("á") and the next Smooth anchor must leave as one commitString.
+    const std::vector<std::string> expected{"\u202F", "á\u202F", "ã"};
     if (context->commits() != expected) {
         const auto meaning = "the buffered key replay did not produce the expected final commits; "
                              "first-backspaces=" +
             std::to_string(msg.count) + ", replay-backspaces=" + std::to_string(replay.count);
-        reportFailure("verify final replay commits", "commits=['\\u202F']['á']['\\u202F']['ã']", commitList(*context), meaning);
+        reportFailure("verify final replay commits", "commits=['\\u202F']['á\\u202F']['ã']", commitList(*context), meaning);
         return 1;
     }
     return checkExitCode("lotus smooth buffered key replay: all checks passed");

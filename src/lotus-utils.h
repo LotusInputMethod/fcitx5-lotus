@@ -29,7 +29,7 @@
 */
 #define UNIX_PATH_MAX sizeof(((struct sockaddr_un*)0)->sun_path)
 
-/** @brief Anchor character typed before a Smooth replacement burst (U+200B ZERO WIDTH SPACE). */
+/** @brief Anchor character typed before a Smooth replacement burst (U+202F NARROW NO-BREAK SPACE). */
 inline constexpr char32_t kDotAnchorCodePoint = 0x202F;
 /** @brief UTF-32 text of the anchor character. */
 inline constexpr std::u32string_view kDotAnchorText = U"\u202F";

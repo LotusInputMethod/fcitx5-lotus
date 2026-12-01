@@ -552,6 +552,7 @@ namespace fcitx {
         // WA for libreoffice (issue #162)
         // force use deleteSurroundingText func
         if (isLibreoffice_) {
+            flushCommitBatchNow();
             const int delSize = static_cast<int>(diffPart.deletedPart.size());
             if (delSize > 0) {
                 ic_.deleteSurroundingText(-delSize, delSize);
@@ -560,8 +561,11 @@ namespace fcitx {
             return;
         }
 
-        const size_t delSize     = graphemeClusterCount(diffPart.deletedPart);
-        const bool   dotAnchor   = currentMode() == LotusMode::Smooth;
+        const size_t delSize   = graphemeClusterCount(diffPart.deletedPart);
+        const bool   dotAnchor = currentMode() == LotusMode::Smooth;
+        if (!dotAnchor) {
+            flushCommitBatch();
+        }
         const size_t deleteCount = delSize + (dotAnchor ? 1U : 0U);
         const int    burstCount  = static_cast<int>(deleteCount);
 
@@ -581,6 +585,7 @@ namespace fcitx {
         if (vkUsable()) {
             echoDriven = echoFrontend;
             if (!echoDriven) {
+                flushCommitBatchNow();
                 auto&             wlr     = LotusWlrVirtualKeyboard::instance();
                 auto              emitNow = [&wlr, burstCount, addedUtf8, dotAnchor] { return wlr.emit(burstCount, addedUtf8, true, dotAnchor); };
                 const std::string wlrLog  = "wlr-virtual-keyboard: sent " + std::to_string(burstCount) + " backspaces + keys for [" + addedUtf8 + "]";
@@ -600,6 +605,7 @@ namespace fcitx {
         } else if (x11Backend) {
             echoDriven = echoFrontend;
             if (!echoDriven) {
+                flushCommitBatchNow();
                 auto&             x11     = LotusX11Keyboard::instance();
                 auto              emitNow = [&x11, burstCount, addedUtf8, interval, dotAnchor] { return x11.emit(burstCount, addedUtf8, static_cast<int>(interval), dotAnchor); };
                 const std::string x11Log  = "x11-keyboard: sent " + std::to_string(burstCount) + " backspaces + keys for [" + addedUtf8 + "]";
@@ -620,7 +626,8 @@ namespace fcitx {
 
         if (dotAnchor) {
             preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(commitMs));
-            lotus::fcitx_text::commit(&ic_, kDotAnchorText, lastCommitTime_);
+            appendCommit(kDotAnchorText);
+            flushCommitBatchNow();
         }
 
         currentBackspaceCount_ = 0;
@@ -1575,6 +1582,18 @@ namespace fcitx {
         commitBatch_.clear();
     }
 
+    void LotusState::flushCommitBatchNow() {
+        if (deferredCommitPending_ || !deferredCommitText_.empty()) {
+            deferredCommitTimer_.reset();
+            deferredCommitPending_ = false;
+            deferredCommitText_ += commitBatch_;
+            commitBatch_ = std::move(deferredCommitText_);
+            deferredCommitText_.clear();
+        }
+        deferCommits_ = false;
+        flushCommitBatch();
+    }
+
     void LotusState::deliverPendingCommits() {
         deferCommits_ = false;
         if (!deferredCommitText_.empty()) {
@@ -1615,7 +1634,6 @@ namespace fcitx {
                 DiffPart diffPart = compareAndSplitU32(oldPreBuffer_, commitStr);
 
                 if (!diffPart.deletedPart.empty()) {
-                    flushCommitBatch();
                     // Remaining keys stay queued for the next replay cycle.
                     performReplacement(diffPart);
                     replacementStarted = true;
@@ -1646,7 +1664,6 @@ namespace fcitx {
                         g_isDeleting.store(false, std::memory_order_release);
                     }
 
-                    flushCommitBatch();
                     // Remaining keys stay queued for the next replay cycle.
                     performReplacement(diffPart);
                     oldPreBuffer_      = preeditStr;
