@@ -30,6 +30,11 @@ std::atomic<bool>             g_mouseClicked{false};
 std::atomic<bool>             g_isDeleting{false};
 std::atomic<bool>             g_stopFlagMonitor{false};
 std::atomic<int>              g_mouseSocketFd{-1};
+std::atomic<int64_t>          g_lastInjectionMs{0};
+
+void                          noteBackendInjection() {
+    g_lastInjectionMs.store(nowMs(), std::memory_order_release);
+}
 
 namespace fcitx {
     FCITX_DEFINE_LOG_CATEGORY(lotusLog, "lotus", fcitx::LogLevel::NoLog);

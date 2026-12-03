@@ -22,6 +22,7 @@
 #include "lotus-plasma-theme.h"
 #include "lotus-wlr-virtual-keyboard.h"
 #include "lotus-x11-keyboard.h"
+#include "lotus-x11-mouse.h"
 #include "window_focus_tracker.h"
 
 #include "dictionary.h"
@@ -264,6 +265,7 @@ namespace fcitx {
         appRuleDispatcher_.detach();
         g_stopFlagMonitor.store(true, std::memory_order_release);
         teardownMouseWatcher();
+        teardownX11MouseWatcher();
         LOTUS_INFO("Engine destroyed.");
     }
 
@@ -1246,10 +1248,44 @@ namespace fcitx {
 
     void LotusEngine::syncMouseWatcher() {
         if (needsUinputServer()) {
+            teardownX11MouseWatcher();
             setupMouseWatcher();
-        } else {
-            teardownMouseWatcher();
+            return;
         }
+        teardownMouseWatcher();
+        const bool x11Available = *config_.preferVirtualKeyboard && getEnv("WAYLAND_DISPLAY").empty() && LotusX11Keyboard::instance().available();
+        if (!x11Available) {
+            teardownX11MouseWatcher();
+            return;
+        }
+        if (!x11MouseWatcher_) {
+            x11MouseWatcher_ = std::make_unique<LotusX11MouseWatcher>();
+        }
+        if (!x11MouseWatcher_->start(instance_.eventLoop(), [this] { handleX11MouseClick(); })) {
+            x11MouseWatcher_.reset();
+        }
+    }
+
+    void LotusEngine::handleX11MouseClick() {
+        LOTUS_INFO("X11 raw button click");
+        g_mouseClicked.store(true, std::memory_order_release);
+        instance_.inputContextManager().foreachFocused([this](InputContext* ic) {
+            if (ic != nullptr) {
+                if (auto* state = ic->propertyFor(&factory_)) {
+                    state->markPointerClickDuringReplacement();
+                }
+            }
+            return true;
+        });
+    }
+
+    void LotusEngine::teardownX11MouseWatcher() {
+        if (!x11MouseWatcher_) {
+            return;
+        }
+        x11MouseWatcher_->stop();
+        x11MouseWatcher_.reset();
+        LOTUS_INFO("X11 mouse watcher disabled");
     }
 
     void LotusEngine::teardownMouseWatcher() {

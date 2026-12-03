@@ -128,6 +128,16 @@ namespace fcitx {
          * @return True when the last key was processed inside the window.
          */
         [[nodiscard]] bool hadRecentKey(int windowMs) const;
+
+        /**
+         * @brief Marks a real pointer click seen while a replacement was in flight.
+         */
+        void markPointerClickDuringReplacement();
+
+        /**
+         * @brief Clears the old word history without dropping queued keys or the pending commit.
+         */
+        void clearWordHistoryForClick();
         friend class EmojiCandidateWord;
         friend class LotusEngine;
 
@@ -166,6 +176,7 @@ namespace fcitx {
         bool                                  isPrevPunctuation_     = false;
         int64_t                               lastDeactivateTime_    = 0;
         int64_t                               lastKeyTimeMs_         = 0;     ///< Last key event timestamp
+        bool                                  clickClearPending_     = false; ///< Clear the old word when the in-flight replacement finishes
         int64_t                               deletionInterruptedAt_ = 0;     ///< when deactivate() cut an in-flight replacement (0 = none)
         bool                                  deferredFocusOut_      = false; ///< uinput focus-out reset waiting for activate()
         bool                                  trackingModifierTap_   = false; ///< Selected modifier held, waiting for consecutive keyup

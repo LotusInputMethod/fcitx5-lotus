@@ -44,6 +44,7 @@ namespace fcitx {
 
     class LotusState;
     class WindowFocusTracker;
+    class LotusX11MouseWatcher;
 
     /**
      * @brief Builds the macro table of the engine from the macro table configuration.
@@ -280,6 +281,7 @@ namespace fcitx {
         mutable std::mutex                     appRulesMutex_;
         std::unordered_map<KeySym, LotusMode>  modeMenuMapping_;
         std::unique_ptr<EventSourceIO>         mouseEventSource_;
+        std::unique_ptr<LotusX11MouseWatcher>  x11MouseWatcher_;
 
         /**
          * @brief (Re)loads the custom dictionary from disk into the Go engine handle.
@@ -466,6 +468,16 @@ namespace fcitx {
          * @brief Connects and sets up IO watcher on Fcitx EventLoop for mouse click events.
          */
         void setupMouseWatcher();
+
+        /**
+         * @brief Handles a raw XInput2 button press for the focused context.
+         */
+        void handleX11MouseClick();
+
+        /**
+         * @brief Stops the XInput2 mouse watcher.
+         */
+        void teardownX11MouseWatcher();
     };
 
 } // namespace fcitx

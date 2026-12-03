@@ -46,6 +46,12 @@ extern std::atomic<bool>                          g_mouseClicked;    ///< Mouse 
 extern std::atomic<bool>                          g_isDeleting;      ///< Deletion in progress flag
 extern std::atomic<bool>                          g_stopFlagMonitor; ///< Signal to stop monitor threads
 extern std::atomic<int>                           g_mouseSocketFd;   ///< Mouse socket file descriptor
+extern std::atomic<int64_t>                       g_lastInjectionMs; ///< Last backend key injection time, in nowMs()
+
+/**
+ * @brief Records the current backend key injection time.
+ */
+void noteBackendInjection();
 
 /**
  * @brief Current input mode, read with acquire ordering.

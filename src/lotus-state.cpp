@@ -427,6 +427,9 @@ namespace fcitx {
         currentBackspaceCount_ = 0;
         replacementDeadlineMs_ = 0;
         g_isDeleting.store(false, std::memory_order_release);
+        if (clickClearPending_) {
+            clearWordHistoryForClick();
+        }
         if (deferCommits_) {
             flushCommitBatch();
         } else {
@@ -1172,6 +1175,9 @@ namespace fcitx {
 
     void LotusState::keyEvent(KeyEvent& keyEvent) {
         lastKeyTimeMs_ = nowMs();
+        if (clickClearPending_ && !g_isDeleting.load(std::memory_order_acquire)) {
+            clearWordHistoryForClick();
+        }
         if (handleKeyEventGuards(keyEvent)) {
             return;
         }
@@ -1550,7 +1556,29 @@ namespace fcitx {
     }
 
     bool LotusState::hadRecentKey(int windowMs) const {
-        return lastKeyTimeMs_ > 0 && nowMs() - lastKeyTimeMs_ <= windowMs;
+        const int64_t now      = nowMs();
+        const int64_t injected = g_lastInjectionMs.load(std::memory_order_acquire);
+        return (lastKeyTimeMs_ > 0 && now - lastKeyTimeMs_ <= windowMs) || (injected > 0 && now - injected <= windowMs);
+    }
+
+    void LotusState::markPointerClickDuringReplacement() {
+        if (g_isDeleting.load(std::memory_order_acquire)) {
+            clickClearPending_ = true;
+            LOTUS_INFO("Pointer click during replacement: clear word after the burst");
+            return;
+        }
+        LOTUS_INFO("Pointer click without replacement: clear buffers");
+        clearAllBuffers();
+    }
+
+    void LotusState::clearWordHistoryForClick() {
+        if (lotusEngine_) {
+            (*lotusEngine_).reset();
+        }
+        oldPreBuffer_.clear();
+        hasHistory_        = false;
+        deferredFocusOut_  = false;
+        clickClearPending_ = false;
     }
 
     void LotusState::appendCommit(std::u32string_view text) {

@@ -21,6 +21,7 @@ target_link_libraries(lotus_core_objects PRIVATE
     PkgConfig::LIBNOTIFY
     PkgConfig::DBUS
     PkgConfig::XCB
+    PkgConfig::XCB_XINPUT
     PkgConfig::XCB_XTEST
     PkgConfig::WAYLAND_CLIENT
     Threads::Threads
@@ -113,6 +114,7 @@ target_link_libraries(lotus
         PkgConfig::LIBNOTIFY
         PkgConfig::DBUS
         PkgConfig::XCB
+        PkgConfig::XCB_XINPUT
         PkgConfig::XCB_XTEST
         PkgConfig::WAYLAND_CLIENT
         Threads::Threads

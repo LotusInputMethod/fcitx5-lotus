@@ -15,6 +15,7 @@ target_link_libraries(lotus_test_core PUBLIC
     PkgConfig::LIBNOTIFY
     PkgConfig::DBUS
     PkgConfig::XCB
+    PkgConfig::XCB_XINPUT
     PkgConfig::XCB_XTEST
     PkgConfig::WAYLAND_CLIENT
     Threads::Threads
@@ -201,11 +202,22 @@ add_lotus_headless_test(TARGET mouse_click_plan SOURCES mouse-click-plan.cpp LAB
 add_lotus_headless_test(TARGET unicode_cluster SOURCES unicode-cluster-test.cpp LABELS "unit;unicode")
 add_lotus_headless_test(TARGET nfd_terminal_commit SOURCES nfd-terminal-commit.cpp LABELS "integration;unicode" USES_KB_SOCKET)
 add_lotus_headless_test(TARGET x11_keyboard_inject SOURCES x11-keyboard-inject.cpp LABELS "integration;x11" LINK_LIBRARIES PkgConfig::XCB_XTEST PkgConfig::XCB)
+add_lotus_headless_test(TARGET x11_mouse_watcher SOURCES x11-mouse-watcher.cpp LABELS "unit;x11" LINK_LIBRARIES PkgConfig::XCB_XINPUT PkgConfig::XCB_XTEST PkgConfig::XCB)
+add_lotus_headless_test(
+    TARGET focus_click_no_uinput
+    SOURCES focus-click-no-uinput.cpp
+    LABELS "integration;focus;x11"
+    LINK_LIBRARIES PkgConfig::XCB_XINPUT PkgConfig::XCB_XTEST PkgConfig::XCB
+)
 # The real check needs an X server with Xtest: run it again under a throwaway Xvfb.
 find_program(XVFB_RUN xvfb-run)
 if(XVFB_RUN)
     add_test(NAME x11_keyboard_inject_xvfb COMMAND ${XVFB_RUN} -a $<TARGET_FILE:x11_keyboard_inject>)
-    set_tests_properties(x11_keyboard_inject_xvfb PROPERTIES LABELS "integration;x11" TIMEOUT 60 ENVIRONMENT "LOTUS_X11_KEYBOARD_TEST=1")
+    set_tests_properties(x11_keyboard_inject_xvfb PROPERTIES LABELS "integration;x11" TIMEOUT 60 ENVIRONMENT "LOTUS_X11_KEYBOARD_TEST=1" RESOURCE_LOCK xvfb)
+    add_test(NAME x11_mouse_watcher_xvfb COMMAND ${XVFB_RUN} -a $<TARGET_FILE:x11_mouse_watcher>)
+    set_tests_properties(x11_mouse_watcher_xvfb PROPERTIES LABELS "unit;x11" TIMEOUT 20 RESOURCE_LOCK xvfb ENVIRONMENT "LOTUS_X11_MOUSE_TEST=1")
+    add_test(NAME focus_click_no_uinput_xvfb COMMAND ${XVFB_RUN} -a $<TARGET_FILE:focus_click_no_uinput>)
+    set_tests_properties(focus_click_no_uinput_xvfb PROPERTIES LABELS "integration;focus;x11" TIMEOUT 20 RESOURCE_LOCK xvfb ENVIRONMENT "LOTUS_X11_MOUSE_TEST=1")
 endif()
 # The check re-execs itself under dbus-run-session, so it needs the binary.
 find_program(DBUS_RUN_SESSION dbus-run-session)
