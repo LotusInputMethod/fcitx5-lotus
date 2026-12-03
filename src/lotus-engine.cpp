@@ -441,6 +441,9 @@ namespace fcitx {
         const bool recentKey          = state->hadRecentKey(kNoUinputClickKeyWindowMs);
         const bool focusBounce        = uinputMode && recentKey && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
         const bool resumeReplacement  = focusBounce && state->deletionInterruptedAt_ > 0 && g_isDeleting.load(std::memory_order_acquire);
+        if (state->deletionInterruptedAt_ > 0 && !resumeReplacement) {
+            state->invalidateCommittedHistory();
+        }
         state->deletionInterruptedAt_ = 0;
 
         if (!resumeReplacement) {
@@ -734,13 +737,14 @@ namespace fcitx {
     void LotusEngine::reset(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
         LOTUS_INFO("RESET START");
         auto* state = event.inputContext()->propertyFor(&factory_);
-        if (event.type() == EventType::InputContextFocusOut || !g_isDeleting.load(std::memory_order_acquire)) {
-            state->invalidateCommittedHistory();
-        }
         if (g_isDeleting.load(std::memory_order_acquire)) {
+            if (event.type() == EventType::InputContextFocusOut && state->expectedBackspaces_ == 0) {
+                state->invalidateCommittedHistory();
+            }
             LOTUS_INFO("Ignore reset while is_deleting");
             return;
         }
+        state->invalidateCommittedHistory();
         LOTUS_INFO("Reset engine");
         if (!state->isEmptyHistory() && event.type() != EventType::InputContextFocusOut) {
             return;
@@ -761,14 +765,13 @@ namespace fcitx {
         }
         auto*      state      = ic->propertyFor(&factory_);
         const bool uinputMode = isUinputMode(currentMode());
-        state->invalidateCommittedHistory();
-
-        if (uinputMode && g_isDeleting.load(std::memory_order_acquire) && state->expectedBackspaces_ > 0) {
+        if (event.type() == EventType::InputContextFocusOut && uinputMode && g_isDeleting.load(std::memory_order_acquire) && state->expectedBackspaces_ > 0) {
             state->lastDeactivateTime_    = nowMs();
             state->deletionInterruptedAt_ = state->lastDeactivateTime_;
             LOTUS_INFO("Replacement interrupted by focus out: " << state->replacementProgress());
             return;
         }
+        state->invalidateCommittedHistory();
 
         const bool surrvalid       = ic->surroundingText().isValid();
         const bool isDbus          = getFrontendName(ic) == "dbus";

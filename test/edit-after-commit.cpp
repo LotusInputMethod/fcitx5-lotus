@@ -140,6 +140,25 @@ int main() {
         checkU32("shifted typing and CapsLock preserve the history", text, U"Á");
     }
 
+    {
+        auto           ctx = makeFocusedContext(&testInstance.instance, engine, entry);
+        std::u32string text;
+        if (!typeAscii(engine, entry, *ctx, listener, "a ", text) || !pressKey(engine, entry, *ctx, listener, FcitxKey_BackSpace, text) ||
+            !sendKey(engine, entry, *ctx, FcitxKey_s, true, "editing a reclaimed word starts replacement")) {
+            return 1;
+        }
+        loseFocus(engine, entry, *ctx);
+        gainFocus(engine, entry, *ctx);
+        if (!completeBurst(listener, engine, entry, *ctx, text) || ctx->commits().empty()) {
+            return 1;
+        }
+        text += decode(ctx->commits().back());
+        if (!typeAscii(engine, entry, *ctx, listener, "f", text)) {
+            return 1;
+        }
+        checkU32("focus bounce preserves the reclaimed composition through replacement", text, U"à");
+    }
+
     // 1. Reclaim committed word after Space and edit tone.
     {
         auto           ctx = makeFocusedContext(&testInstance.instance, engine, entry);
