@@ -65,14 +65,14 @@ jobs:
       - name: Install dependencies (glibc)
         if: matrix.install == 'arch'
         run: |
-          pacman -Syu --noconfirm base-devel clang cmake ninja extra-cmake-modules libuv git libinput libevdev libnotify dbus systemd-libs libxcb wayland xorg-server-xvfb qt6-base qt6-declarative qt6-svg
+          pacman -Syu --noconfirm base-devel clang cmake ninja extra-cmake-modules libuv git libinput libevdev libnotify dbus systemd-libs libxcb wayland xorg-server-xvfb qt6-base qt6-declarative qt6-svg iso-codes libxkbcommon xkeyboard-config nlohmann-json expat
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global --add safe.directory "$GITHUB_WORKSPACE/fcitx5-lotus"
           git config --global --add safe.directory "$GITHUB_WORKSPACE/fcitx5"
       - name: Install dependencies (musl)
         if: matrix.install == 'alpine'
         run: |
-          apk add --no-cache build-base cmake ninja extra-cmake-modules libuv-dev git libinput-dev libevdev-dev libnotify-dev dbus dbus-dev zlib-dev gettext-dev util-linux-dev tar clang linux-headers libxcb-dev wayland-dev xvfb-run qt6-qtbase-dev qt6-qtdeclarative-dev qt6-qtsvg
+          apk add --no-cache build-base cmake ninja extra-cmake-modules libuv-dev git libinput-dev libevdev-dev libnotify-dev dbus dbus-dev zlib-dev gettext-dev util-linux-dev tar clang linux-headers libxcb-dev wayland-dev xvfb-run qt6-qtbase-dev qt6-qtdeclarative-dev qt6-qtsvg libxkbcommon-dev xkeyboard-config-dev iso-codes-dev nlohmann-json expat-dev
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git config --global --add safe.directory "$GITHUB_WORKSPACE/fcitx5-lotus"
           git config --global --add safe.directory "$GITHUB_WORKSPACE/fcitx5"
@@ -91,8 +91,8 @@ jobs:
           path: fcitx5
           shell: ${{ matrix.shell }}
           cmake-option: >-
-            -DENABLE_KEYBOARD=Off -DENABLE_X11=Off -DENABLE_WAYLAND=Off -DENABLE_ENCHANT=Off
-            -DENABLE_DBUS=Off -DENABLE_SERVER=Off -DUSE_SYSTEMD=Off -DENABLE_EMOJI=On
+            -DENABLE_KEYBOARD=On -DENABLE_X11=Off -DENABLE_WAYLAND=Off -DENABLE_ENCHANT=Off
+            -DENABLE_DBUS=On -DENABLE_SERVER=Off -DUSE_SYSTEMD=Off -DENABLE_EMOJI=On
       - uses: actions/checkout@v7
         with:
           path: fcitx5-lotus
