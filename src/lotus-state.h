@@ -406,15 +406,17 @@ namespace fcitx {
          * @brief Performs text replacement via virtual-keyboard-unstable-v1 when
          * the compositor supports it, otherwise via uinput.
          * @param diffPart pairs of deleted part and added part
+         * @return True if the replacement was applied or scheduled.
          */
-        void performReplacement(DiffPart diffPart);
+        bool performReplacement(DiffPart diffPart);
 
         /**
          * @brief Replaces the last character, either through surrounding text or through uinput.
          * @param diff pairs of deleted part and added part
          * @param logMsg Message to log once the replacement is issued.
+         * @return True if the separator replacement was applied or scheduled.
          */
-        void commitOrReplace(DiffPart diffPart, const std::string& logMsg);
+        bool commitOrReplace(DiffPart diffPart, const std::string& logMsg);
 
         /**
          * @brief Forwards special keys (cursor move, Tab, Escape, modifiers) and reports
@@ -439,13 +441,15 @@ namespace fcitx {
 
         /**
          * @brief Handles the double space to period replacement.
+         * @return True if the replacement was applied or scheduled.
          */
-        void handleDoubleSpaceReplacement();
+        bool handleDoubleSpaceReplacement();
 
         /**
          * @brief Handles the double hyphen to em-dash replacement.
+         * @return True if the replacement was applied or scheduled.
          */
-        void handleDoubleHyphenReplacement();
+        bool handleDoubleHyphenReplacement();
 
         /**
          * @brief Checks and forwards special keys.

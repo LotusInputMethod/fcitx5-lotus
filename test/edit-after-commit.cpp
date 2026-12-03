@@ -322,7 +322,7 @@ int main() {
             !completeBurst(listener, engine, entry, *ctx, text)) {
             return 1;
         }
-        if (!sendKey(engine, entry, *ctx, FcitxKey_space, true, "Space is queued while the replacement commit is deferred") ||
+        if (!sendKey(engine, entry, *ctx, fcitx::Key(FcitxKey_space, fcitx::KeyState::Shift), true, "shifted Space is queued while the replacement commit is deferred") ||
             !sendKey(engine, entry, *ctx, FcitxKey_BackSpace, true, "physical Backspace is queued after Space")) {
             return 1;
         }
@@ -339,6 +339,22 @@ int main() {
             !check("reclaimed word replacement deletes one character", msg.count == 1)) {
             return 1;
         }
+    }
+
+    {
+        config.setValueByPath("Mode", "Uinput (Smooth)");
+        engine.setConfig(config);
+        auto ctx = makeFocusedContext(&testInstance.instance, engine, entry);
+        if (!sendKey(engine, entry, *ctx, FcitxKey_a, false, "type before disconnecting the keyboard socket") ||
+            !check("keyboard connection is still open", engine.kbSender().connected())) {
+            return 1;
+        }
+        listener.disconnect();
+        if (!sendKey(engine, entry, *ctx, FcitxKey_s, false, "forward the trigger if the replacement could not be sent") ||
+            !sendKey(engine, entry, *ctx, FcitxKey_b, false, "typing continues immediately after the failed send")) {
+            return 1;
+        }
+        check("failed Smooth send commits no marker or replacement", ctx->commits().empty());
     }
 
     return checkExitCode("lotus edit after commit: all checks passed");

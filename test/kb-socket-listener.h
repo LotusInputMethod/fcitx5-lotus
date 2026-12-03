@@ -55,6 +55,12 @@ class KbSocketListener {
     KbSocketListener(KbSocketListener&&)                 = delete;
     KbSocketListener& operator=(KbSocketListener&&)      = delete;
 
+    /// Closes the server sockets so a client write and its reconnect can fail.
+    void disconnect() {
+        client_.reset();
+        fd_.reset();
+    }
+
     /** @brief Waits for one KbMsg request from the addon. */
     bool receive(KbMsg& msg, std::string_view meaning, std::string_view requestTimeoutExpected = "request within 5000 ms",
                  const std::source_location& location = std::source_location::current()) {

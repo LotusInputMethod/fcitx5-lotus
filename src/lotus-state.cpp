@@ -561,7 +561,7 @@ namespace fcitx {
         }
         lotus::fcitx_text::commit(&ic_, text, lastCommitTime_);
     }
-    void LotusState::performReplacement(DiffPart diffPart) {
+    bool LotusState::performReplacement(DiffPart diffPart) {
         LOTUS_INFO("Perform replacement: " + lotus::utf8::encode(diffPart.deletedPart) + " -> " + lotus::utf8::encode(diffPart.addedPart)); //NOLINT
         echoTriggerPending_ = false;
         ++replacementToken_;
@@ -574,7 +574,7 @@ namespace fcitx {
                 ic_.deleteSurroundingText(-delSize, delSize);
             }
             lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
-            return;
+            return true;
         }
 
         const size_t delSize   = graphemeClusterCount(diffPart.deletedPart);
@@ -608,11 +608,11 @@ namespace fcitx {
                 if (preDelay > 0) {
                     wlr.runAfter(static_cast<int>(preDelay), emitNow);
                     LOTUS_INFO(wlrLog);
-                    return;
+                    return true;
                 }
                 if (emitNow()) {
                     LOTUS_INFO(wlrLog);
-                    return;
+                    return true;
                 }
                 LOTUS_WARN("wlr-virtual-keyboard emit failed, fallback use uinput");
             } else {
@@ -628,11 +628,11 @@ namespace fcitx {
                 if (preDelay > 0) {
                     x11.runAfter(static_cast<int>(preDelay), emitNow);
                     LOTUS_INFO(x11Log);
-                    return;
+                    return true;
                 }
                 if (emitNow()) {
                     LOTUS_INFO(x11Log);
-                    return;
+                    return true;
                 }
                 LOTUS_WARN("x11-keyboard emit failed, fallback use uinput");
             } else {
@@ -642,8 +642,10 @@ namespace fcitx {
 
         if (dotAnchor) {
             preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(commitMs));
-            appendCommit(kDotAnchorText);
-            flushCommitBatchNow();
+            if (echoDriven) {
+                appendCommit(kDotAnchorText);
+                flushCommitBatchNow();
+            }
         }
 
         currentBackspaceCount_ = 0;
@@ -679,10 +681,10 @@ namespace fcitx {
                         }
                     });
                 });
-                return;
+                return true;
             }
             if (injectEchoBurst(expectedBackspaces_)) {
-                return;
+                return true;
             }
             LOTUS_WARN("injected burst failed, fallback use uinput");
             echoTriggerPending_ = false;
@@ -690,10 +692,25 @@ namespace fcitx {
             expectedBackspaces_ = deleteCount;
         }
         if (sendBackspaceUinput(expectedBackspaces_, preDelay, interval, postDelay)) {
+            if (dotAnchor && !echoDriven) {
+                // The server waits for preDelay. Submit the marker only after the request is sent.
+                appendCommit(kDotAnchorText);
+                flushCommitBatchNow();
+            }
             LOTUS_INFO("Requested uinput backspaces: " << replacementProgress());
-        } else {
-            invalidateCommittedHistory();
+            return true;
         }
+
+        invalidateCommittedHistory();
+        pendingCommitString_.clear();
+        expectedBackspaces_ = 0;
+        replacementDeadlineMs_ = 0;
+        g_isDeleting.store(false, std::memory_order_release);
+        (*lotusEngine_).reset();
+        oldPreBuffer_.clear();
+        hasHistory_ = false;
+        flushCommitBatchNow();
+        return false;
     }
 
     bool LotusState::injectEchoBurst(size_t count) {
@@ -848,7 +865,7 @@ namespace fcitx {
         return false;
     }
 
-    void LotusState::commitOrReplace(DiffPart diffPart, const std::string& logMsg) {
+    bool LotusState::commitOrReplace(DiffPart diffPart, const std::string& logMsg) {
         // Only used by optional double-space and double-hyphen replacements.
         // Both currently delete exactly one code point; normal typing uses
         // separate mode-specific handlers.
@@ -861,9 +878,12 @@ namespace fcitx {
             } else {
                 invalidateCommittedHistory();
             }
-            performReplacement(diffPart);
+            if (!performReplacement(diffPart)) {
+                return false;
+            }
         }
         LOTUS_INFO(logMsg);
+        return true;
     }
 
     std::u32string LotusState::pullCommitString() {
@@ -915,8 +935,11 @@ namespace fcitx {
 
             if (!diffPart.deletedPart.empty()) {
                 invalidateCommittedHistory();
-                performReplacement(diffPart);
-                keyEvent.filterAndAccept();
+                if (performReplacement(diffPart)) {
+                    keyEvent.filterAndAccept();
+                } else {
+                    keyEvent.forward();
+                }
             } else {
                 bool wasAutoCapitalized = (currentSym != keyEvent.rawKey().sym());
                 if (!diffPart.addedPart.empty() && (keyText != diffPart.addedPart || wasAutoCapitalized || deliverDirectly)) {
@@ -998,9 +1021,12 @@ namespace fcitx {
             g_isDeleting.store(false, std::memory_order_release);
         }
 
-        keyEvent.filterAndAccept();
-        performReplacement(diffPart);
-        oldPreBuffer_ = preeditStr;
+        if (performReplacement(diffPart)) {
+            keyEvent.filterAndAccept();
+            oldPreBuffer_ = preeditStr;
+        } else {
+            keyEvent.forward();
+        }
     }
 
     void LotusState::handleSurroundingText(KeyEvent& keyEvent, KeySym currentSym) {
@@ -1133,16 +1159,19 @@ namespace fcitx {
         }
     }
 
-    void LotusState::handleDoubleSpaceReplacement() {
-        commitOrReplace({.deletedPart = U" ", .addedPart = U". "}, "Commit: . ");
+    bool LotusState::handleDoubleSpaceReplacement() {
+        if (!commitOrReplace({.deletedPart = U" ", .addedPart = U". "}, "Commit: . ")) {
+            return false;
+        }
         if (*engine_.config().autoCapitalizeAfterPunctuation) {
             isPrevPunctuation_ = true;
             shouldCapitalize_  = true;
         }
+        return true;
     }
 
-    void LotusState::handleDoubleHyphenReplacement() {
-        commitOrReplace({.deletedPart = U"-", .addedPart = U"—"}, "Commit: — (em-dash)");
+    bool LotusState::handleDoubleHyphenReplacement() {
+        return commitOrReplace({.deletedPart = U"-", .addedPart = U"—"}, "Commit: — (em-dash)");
     }
 
     void LotusState::handleOffModeMacro(KeyEvent& keyEvent, KeySym currentSym) {
@@ -1188,7 +1217,10 @@ namespace fcitx {
                 LOTUS_INFO("Macro expansion: '" + lotus::utf8::encode(oldPreBuffer_) + "' -> '" + lotus::utf8::encode(commitStr) + "'");
                 // Try uinput replacement first, fallback to deleteSurroundingText, then plain commit
                 if ((injectionUsable() || engine_.kbSender().connected()) && !oldPreBuffer_.empty()) {
-                    performReplacement({.deletedPart = oldPreBuffer_, .addedPart = commitStr});
+                    if (!performReplacement({.deletedPart = oldPreBuffer_, .addedPart = commitStr})) {
+                        keyEvent.forward();
+                        return;
+                    }
                 } else if (ic_.capabilityFlags().test(CapabilityFlag::SurroundingText)) {
                     const auto& surrounding = ic_.surroundingText();
                     if (surrounding.isValid()) {
@@ -1458,8 +1490,11 @@ namespace fcitx {
             bool isSpaceKey = (currentSym == FcitxKey_space || currentSym == FcitxKey_KP_Space);
             if (isSpaceKey && !keyEvent.key().hasModifier()) {
                 if (isPrevSpace_) {
-                    keyEvent.filterAndAccept();
-                    handleDoubleSpaceReplacement();
+                    if (handleDoubleSpaceReplacement()) {
+                        keyEvent.filterAndAccept();
+                    } else {
+                        keyEvent.forward();
+                    }
                     isPrevSpace_ = false;
                     return true;
                 }
@@ -1476,8 +1511,11 @@ namespace fcitx {
             bool isHyphenKey = (currentSym == FcitxKey_minus || currentSym == FcitxKey_KP_Subtract);
             if (isHyphenKey && !keyEvent.key().hasModifier()) {
                 if (isPrevHyphen_) {
-                    keyEvent.filterAndAccept();
-                    handleDoubleHyphenReplacement();
+                    if (handleDoubleHyphenReplacement()) {
+                        keyEvent.filterAndAccept();
+                    } else {
+                        keyEvent.forward();
+                    }
                     isPrevHyphen_ = false;
                     return true;
                 }
@@ -1770,8 +1808,10 @@ namespace fcitx {
                 if (!diffPart.deletedPart.empty()) {
                     invalidateCommittedHistory();
                     // Remaining keys stay queued for the next replay cycle.
-                    performReplacement(diffPart);
-                    replacementStarted = true;
+                    replacementStarted = performReplacement(diffPart);
+                    if (!replacementStarted) {
+                        appendCommit(keyText);
+                    }
                 } else {
                     if (!diffPart.addedPart.empty()) {
                         appendCommit(diffPart.addedPart);
@@ -1809,9 +1849,12 @@ namespace fcitx {
                     }
 
                     // Remaining keys stay queued for the next replay cycle.
-                    performReplacement(diffPart);
-                    oldPreBuffer_      = preeditStr;
-                    replacementStarted = true;
+                    replacementStarted = performReplacement(diffPart);
+                    if (replacementStarted) {
+                        oldPreBuffer_ = preeditStr;
+                    } else {
+                        appendCommit(keyText);
+                    }
                 }
             }
             if (replacementStarted) {
