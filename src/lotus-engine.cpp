@@ -733,12 +733,15 @@ namespace fcitx {
 
     void LotusEngine::reset(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
         LOTUS_INFO("RESET START");
+        auto* state = event.inputContext()->propertyFor(&factory_);
+        if (event.type() == EventType::InputContextFocusOut || !g_isDeleting.load(std::memory_order_acquire)) {
+            state->invalidateCommittedHistory();
+        }
         if (g_isDeleting.load(std::memory_order_acquire)) {
             LOTUS_INFO("Ignore reset while is_deleting");
             return;
         }
         LOTUS_INFO("Reset engine");
-        auto* state = event.inputContext()->propertyFor(&factory_);
         if (!state->isEmptyHistory() && event.type() != EventType::InputContextFocusOut) {
             return;
         }
@@ -758,6 +761,7 @@ namespace fcitx {
         }
         auto*      state      = ic->propertyFor(&factory_);
         const bool uinputMode = isUinputMode(currentMode());
+        state->invalidateCommittedHistory();
 
         if (uinputMode && g_isDeleting.load(std::memory_order_acquire) && state->expectedBackspaces_ > 0) {
             state->lastDeactivateTime_    = nowMs();
@@ -1302,6 +1306,10 @@ namespace fcitx {
                 mouseEventSource_.reset();
                 g_mouseSocketFd.store(-1, std::memory_order_release);
                 FdGuard closed(sockFd);
+                instance_.inputContextManager().foreach ([this](InputContext* ic) {
+                    ic->propertyFor(&factory_)->invalidateCommittedHistory();
+                    return true;
+                });
                 return true;
             }
 

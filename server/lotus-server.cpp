@@ -321,8 +321,11 @@ int main(int argc, char* argv[]) {
 
                 if (peer.has_value()) {
                     LotusLogger::instance().info("Fcitx5 connected to keyboard socket (PID: " + std::to_string(*peer) + ")");
+                    pendingBackspaces           = 0;
+                    pendingAnchor               = false;
                     kbClientFd             = std::move(candidate);
                     fds[kKbClientIndex].fd = kbClientFd.get();
+                    fds[kKbClientIndex].revents = 0;
                 }
             }
         }
@@ -334,6 +337,8 @@ int main(int argc, char* argv[]) {
             ssize_t n = recv(fds[kKbClientIndex].fd, &msg, sizeof(msg), 0);
             if (n <= 0) {
                 LotusLogger::instance().warn("Keyboard client disconnected or connection error");
+                pendingBackspaces = 0;
+                pendingAnchor     = false;
                 kbClientFd.reset(-1);
                 fds[kKbClientIndex].fd = -1;
             } else if (std::cmp_not_equal(n, sizeof(KbMsg)) && std::cmp_not_equal(n, sizeof(int32_t))) {

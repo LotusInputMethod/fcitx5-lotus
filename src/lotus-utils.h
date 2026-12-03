@@ -42,10 +42,10 @@ namespace fcitx {
 // Global state variables for input processing
 // LOTUS_EXPORT: read by the headless tests through lotus_test_core.
 extern LOTUS_EXPORT std::atomic<fcitx::LotusMode> g_realMode;        ///< Current active input mode
-extern std::atomic<bool>                          g_mouseClicked;    ///< Mouse click detection flag
+extern LOTUS_EXPORT std::atomic<bool>             g_mouseClicked;    ///< Mouse click detection flag
 extern std::atomic<bool>                          g_isDeleting;      ///< Deletion in progress flag
 extern std::atomic<bool>                          g_stopFlagMonitor; ///< Signal to stop monitor threads
-extern std::atomic<int>                           g_mouseSocketFd;   ///< Mouse socket file descriptor
+extern LOTUS_EXPORT std::atomic<int> g_mouseSocketFd;                ///< Mouse socket file descriptor
 
 /**
  * @brief Current input mode, read with acquire ordering.
@@ -186,8 +186,10 @@ std::string getFrontendName(fcitx::InputContext* ic);
  * @brief Key event entry for replay buffer.
  */
 struct KeyEntry {
-    uint32_t sym;   ///< Key symbol
-    uint32_t state; ///< Key state (modifiers)
+    uint32_t sym = 0;   ///< Key symbol
+    uint32_t state = 0; ///< Key state (modifiers)
+    int      code             = 0; ///< Raw keycode for a Backspace forwarded after a deferred commit
+    bool     forwardBackspace = false;
 };
 
 /**

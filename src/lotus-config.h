@@ -211,6 +211,7 @@ namespace fcitx {
         Option<std::string> shortcutOff{this, "ShortcutOff", _("Shortcut for OFF"), "e"}; Option<bool> showModeDefault{this, "ShowModeDefault", _("Show Default Typing"), true};
         Option<std::string> shortcutDefault{this, "ShortcutDefault", _("Shortcut for Default Typing"), "r"};
         Option<bool>        enableMacroInOffMode{this, "EnableMacroInOffMode", _("Allow Macro in Off Mode"), false};
+        Option<bool>        editAfterCommit{this, "EditAfterCommit", _("Edit After Commit"), false};
         Option<int>         defaultCommitInterval{this, "DefaultCommitInterval", std::string(_("Default Commit Interval")) + " (ms)", 20};
         Option<int>         defaultBackspaceInterval{this, "DefaultBackspaceInterval", std::string(_("Default Backspace Interval")) + " (ms)", 5};
         Option<int>         defaultPostDelay{this, "DefaultPostDelay", std::string(_("Default Post Delay")) + " (ms)", 10};

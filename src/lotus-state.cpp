@@ -19,6 +19,7 @@
 #include "emoji.h"
 #include "input_method.h"
 #include "utf8.h"
+#include "utils.h"
 
 #include <cstddef>
 #include <fcitx-utils/keysym.h>
@@ -80,6 +81,7 @@ namespace fcitx {
     void LotusState::setOption() {
         if (!lotusEngine_)
             return;
+        invalidateCommittedHistory();
         lotus::Options option = {
             .autoNonVnRestore    = *engine_.config().autoNonVnRestore,
             .ddFreeStyle         = *engine_.config().ddFreeStyle,
@@ -114,13 +116,13 @@ namespace fcitx {
         return engine_.kbSender().ensureConnected();
     }
 
-    void LotusState::sendKbMsg(KbOp op, size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay) {
+    bool LotusState::sendKbMsg(KbOp op, size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay) {
         const KbMsg msg{.op = op, .count = count, .preDelay = preDelay, .interval = interval, .postDelay = postDelay};
-        engine_.kbSender().send(msg);
+        return engine_.kbSender().send(msg);
     }
 
-    void LotusState::sendBackspaceUinput(size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay) {
-        sendKbMsg(KbOp::Backspace, count, preDelay, interval, postDelay);
+    bool LotusState::sendBackspaceUinput(size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay) {
+        return sendKbMsg(KbOp::Backspace, count, preDelay, interval, postDelay);
     }
 
     void LotusState::cancelPendingUinput() {
@@ -420,6 +422,14 @@ namespace fcitx {
 
     void LotusState::finishReplacementNow() {
         ++replacementToken_;
+        if (pendingHistorySeparator_) {
+            if (editAfterCommitEnabled()) {
+                committedHistory_.replaceTrailingSeparator(*pendingHistorySeparator_, pendingCommitString_);
+                pendingHistorySeparator_.reset();
+            } else {
+                invalidateCommittedHistory();
+            }
+        }
         appendCommit(pendingCommitString_);
         pendingCommitString_.clear();
         deferCommits_          = getFrontendName(&ic_) == "dbus";
@@ -451,6 +461,9 @@ namespace fcitx {
             return false;
         }
         if (currentSym != FcitxKey_Pause) {
+            if (injectionBackend_ == InjectionBackend::None && (currentBackspaceCount_ >= expectedBackspaces_ || event.rawKey().states().test(KeyState::Repeat))) {
+                invalidateCommittedHistory();
+            }
             if (currentBackspaceCount_ < expectedBackspaces_) {
                 currentBackspaceCount_ += 1;
             }
@@ -481,6 +494,9 @@ namespace fcitx {
             return false; // Allow intermediate backspaces to reach the app to clear the old text.
         }
         // The anchor closes the burst even if echoes are lost.
+        if (currentBackspaceCount_ != expectedBackspaces_) {
+            invalidateCommittedHistory();
+        }
         LOTUS_DEBUG("Received the Pause anchor: " << replacementProgress());
         currentBackspaceCount_ += 1;
         finishReplacement(event);
@@ -673,8 +689,11 @@ namespace fcitx {
             injectionBackend_   = InjectionBackend::None;
             expectedBackspaces_ = deleteCount;
         }
-        sendBackspaceUinput(expectedBackspaces_, preDelay, interval, postDelay);
-        LOTUS_INFO("Requested uinput backspaces: " << replacementProgress());
+        if (sendBackspaceUinput(expectedBackspaces_, preDelay, interval, postDelay)) {
+            LOTUS_INFO("Requested uinput backspaces: " << replacementProgress());
+        } else {
+            invalidateCommittedHistory();
+        }
     }
 
     bool LotusState::injectEchoBurst(size_t count) {
@@ -694,9 +713,70 @@ namespace fcitx {
         }
     }
 
+    bool LotusState::editAfterCommitEnabled() const {
+        return *engine_.config().editAfterCommit && isUinputMode(currentMode()) && !injectionUsable() && !isLibreoffice_ && *engine_.config().outputCharset == Charset::Unicode &&
+            !ic_.capabilityFlags().testAny(CapabilityFlag::PasswordOrSensitive) && g_mouseSocketFd.load(std::memory_order_acquire) >= 0 &&
+            !g_mouseClicked.load(std::memory_order_acquire) && engine_.kbSender().connected();
+    }
+
+    void LotusState::invalidateCommittedHistory() {
+        pendingHistorySeparator_.reset();
+        if (committedHistory_.empty() && !reclaimedCommittedWord_) {
+            return;
+        }
+        committedHistory_.clearAndWipe();
+        if (reclaimedCommittedWord_ && lotusEngine_) {
+            (*lotusEngine_).reset();
+            oldPreBuffer_.clear();
+            hasHistory_ = false;
+        }
+        reclaimedCommittedWord_ = false;
+    }
+
+    void LotusState::recordWordBoundary(std::u32string_view commit, std::u32string_view key) {
+        if (!editAfterCommitEnabled()) {
+            return;
+        }
+        // Only track an unchanged word followed by the separator the user typed.
+        // A macro, fallback to raw keystrokes, or another edit can change the visible tail.
+        if (key.size() != 1 || !lotus::utils::isWordBreakSymbol(key.front()) || !commit.ends_with(key) || commit.substr(0, commit.size() - key.size()) != oldPreBuffer_) {
+            invalidateCommittedHistory();
+            return;
+        }
+        committedHistory_.pushText(commit);
+    }
+
+    void LotusState::processUinputBackspace() {
+        if (!oldPreBuffer_.empty() || committedHistory_.empty() || !editAfterCommitEnabled()) {
+            hasHistory_ = true;
+            lotusEngine_->processKey(FcitxKey_BackSpace, {});
+            oldPreBuffer_ = pullPreeditString();
+            if (oldPreBuffer_.empty()) {
+                reclaimedCommittedWord_ = false;
+            }
+            return;
+        }
+
+        hasHistory_     = false;
+        const auto word = committedHistory_.popLastGraphemeAndTryReclaimWord();
+        if (!word) {
+            return;
+        }
+        lotusEngine_->rebuildFromText(*word);
+        if (pullPreeditString() != *word) {
+            (*lotusEngine_).reset();
+            invalidateCommittedHistory();
+            return;
+        }
+        oldPreBuffer_           = *word;
+        hasHistory_             = true;
+        reclaimedCommittedWord_ = true;
+    }
+
     bool LotusState::checkForwardSpecialKey(KeyEvent& keyEvent, KeySym& currentSym) {
         if (keyEvent.key().isCursorMove() || currentSym == FcitxKey_Tab || currentSym == FcitxKey_KP_Tab || currentSym == FcitxKey_ISO_Left_Tab || currentSym == FcitxKey_Escape ||
             keyEvent.key().hasModifier()) {
+            invalidateCommittedHistory();
             g_isDeleting.store(false, std::memory_order_release);
             expectedBackspaces_    = 0;
             currentBackspaceCount_ = 0;
@@ -709,6 +789,7 @@ namespace fcitx {
         }
 
         if (currentSym == FcitxKey_Delete) {
+            invalidateCommittedHistory();
             return true;
         }
 
@@ -771,6 +852,11 @@ namespace fcitx {
             ic_.deleteSurroundingText(-1, 1);
             lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
         } else { // Uinput, Smooth, Preedit, etc.
+            if (editAfterCommitEnabled() && !committedHistory_.empty() && !reclaimedCommittedWord_ && diffPart.deletedPart.size() == 1) {
+                pendingHistorySeparator_ = diffPart.deletedPart.front();
+            } else {
+                invalidateCommittedHistory();
+            }
             performReplacement(diffPart);
         }
         LOTUS_INFO(logMsg);
@@ -794,10 +880,9 @@ namespace fcitx {
 
         if (isBackspace(currentSym) || currentSym == FcitxKey_Return) {
             if (isBackspace(currentSym)) {
-                hasHistory_ = true;
-                lotusEngine_->processKey(FcitxKey_BackSpace, {});
-                oldPreBuffer_ = pullPreeditString();
+                processUinputBackspace();
             } else {
+                invalidateCommittedHistory();
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
@@ -808,6 +893,7 @@ namespace fcitx {
         const auto     rawStates    = keyEvent.rawKey().states();
         const uint32_t keyCodePoint = Key::keySymToUnicode(currentSym);
         if (keyCodePoint == 0U) {
+            invalidateCommittedHistory();
             keyEvent.forward();
             return;
         }
@@ -822,6 +908,7 @@ namespace fcitx {
             DiffPart diffPart = compareAndSplitU32(oldPreBuffer_, commitStr);
 
             if (!diffPart.deletedPart.empty()) {
+                invalidateCommittedHistory();
                 performReplacement(diffPart);
                 keyEvent.filterAndAccept();
             } else {
@@ -836,8 +923,10 @@ namespace fcitx {
                 } else {
                     keyEvent.forward();
                 }
+                recordWordBoundary(commitStr, keyText);
             }
 
+            reclaimedCommittedWord_ = false;
             hasHistory_ = false;
             (*lotusEngine_).reset();
             oldPreBuffer_.clear();
@@ -848,6 +937,8 @@ namespace fcitx {
         if (!processed) {
             const std::u32string preeditCurrent = pullPreeditString();
             if (preeditCurrent.empty()) {
+                recordWordBoundary(keyText, keyText);
+                reclaimedCommittedWord_ = false;
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
@@ -888,6 +979,7 @@ namespace fcitx {
         }
 
         if (!injectionUsable() && !engine_.kbSender().connected()) {
+            invalidateCommittedHistory();
             LOTUS_ERROR("Cannot connect to uinput server, commit rawkey");
             std::string rawKey = keyEvent.key().toString();
             if (!rawKey.empty()) {
@@ -1172,6 +1264,9 @@ namespace fcitx {
 
     void LotusState::keyEvent(KeyEvent& keyEvent) {
         lastKeyTimeMs_ = nowMs();
+        if ((!committedHistory_.empty() || reclaimedCommittedWord_) && !editAfterCommitEnabled()) {
+            invalidateCommittedHistory();
+        }
         if (handleKeyEventGuards(keyEvent)) {
             return;
         }
@@ -1179,6 +1274,11 @@ namespace fcitx {
         if (deferredCommitPending_ || !deferredCommitText_.empty()) {
             const KeySym    bufferedSym   = keyEvent.rawKey().sym();
             const KeyStates bufferedState = keyEvent.rawKey().states();
+            if (isBackspace(bufferedSym) && !g_isDeleting.load(std::memory_order_acquire) && !keyEvent.key().hasModifier() && editAfterCommitEnabled()) {
+                bufferKey({.sym = bufferedSym, .state = bufferedState, .code = keyEvent.rawKey().code(), .forwardBackspace = true}, "deferred commit");
+                keyEvent.filterAndAccept();
+                return;
+            }
             if (!Key::keySymToUTF8(bufferedSym).empty()) {
                 bufferKey({.sym = bufferedSym, .state = bufferedState}, "deferred commit");
                 keyEvent.filterAndAccept();
@@ -1248,6 +1348,7 @@ namespace fcitx {
         }
 
         cancelPendingUinput();
+        invalidateCommittedHistory();
         LOTUS_WARN("Replacement ack timed out: " << replacementProgress());
         appendCommit(pendingCommitString_);
         pendingCommitString_.clear();
@@ -1411,6 +1512,7 @@ namespace fcitx {
     }
 
     void LotusState::reset(bool isFocusOut) {
+        invalidateCommittedHistory();
         if (isFocusOut && isUinputMode(currentMode())) {
             deferredFocusOut_ = true;
             deliverPendingCommits();
@@ -1482,6 +1584,7 @@ namespace fcitx {
     }
 
     void LotusState::commitBuffer() {
+        invalidateCommittedHistory();
         deliverPendingCommits();
         switch (currentMode()) {
             case LotusMode::Preedit: {
@@ -1515,6 +1618,7 @@ namespace fcitx {
     }
 
     void LotusState::clearAllBuffers(bool keepSentenceState) {
+        invalidateCommittedHistory();
         cancelMouseClickWatchdog();
         deliverPendingCommits();
         if (g_isDeleting.load(std::memory_order_acquire)) {
@@ -1612,6 +1716,7 @@ namespace fcitx {
     void LotusState::bufferKey(KeyEntry entry, std::string_view phase) {
         const bool queued = bufferedKeys_.push(entry);
         if (!queued) {
+            invalidateCommittedHistory();
             LOTUS_WARN("Key buffer full during " << phase << ": dropped incoming key, queued=" << bufferedKeys_.size());
         }
         LOTUS_DEBUG((queued ? "Queued key during " : "Dropped key during ") << phase << ": keysym=" << entry.sym << " state=" << entry.state << " queued=" << bufferedKeys_.size());
@@ -1624,7 +1729,25 @@ namespace fcitx {
             ++dequeued;
             auto           sym = static_cast<KeySym>(entry.sym);
             KeyStates      state(entry.state);
+            if (entry.forwardBackspace) {
+                flushCommitBatchNow();
+                if (editAfterCommitEnabled()) {
+                    processUinputBackspace();
+                } else {
+                    invalidateCommittedHistory();
+                    (*lotusEngine_).reset();
+                    oldPreBuffer_.clear();
+                    hasHistory_ = false;
+                }
+                const Key backspace(sym, state, entry.code);
+                ic_.forwardKey(backspace);
+                continue;
+            }
             const uint32_t keyCodePoint = Key::keySymToUnicode(sym);
+            const bool     canRecord    = keyCodePoint >= 0x20U && keyCodePoint != 0x7fU && !Key(sym, state).hasModifier();
+            if (!canRecord) {
+                invalidateCommittedHistory();
+            }
             if (keyCodePoint == 0U) {
                 LOTUS_DEBUG("Skipped non-text key during replay: keysym=" << entry.sym);
                 continue;
@@ -1639,18 +1762,26 @@ namespace fcitx {
                 DiffPart diffPart = compareAndSplitU32(oldPreBuffer_, commitStr);
 
                 if (!diffPart.deletedPart.empty()) {
+                    invalidateCommittedHistory();
                     // Remaining keys stay queued for the next replay cycle.
                     performReplacement(diffPart);
                     replacementStarted = true;
-                } else if (!diffPart.addedPart.empty()) {
+                } else {
                     appendCommit(diffPart.addedPart);
+                    if (canRecord) {
+                        recordWordBoundary(commitStr, keyText);
+                    }
                 }
 
+                reclaimedCommittedWord_ = false;
                 hasHistory_ = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
             } else if (!processed) {
                 appendCommit(keyText);
+                if (canRecord) {
+                    recordWordBoundary(keyText, keyText);
+                }
             } else {
                 hasHistory_ = true;
 

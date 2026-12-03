@@ -24,6 +24,7 @@ set(fcitx_lotus_core_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/src/window_focus_tracker.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-plasma-theme.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-key-buffer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-committed-history.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-notify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/emoji.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-wlr-virtual-keyboard.cpp

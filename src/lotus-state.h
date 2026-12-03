@@ -17,6 +17,7 @@
 
 #include "emoji-entry.h"
 #include "key_processor.h"
+#include "lotus-committed-history.h"
 #include "lotus-key-buffer.h"
 #include "common-protocol.h"
 #include "lotus-utils.h"
@@ -25,6 +26,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <fcitx-utils/event.h>
 #include <fcitx/inputcontext.h>
 #include <memory>
@@ -143,6 +145,9 @@ namespace fcitx {
         InputContext&                         ic_;     // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
         std::shared_ptr<lotus::KeyProcessor>  lotusEngine_;
         std::u32string                        oldPreBuffer_;
+        CommittedHistory                      committedHistory_;
+        std::optional<char32_t>               pendingHistorySeparator_;
+        bool                                  reclaimedCommittedWord_ = false;
         bool                                  hasHistory_            = false;
         size_t                                expectedBackspaces_    = 0;
         size_t                                currentBackspaceCount_ = 0;
@@ -177,6 +182,11 @@ namespace fcitx {
         int64_t                               replacementEchoGrace_  = 0; ///< deadline grace re-armed on each echo
         uint64_t                              replacementToken_      = 0; ///< invalidates a queued virtual-keyboard completion
         std::chrono::steady_clock::time_point lastCommitTime_;
+
+        [[nodiscard]] bool                    editAfterCommitEnabled() const;
+        void                                  invalidateCommittedHistory();
+        void                                  recordWordBoundary(std::u32string_view commit, std::u32string_view key);
+        void                                  processUinputBackspace();
 
         /**
          * @brief Performs a reset without the uinput focus-out deferral.
@@ -216,7 +226,7 @@ namespace fcitx {
          * @param interval Delay in milliseconds between consecutive injected keys.
          * @param postDelay Delay in milliseconds after completing the keyboard operation.
          */
-        void sendKbMsg(KbOp op, size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay);
+        bool sendKbMsg(KbOp op, size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay);
 
         /**
          * @brief Sends backspace key events via uinput.
@@ -225,7 +235,7 @@ namespace fcitx {
          * @param interval Delay in milliseconds between consecutive injected keys.
          * @param postDelay Delay in milliseconds after completing the keyboard operation.
          */
-        void sendBackspaceUinput(size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay);
+        bool sendBackspaceUinput(size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay);
 
         /**
          * @brief Sends Cancel to drop the keys still pending from the in-flight replacement.
