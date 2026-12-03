@@ -323,8 +323,8 @@ int main(int argc, char* argv[]) {
                     LotusLogger::instance().info("Fcitx5 connected to keyboard socket (PID: " + std::to_string(*peer) + ")");
                     pendingBackspaces           = 0;
                     pendingAnchor               = false;
-                    kbClientFd             = std::move(candidate);
-                    fds[kKbClientIndex].fd = kbClientFd.get();
+                    kbClientFd                  = std::move(candidate);
+                    fds[kKbClientIndex].fd      = kbClientFd.get();
                     fds[kKbClientIndex].revents = 0;
                 }
             }

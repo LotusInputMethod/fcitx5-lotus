@@ -148,11 +148,11 @@ namespace fcitx {
         CommittedHistory                      committedHistory_;
         std::optional<char32_t>               pendingHistorySeparator_;
         bool                                  reclaimedCommittedWord_ = false;
-        bool                                  hasHistory_            = false;
-        size_t                                expectedBackspaces_    = 0;
-        size_t                                currentBackspaceCount_ = 0;
-        bool                                  echoTriggerPending_    = false;                  ///< the injected burst commits on its last echo
-        InjectionBackend                      injectionBackend_      = InjectionBackend::None; ///< backend delivering the in-flight burst
+        bool                                  hasHistory_             = false;
+        size_t                                expectedBackspaces_     = 0;
+        size_t                                currentBackspaceCount_  = 0;
+        bool                                  echoTriggerPending_     = false;                  ///< the injected burst commits on its last echo
+        InjectionBackend                      injectionBackend_       = InjectionBackend::None; ///< backend delivering the in-flight burst
         std::u32string                        pendingCommitString_;
         std::u32string                        commitBatch_;                   ///< Text of the replacement batch, sent as one commitString
         std::unique_ptr<EventSourceTime>      deferredCommitTimer_;           ///< Pending dbus commit timer

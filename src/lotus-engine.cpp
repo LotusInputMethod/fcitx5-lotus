@@ -436,11 +436,11 @@ namespace fcitx {
         state->isLibreoffice_ = (appName == "soffice");
         state->finishOverdueReplacement();
 
-        const bool uinputMode         = isUinputMode(targetMode);
-        const bool uinputAvailable    = uinputMode && uinputServerAvailable();
-        const bool recentKey          = state->hadRecentKey(kNoUinputClickKeyWindowMs);
-        const bool focusBounce        = uinputMode && recentKey && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
-        const bool resumeReplacement  = focusBounce && state->deletionInterruptedAt_ > 0 && g_isDeleting.load(std::memory_order_acquire);
+        const bool uinputMode        = isUinputMode(targetMode);
+        const bool uinputAvailable   = uinputMode && uinputServerAvailable();
+        const bool recentKey         = state->hadRecentKey(kNoUinputClickKeyWindowMs);
+        const bool focusBounce       = uinputMode && recentKey && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
+        const bool resumeReplacement = focusBounce && state->deletionInterruptedAt_ > 0 && g_isDeleting.load(std::memory_order_acquire);
         if (state->deletionInterruptedAt_ > 0 && !resumeReplacement) {
             state->invalidateCommittedHistory();
         }

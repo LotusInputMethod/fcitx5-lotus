@@ -703,7 +703,7 @@ namespace fcitx {
 
         invalidateCommittedHistory();
         pendingCommitString_.clear();
-        expectedBackspaces_ = 0;
+        expectedBackspaces_    = 0;
         replacementDeadlineMs_ = 0;
         g_isDeleting.store(false, std::memory_order_release);
         (*lotusEngine_).reset();
@@ -791,9 +791,9 @@ namespace fcitx {
     }
 
     bool LotusState::checkForwardSpecialKey(KeyEvent& keyEvent, KeySym& currentSym) {
-        const auto& key = keyEvent.key();
-        const auto codePoint = Key::keySymToUnicode(currentSym);
-        const bool shiftedText = key.states().test(KeyState::Shift) && codePoint >= 0x20U && codePoint != 0x7fU && editAfterCommitEnabled() &&
+        const auto& key         = keyEvent.key();
+        const auto  codePoint   = Key::keySymToUnicode(currentSym);
+        const bool  shiftedText = key.states().test(KeyState::Shift) && codePoint >= 0x20U && codePoint != 0x7fU && editAfterCommitEnabled() &&
             !Key(currentSym, key.states().unset(KeyState::Shift)).hasModifier();
         if (keyEvent.key().isCursorMove() || currentSym == FcitxKey_Tab || currentSym == FcitxKey_KP_Tab || currentSym == FcitxKey_ISO_Left_Tab || currentSym == FcitxKey_Escape ||
             (key.hasModifier() && !shiftedText)) {
@@ -956,7 +956,7 @@ namespace fcitx {
             }
 
             reclaimedCommittedWord_ = false;
-            hasHistory_ = false;
+            hasHistory_             = false;
             (*lotusEngine_).reset();
             oldPreBuffer_.clear();
 
@@ -968,7 +968,7 @@ namespace fcitx {
             if (preeditCurrent.empty()) {
                 recordWordBoundary(keyText, keyText);
                 reclaimedCommittedWord_ = false;
-                hasHistory_ = false;
+                hasHistory_             = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
                 if (deliverDirectly) {
@@ -1771,8 +1771,8 @@ namespace fcitx {
         while (!bufferedKeys_.empty()) {
             const KeyEntry entry = bufferedKeys_.pop();
             ++dequeued;
-            auto           sym = static_cast<KeySym>(entry.sym);
-            KeyStates      state(entry.state);
+            auto      sym = static_cast<KeySym>(entry.sym);
+            KeyStates state(entry.state);
             if (entry.forwardBackspace) {
                 flushCommitBatchNow();
                 if (editAfterCommitEnabled()) {
@@ -1822,7 +1822,7 @@ namespace fcitx {
                 }
 
                 reclaimedCommittedWord_ = false;
-                hasHistory_ = false;
+                hasHistory_             = false;
                 (*lotusEngine_).reset();
                 oldPreBuffer_.clear();
             } else if (!processed) {
