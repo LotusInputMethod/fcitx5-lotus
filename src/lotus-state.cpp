@@ -493,7 +493,7 @@ namespace fcitx {
                     } else if (burstInjectedAtMs_ > 0) {
                         gap = echoNow - burstInjectedAtMs_;
                     }
-                    echoGapMs_    = std::max(echoGapMs_, std::max<int64_t>(gap, 0));
+                    echoGapMs_    = std::max<int64_t>({echoGapMs_, gap, 0});
                     lastEchoAtMs_ = echoNow;
                 }
             }

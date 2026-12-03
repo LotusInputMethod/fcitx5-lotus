@@ -84,7 +84,7 @@ namespace fcitx {
 
     void LotusX11MouseWatcher::drainEvents() {
         while (xcb_generic_event_t* event = xcb_poll_for_event(connection_.get())) {
-            if ((event->response_type & 0x7f) == XCB_GE_GENERIC) {
+            if ((event->response_type & 0x7fU) == XCB_GE_GENERIC) {
                 const auto* generic = reinterpret_cast<xcb_ge_event_t*>(event);
                 if (generic->event_type == XCB_INPUT_RAW_BUTTON_PRESS && onClick_) {
                     onClick_();
