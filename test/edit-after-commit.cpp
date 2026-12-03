@@ -49,10 +49,10 @@ namespace {
         return true;
     }
 
-    bool pressKey(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry, TestInputContext& context, KbSocketListener& listener, fcitx::KeySym sym,
-                  std::u32string& text) {
+    bool pressKey(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry, TestInputContext& context, KbSocketListener& listener, fcitx::KeySym sym, std::u32string& text,
+                  fcitx::KeyStates states = fcitx::KeyStates{}) {
         const size_t    commitsBefore = context.commits().size();
-        fcitx::KeyEvent event(&context, fcitx::Key(sym), false);
+        fcitx::KeyEvent event(&context, fcitx::Key(sym, states), false);
         engine.keyEvent(entry, event);
 
         if (!completeBurst(listener, engine, entry, context, text)) {
@@ -128,6 +128,17 @@ int main() {
     config.setValueByPath("AutoCapitalizeAfterPunctuation", "False");
     config.setValueByPath("EditAfterCommit", "True");
     engine.setConfig(config);
+
+    for (const auto separator : {FcitxKey_space, FcitxKey_exclam, FcitxKey_question}) {
+        auto           ctx = makeFocusedContext(&testInstance.instance, engine, entry);
+        std::u32string text;
+        if (!pressKey(engine, entry, *ctx, listener, FcitxKey_Shift_L, text) || !pressKey(engine, entry, *ctx, listener, FcitxKey_A, text, fcitx::KeyState::Shift) ||
+            !pressKey(engine, entry, *ctx, listener, separator, text, fcitx::KeyState::Shift) || !pressKey(engine, entry, *ctx, listener, FcitxKey_Caps_Lock, text) ||
+            !pressKey(engine, entry, *ctx, listener, FcitxKey_BackSpace, text) || !typeAscii(engine, entry, *ctx, listener, "s", text)) {
+            return 1;
+        }
+        checkU32("shifted typing and CapsLock preserve the history", text, U"Á");
+    }
 
     // 1. Reclaim committed word after Space and edit tone.
     {

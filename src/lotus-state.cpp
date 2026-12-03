@@ -774,8 +774,12 @@ namespace fcitx {
     }
 
     bool LotusState::checkForwardSpecialKey(KeyEvent& keyEvent, KeySym& currentSym) {
+        const auto& key = keyEvent.key();
+        const auto codePoint = Key::keySymToUnicode(currentSym);
+        const bool shiftedText = key.states().test(KeyState::Shift) && codePoint >= 0x20U && codePoint != 0x7fU && editAfterCommitEnabled() &&
+            !Key(currentSym, key.states().unset(KeyState::Shift)).hasModifier();
         if (keyEvent.key().isCursorMove() || currentSym == FcitxKey_Tab || currentSym == FcitxKey_KP_Tab || currentSym == FcitxKey_ISO_Left_Tab || currentSym == FcitxKey_Escape ||
-            keyEvent.key().hasModifier()) {
+            (key.hasModifier() && !shiftedText)) {
             invalidateCommittedHistory();
             g_isDeleting.store(false, std::memory_order_release);
             expectedBackspaces_    = 0;
@@ -893,7 +897,9 @@ namespace fcitx {
         const auto     rawStates    = keyEvent.rawKey().states();
         const uint32_t keyCodePoint = Key::keySymToUnicode(currentSym);
         if (keyCodePoint == 0U) {
-            invalidateCommittedHistory();
+            if (currentSym != FcitxKey_Caps_Lock) {
+                invalidateCommittedHistory();
+            }
             keyEvent.forward();
             return;
         }
@@ -1744,7 +1750,7 @@ namespace fcitx {
                 continue;
             }
             const uint32_t keyCodePoint = Key::keySymToUnicode(sym);
-            const bool     canRecord    = keyCodePoint >= 0x20U && keyCodePoint != 0x7fU && !Key(sym, state).hasModifier();
+            const bool     canRecord    = keyCodePoint >= 0x20U && keyCodePoint != 0x7fU && !Key(sym, state.unset(KeyState::Shift)).hasModifier();
             if (!canRecord) {
                 invalidateCommittedHistory();
             }
@@ -1767,7 +1773,9 @@ namespace fcitx {
                     performReplacement(diffPart);
                     replacementStarted = true;
                 } else {
-                    appendCommit(diffPart.addedPart);
+                    if (!diffPart.addedPart.empty()) {
+                        appendCommit(diffPart.addedPart);
+                    }
                     if (canRecord) {
                         recordWordBoundary(commitStr, keyText);
                     }
