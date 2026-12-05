@@ -1156,7 +1156,8 @@ bool SettingsBackend::applyAll() {
         return false;
     }
 
-    const bool  dictChanged = isDictionaryModifiedFromInitial();
+    const bool  languageWillChange = interfaceLanguageLocale(values_) != interfaceLanguageLocale(initialValues_);
+    const bool  dictChanged        = isDictionaryModifiedFromInitial();
 
     QStringList changedConfigKeys;
     for (auto it = values_.cbegin(); it != values_.cend(); ++it) {
@@ -1269,6 +1270,9 @@ bool SettingsBackend::applyAll() {
     initialDictionaryWords_ = dictionaryWords_;
     recomputeDerivedState();
     emit stateChanged();
+    if (languageWillChange) {
+        emit interfaceLanguageChanged(interfaceLanguageLocale(values_));
+    }
     emit toastRequested(translate("Settings saved"));
     return true;
 }
@@ -1296,6 +1300,9 @@ void SettingsBackend::cancelAll() {
 }
 
 QStringList SettingsBackend::sectionConfigKeys(const QString& sectionId) const {
+    if (sectionId == QLatin1String("interface")) {
+        return {QStringLiteral("InterfaceLanguage")};
+    }
     if (sectionId == QLatin1String("input")) {
         return {QStringLiteral("InputMethod"), QStringLiteral("Mode"), QStringLiteral("OutputCharset")};
     }
@@ -1347,6 +1354,8 @@ QStringList SettingsBackend::sectionConfigKeys(const QString& sectionId) const {
 }
 
 QString SettingsBackend::sectionDisplayTitle(const QString& sectionId) const {
+    if (sectionId == QLatin1String("interface"))
+        return translate("Interface");
     if (sectionId == QLatin1String("input"))
         return translate("Input");
     if (sectionId == QLatin1String("quick_keys"))

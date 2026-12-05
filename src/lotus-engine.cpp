@@ -59,7 +59,13 @@ namespace fcitx {
     constexpr const char* MacroTableFile            = "conf/lotus-macro-table.conf";
     constexpr int         kNoUinputClickKeyWindowMs = 100;
 
-    EmojiLoader&          LotusEngine::emojiLoader() {
+    namespace {
+        void applyInterfaceLanguage(InterfaceLanguage language) {
+            setenv("LANGUAGE", interfaceLanguageLocale(language), 1);
+        }
+    } // namespace
+
+    EmojiLoader& LotusEngine::emojiLoader() {
         if (!emojiLoader_) {
             emojiLoader_ = std::make_unique<EmojiLoader>(&instance_.addonManager());
         }
@@ -162,6 +168,7 @@ namespace fcitx {
 
     LotusEngine::LotusEngine(Instance* instance) :
         instance_(*instance), kbSender_(buildSocketPath("kbSocket")), factory_([this](InputContext& ic) { return new LotusState(this, &ic); }) { //NOLINT
+        applyInterfaceLanguage(config_.interfaceLanguage.value());
         windowFocusTracker_ = std::make_unique<WindowFocusTracker>([this] { appRuleDispatcher_.schedule([this] { refreshFocusedAppRule(); }); });
         std::string desktop = getEnv("XDG_CURRENT_DESKTOP");
         isGnome_            = (!desktop.empty()) && desktop.find("GNOME") != std::string::npos;
@@ -286,6 +293,7 @@ namespace fcitx {
 
     void LotusEngine::reloadConfig() {
         readAsIni(config_, "conf/lotus.conf");
+        applyInterfaceLanguage(config_.interfaceLanguage.value());
         readAsIni(customKeymap_, CustomKeymapFile);
         readAsIni(macroTables_, MacroTableFile);
         macroTable_ = buildMacroTable(macroTables_);
@@ -356,6 +364,7 @@ namespace fcitx {
 
     void LotusEngine::setConfig(const RawConfig& config) {
         config_.load(config, true);
+        applyInterfaceLanguage(config_.interfaceLanguage.value());
         saveConfig();
         syncMouseWatcher();
         loadDictionary();

@@ -37,6 +37,44 @@ SettingsPage {
         return String(v).toLowerCase() === "true";
     }
 
+    // Interface
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: Style.spacingS
+
+        SectionHeader {
+            title: I18n.tr("Interface")
+            sectionId: "interface"
+        }
+
+        DCard {
+            Layout.fillWidth: true
+            pad: Style.spacingXS
+
+            ColumnLayout {
+                width: parent.width
+                spacing: Style.spacingXXS
+
+                SettingRow {
+                    title: Backend.optionTitle("InterfaceLanguage")
+                    showSeparator: true
+                    tooltipText: I18n.tr("Language of the Lotus addon and this settings app.")
+
+                    DDropdown {
+                        compactMode: true
+                        dropdownWidth: 210
+                        options: root.enumLabels("InterfaceLanguage")
+                        optionValues: root.enumValues("InterfaceLanguage")
+                        Binding on currentValue {
+                            value: root.strVal("InterfaceLanguage", String(Backend.optionDefault("InterfaceLanguage")))
+                        }
+                        onValueChanged: val => Backend.setValue("InterfaceLanguage", val)
+                    }
+                }
+            }
+        }
+    }
+
     // Input
     ColumnLayout {
         Layout.fillWidth: true

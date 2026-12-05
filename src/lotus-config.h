@@ -67,6 +67,25 @@ namespace fcitx {
     FCITX_CONFIG_ENUM_NAME_WITH_I18N(IconTheme, N_("Auto"), N_("Light"), N_("Dark"));
 
     /**
+     * @brief Interface language for the addon strings and the settings app.
+     */
+    enum class InterfaceLanguage : std::uint8_t {
+        English,
+        Vietnamese,
+    };
+
+    FCITX_CONFIG_ENUM_NAME_WITH_I18N(InterfaceLanguage, N_("English"), N_("Vietnamese"));
+
+    /**
+     * @brief Returns the LANGUAGE value that selects the given interface language.
+     * @param language Interface language option value.
+     * @return "vi_VN" for Vietnamese, "en_US" for English.
+     */
+    inline const char* interfaceLanguageLocale(InterfaceLanguage language) {
+        return language == InterfaceLanguage::Vietnamese ? "vi_VN" : "en_US";
+    }
+
+    /**
      * @brief Output charsets, shared with the engine (lotus::data::Charset).
      */
     using lotus::Charset;
@@ -185,28 +204,30 @@ namespace fcitx {
         Option<bool>                                                                           capitalizeMacro{this, "CapitalizeMacro", _("Capitalize Macro"), true};
         OptionWithAnnotation<MacroSkipTriggerModifier, MacroSkipTriggerModifierI18NAnnotation> macroSkipTriggerModifier{
             this, "MacroSkipTriggerModifier", _("Modifier to Skip Macro for Next Word"), MacroSkipTriggerModifier::Disabled};
-        Option<bool>        autoCapitalizeAfterPunctuation{this, "AutoCapitalizeAfterPunctuation", _("Auto capitalize after sentence-ending punctuation (. ! ? Enter)"), false};
-        Option<bool>        doubleSpaceToPeriod{this, "DoubleSpaceToPeriod", _("Double Space to Period"), false};
-        Option<bool>        doubleHyphenToEmDash{this, "DoubleHyphenToEmDash", _("Double Hyphen to Em-Dash (--)"), false};
-        Option<bool>        autoNonVnRestore{this, "AutoNonVnRestore", _("Auto Restore Invalid Words"), true};
-        Option<bool>        modernStyle{this, "ModernStyle", _("Use oà, uý (Instead Of òa, úy)"), true};
-        Option<bool>        freeMarking{this, "FreeMarking", _("Allow Type With More Freedom"), true};
-        Option<bool>        ddFreeStyle{this, "DdFreeStyle", _("Allow dd To Produce đ When Auto Restore Invalid Words Is On"), true};
-        Option<bool>        useLotusIcons{this, "UseLotusIcons", _("Use Lotus Status Icons"), false};
+        Option<bool> autoCapitalizeAfterPunctuation{this, "AutoCapitalizeAfterPunctuation", _("Auto capitalize after sentence-ending punctuation (. ! ? Enter)"), false};
+        Option<bool> doubleSpaceToPeriod{this, "DoubleSpaceToPeriod", _("Double Space to Period"), false};
+        Option<bool> doubleHyphenToEmDash{this, "DoubleHyphenToEmDash", _("Double Hyphen to Em-Dash (--)"), false};
+        Option<bool> autoNonVnRestore{this, "AutoNonVnRestore", _("Auto Restore Invalid Words"), true};
+        Option<bool> modernStyle{this, "ModernStyle", _("Use oà, uý (Instead Of òa, úy)"), true};
+        Option<bool> freeMarking{this, "FreeMarking", _("Allow Type With More Freedom"), true};
+        Option<bool> ddFreeStyle{this, "DdFreeStyle", _("Allow dd To Produce đ When Auto Restore Invalid Words Is On"), true};
+        Option<bool> useLotusIcons{this, "UseLotusIcons", _("Use Lotus Status Icons"), false};
 
-        Option<bool>        enableDictionary{this, "EnableDictionary", _("Custom Dictionary"), false};
-        Option<bool>        enableCustomKeymap{this, "EnableCustomKeymap", _("Custom Keymap"), false};
-        Option<bool>        preferVirtualKeyboard{this, "PreferVirtualKeyboard", _("Prefer system keyboard injection when available"), true};
+        Option<bool> enableDictionary{this, "EnableDictionary", _("Custom Dictionary"), false};
+        Option<bool> enableCustomKeymap{this, "EnableCustomKeymap", _("Custom Keymap"), false};
+        Option<bool> preferVirtualKeyboard{this, "PreferVirtualKeyboard", _("Prefer system keyboard injection when available"), true};
+        OptionWithAnnotation<InterfaceLanguage, InterfaceLanguageI18NAnnotation> interfaceLanguage{this, "InterfaceLanguage", _("Interface Language"),
+                                                                                                   InterfaceLanguage::Vietnamese};
 
-        Option<bool>        showModeSmooth{this, "ShowModeSmooth", _("Show Uinput (Smooth)"), true};
-        Option<std::string> shortcutSmooth{this, "ShortcutSmooth", _("Shortcut for Uinput (Smooth)"), "1"};
-        Option<bool>        showModeSuperSmooth{this, "ShowModeSuperSmooth", _("Show Uinput (Super Smooth)"), true};
-        Option<std::string> shortcutSuperSmooth{this, "ShortcutSuperSmooth", _("Shortcut for Uinput (Super Smooth)"), "a"};
-        Option<bool>        showModeSurroundingText{this, "ShowModeSurroundingText", _("Show Surrounding Text"), true};
-        Option<std::string> shortcutSurroundingText{this, "ShortcutSurroundingText", _("Shortcut for Surrounding Text"), "4"};
-        Option<bool>        showModePreedit{this, "ShowModePreedit", _("Show Preedit"), true};
-        Option<std::string> shortcutPreedit{this, "ShortcutPreedit", _("Shortcut for Preedit"), "q"};
-        Option<bool>        showModeEmoji{this, "ShowModeEmoji", _("Show Emoji Picker"), true};
+        Option<bool>                                                             showModeSmooth{this, "ShowModeSmooth", _("Show Uinput (Smooth)"), true};
+        Option<std::string>                                                      shortcutSmooth{this, "ShortcutSmooth", _("Shortcut for Uinput (Smooth)"), "1"};
+        Option<bool>                                                             showModeSuperSmooth{this, "ShowModeSuperSmooth", _("Show Uinput (Super Smooth)"), true};
+        Option<std::string>                                                      shortcutSuperSmooth{this, "ShortcutSuperSmooth", _("Shortcut for Uinput (Super Smooth)"), "a"};
+        Option<bool>                                                             showModeSurroundingText{this, "ShowModeSurroundingText", _("Show Surrounding Text"), true};
+        Option<std::string>                                                      shortcutSurroundingText{this, "ShortcutSurroundingText", _("Shortcut for Surrounding Text"), "4"};
+        Option<bool>                                                             showModePreedit{this, "ShowModePreedit", _("Show Preedit"), true};
+        Option<std::string>                                                      shortcutPreedit{this, "ShortcutPreedit", _("Shortcut for Preedit"), "q"};
+        Option<bool>                                                             showModeEmoji{this, "ShowModeEmoji", _("Show Emoji Picker"), true};
         Option<std::string> shortcutEmoji{this, "ShortcutEmoji", _("Shortcut for Emoji Picker"), "w"}; Option<bool> showModeOff{this, "ShowModeOff", _("Show OFF"), true};
         Option<std::string> shortcutOff{this, "ShortcutOff", _("Shortcut for OFF"), "e"}; Option<bool> showModeDefault{this, "ShowModeDefault", _("Show Default Typing"), true};
         Option<std::string> shortcutDefault{this, "ShortcutDefault", _("Shortcut for Default Typing"), "r"};

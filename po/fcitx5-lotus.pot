@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-24 23:28+0700\n"
+"POT-Creation-Date: 2026-12-05 22:31+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,92 +17,92 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: settings-gui/cpp/settings_backend.cpp:1573
+#: settings-gui/cpp/settings_backend.cpp:1582
 msgid "%1 bindings"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1540
+#: settings-gui/cpp/settings_backend.cpp:1549
 msgid "%1 macros"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1526
+#: settings-gui/cpp/settings_backend.cpp:1535
 msgid "%1 rules (%2)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1563
+#: settings-gui/cpp/settings_backend.cpp:1572
 msgid "%1 words"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1560
+#: settings-gui/cpp/settings_backend.cpp:1569
 msgid "%1 words (+%2 / -%3)"
 msgstr ""
 
-#: src/lotus-config.h:161 src/lotus-config.h:162 src/lotus-config.h:163
+#: src/lotus-config.h:180 src/lotus-config.h:181 src/lotus-config.h:182
 msgid "(ms, 0 = default)"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:61
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:62
 msgid "Abbreviation"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:35 settings-gui/qml/Main.qml:220
-#: settings-gui/qml/Main.qml:251
+#: settings-gui/qml/Main.qml:36 settings-gui/qml/Main.qml:221
+#: settings-gui/qml/Main.qml:252
 msgid "About"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:83
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:84
 msgid "Action"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:110
-#: settings-gui/qml/dialogs/AddWordDialog.qml:64
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:156
-#: settings-gui/qml/pages/ApplicationsPage.qml:209
-#: settings-gui/qml/pages/ApplicationsPage.qml:566
-#: settings-gui/qml/pages/DictionaryPage.qml:148
-#: settings-gui/qml/pages/KeymapPage.qml:209
-#: settings-gui/qml/pages/MacrosPage.qml:273
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:111
+#: settings-gui/qml/dialogs/AddWordDialog.qml:65
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:157
+#: settings-gui/qml/pages/ApplicationsPage.qml:210
+#: settings-gui/qml/pages/ApplicationsPage.qml:567
+#: settings-gui/qml/pages/DictionaryPage.qml:149
+#: settings-gui/qml/pages/KeymapPage.qml:210
+#: settings-gui/qml/pages/MacrosPage.qml:274
 msgid "Add"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:524
+#: settings-gui/qml/pages/ApplicationsPage.qml:525
 msgid "Add Application"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:15
-#: settings-gui/qml/pages/KeymapPage.qml:211
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:16
+#: settings-gui/qml/pages/KeymapPage.qml:212
 msgid "Add Binding"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:17
-#: settings-gui/qml/pages/MacrosPage.qml:275
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:18
+#: settings-gui/qml/pages/MacrosPage.qml:276
 msgid "Add Macro"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:211
+#: settings-gui/qml/pages/ApplicationsPage.qml:212
 msgid "Add Rule"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddWordDialog.qml:13
-#: settings-gui/qml/pages/DictionaryPage.qml:150
+#: settings-gui/qml/dialogs/AddWordDialog.qml:14
+#: settings-gui/qml/pages/DictionaryPage.qml:151
 msgid "Add Word"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:114
-#: settings-gui/qml/pages/BackupPage.qml:83
-#: settings-gui/qml/pages/BackupPage.qml:97
+#: settings-gui/qml/pages/AboutPage.qml:115
+#: settings-gui/qml/pages/BackupPage.qml:84
+#: settings-gui/qml/pages/BackupPage.qml:98
 msgid "All Files (*)"
 msgstr ""
 
-#: src/lotus-config.h:213
+#: src/lotus-config.h:234
 msgid "Allow Macro in Off Mode"
 msgstr ""
 
-#: src/lotus-config.h:193
+#: src/lotus-config.h:212
 msgid "Allow Type With More Freedom"
 msgstr ""
 
-#: src/lotus-config.h:194
+#: src/lotus-config.h:213
 msgid "Allow dd To Produce đ When Auto Restore Invalid Words Is On"
 msgstr ""
 
@@ -110,7 +110,7 @@ msgstr ""
 msgid "Allow dd to produce đ when Auto Restore Invalid Words is enabled."
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:157
+#: settings-gui/qml/pages/MacrosPage.qml:158
 msgid ""
 "Allow macros to work when the input mode is OFF.\n"
 "When disabled, macros are only available in active typing modes."
@@ -120,32 +120,32 @@ msgstr ""
 msgid "Alt"
 msgstr ""
 
-#: src/lotus-config.h:160
+#: src/lotus-config.h:179
 msgid "App"
 msgstr ""
 
-#: src/lotus-config.h:179
+#: src/lotus-config.h:198
 msgid "App Rules"
 msgstr ""
 
-#: src/lotus-engine.cpp:1071
+#: src/lotus-engine.cpp:1090
 msgid "App: "
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1190
-#: settings-gui/cpp/settings_backend.cpp:1369
-#: settings-gui/cpp/settings_backend.cpp:1533
-#: settings-gui/cpp/settings_backend.cpp:2273
+#: settings-gui/cpp/settings_backend.cpp:1191
+#: settings-gui/cpp/settings_backend.cpp:1378
+#: settings-gui/cpp/settings_backend.cpp:1542
+#: settings-gui/cpp/settings_backend.cpp:2282
 msgid "Application Rules"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:30
+#: settings-gui/qml/Main.qml:31
 msgid "Applications"
 msgstr ""
 
 #: settings-gui/qml/components/FloatingActionBar.qml:78
-#: settings-gui/qml/pages/KeymapPage.qml:160
-#: settings-gui/qml/pages/KeymapPage.qml:349
+#: settings-gui/qml/pages/KeymapPage.qml:161
+#: settings-gui/qml/pages/KeymapPage.qml:350
 msgid "Apply"
 msgstr ""
 
@@ -153,7 +153,7 @@ msgstr ""
 msgid "Apply & Close"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:334
+#: settings-gui/qml/pages/KeymapPage.qml:335
 msgid "Apply Preset?"
 msgstr ""
 
@@ -161,19 +161,19 @@ msgstr ""
 msgid "Auto"
 msgstr ""
 
-#: src/lotus-engine.cpp:206 src/lotus-engine.cpp:370
+#: src/lotus-engine.cpp:214 src/lotus-engine.cpp:381
 msgid "Auto Non-VN Restore"
 msgstr ""
 
-#: src/lotus-config.h:191 src/lotus-engine.cpp:206
+#: src/lotus-config.h:210 src/lotus-engine.cpp:214
 msgid "Auto Restore Invalid Words"
 msgstr ""
 
-#: src/lotus-config.h:188
+#: src/lotus-config.h:207
 msgid "Auto capitalize after sentence-ending punctuation (. ! ? Enter)"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:143
+#: settings-gui/qml/pages/MacrosPage.qml:144
 msgid ""
 "Automatically match expansion case to trigger key case.\n"
 "\n"
@@ -191,47 +191,47 @@ msgid ""
 "mixed text."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1357
+#: settings-gui/cpp/settings_backend.cpp:1366
 msgid "Backend"
 msgstr ""
 
-#: src/lotus-config.h:162
+#: src/lotus-config.h:181
 msgid "Backspace Interval"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:34
+#: settings-gui/qml/Main.qml:35
 msgid "Backup"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2158
+#: settings-gui/cpp/settings_backend.cpp:2167
 msgid "Backup exported"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2329
+#: settings-gui/cpp/settings_backend.cpp:2338
 msgid "Backup restored"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1371
+#: settings-gui/cpp/settings_backend.cpp:1380
 msgid "Behavior"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1381
+#: settings-gui/cpp/settings_backend.cpp:1390
 msgid "Bindings"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:251
+#: settings-gui/qml/pages/AboutPage.qml:252
 msgid "Blank Issue / Question"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:249
+#: settings-gui/qml/pages/AboutPage.qml:250
 msgid "Bug Report"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1561
+#: settings-gui/cpp/settings_backend.cpp:1570
 msgid "Built-in dictionary (%1 words)"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:180
+#: settings-gui/qml/pages/BackupPage.qml:181
 msgid "Bundle"
 msgstr ""
 
@@ -239,12 +239,12 @@ msgstr ""
 #: settings-gui/qml/components/HotkeyCaptureDialog.qml:213
 #: settings-gui/qml/components/SectionResetDialog.qml:104
 #: settings-gui/qml/components/UnsavedCloseDialog.qml:54
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:105
-#: settings-gui/qml/dialogs/AddWordDialog.qml:59
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:151
-#: settings-gui/qml/pages/ApplicationsPage.qml:561
-#: settings-gui/qml/pages/BackupPage.qml:286
-#: settings-gui/qml/pages/KeymapPage.qml:344
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:106
+#: settings-gui/qml/dialogs/AddWordDialog.qml:60
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:152
+#: settings-gui/qml/pages/ApplicationsPage.qml:562
+#: settings-gui/qml/pages/BackupPage.qml:287
+#: settings-gui/qml/pages/KeymapPage.qml:345
 msgid "Cancel"
 msgstr ""
 
@@ -254,7 +254,7 @@ msgid ""
 "format first."
 msgstr ""
 
-#: src/lotus-config.h:185 src/lotus-engine.cpp:204 src/lotus-engine.cpp:369
+#: src/lotus-config.h:204 src/lotus-engine.cpp:212 src/lotus-engine.cpp:380
 msgid "Capitalize Macro"
 msgstr ""
 
@@ -263,7 +263,7 @@ msgid ""
 "Capitalize the next word after sentence-ending punctuation (. ! ? Enter)."
 msgstr ""
 
-#: src/lotus-engine.cpp:175
+#: src/lotus-engine.cpp:183
 msgid "Charset"
 msgstr ""
 
@@ -275,15 +275,15 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/lotus-config.h:161
+#: src/lotus-config.h:180
 msgid "Commit Interval"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:135
+#: settings-gui/qml/pages/BackupPage.qml:136
 msgid "Components"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1379
+#: settings-gui/cpp/settings_backend.cpp:1388
 msgid "Configuration"
 msgstr ""
 
@@ -291,7 +291,7 @@ msgstr ""
 msgid "Configure Fcitx5 Lotus Input Method"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:212
+#: settings-gui/qml/pages/AboutPage.qml:213
 msgid "Contributors"
 msgstr ""
 
@@ -299,39 +299,39 @@ msgstr ""
 msgid "Ctrl"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1495
+#: settings-gui/cpp/settings_backend.cpp:1504
 msgid "Custom"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1375
-#: settings-gui/cpp/settings_backend.cpp:2311 src/lotus-config.h:197
-#: src/lotus-engine.cpp:208 src/lotus-engine.cpp:371
+#: settings-gui/cpp/settings_backend.cpp:1384
+#: settings-gui/cpp/settings_backend.cpp:2320 src/lotus-config.h:216
+#: src/lotus-engine.cpp:216 src/lotus-engine.cpp:382
 msgid "Custom Dictionary"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1230
-#: settings-gui/cpp/settings_backend.cpp:2287 src/lotus-config.h:158
-#: src/lotus-config.h:198 src/lotus-config.h:222
+#: settings-gui/cpp/settings_backend.cpp:1231
+#: settings-gui/cpp/settings_backend.cpp:2296 src/lotus-config.h:177
+#: src/lotus-config.h:217 src/lotus-config.h:243
 msgid "Custom Keymap"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:100
+#: settings-gui/qml/pages/ApplicationsPage.qml:101
 msgid "Custom Timing"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1566
+#: settings-gui/cpp/settings_backend.cpp:1575
 msgid "Custom Words"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:47
+#: settings-gui/qml/pages/BackupPage.qml:48
 msgid "Custom excluded dictionary words"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:42
+#: settings-gui/qml/pages/BackupPage.qml:43
 msgid "Custom key-to-action mappings"
 msgstr ""
 
-#: src/lotus-config.h:178
+#: src/lotus-config.h:197
 msgid "Cycle Mode Hotkey"
 msgstr ""
 
@@ -339,15 +339,15 @@ msgstr ""
 msgid "Dark"
 msgstr ""
 
-#: src/lotus-config.h:219
+#: src/lotus-config.h:240
 msgid "Date Format ($DATE in macro)"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:114
+#: settings-gui/qml/pages/AboutPage.qml:115
 msgid "Debug Log (*.log *.txt)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2362
+#: settings-gui/cpp/settings_backend.cpp:2371
 msgid "Debug info exported"
 msgstr ""
 
@@ -355,23 +355,23 @@ msgstr ""
 msgid "Decrease"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1495
+#: settings-gui/cpp/settings_backend.cpp:1504
 msgid "Default"
 msgstr ""
 
-#: src/lotus-config.h:215
+#: src/lotus-config.h:236
 msgid "Default Backspace Interval"
 msgstr ""
 
-#: src/lotus-config.h:214
+#: src/lotus-config.h:235
 msgid "Default Commit Interval"
 msgstr ""
 
-#: src/lotus-config.h:216
+#: src/lotus-config.h:237
 msgid "Default Post Delay"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1367
+#: settings-gui/cpp/settings_backend.cpp:1376
 msgid "Default Timing"
 msgstr ""
 
@@ -379,15 +379,15 @@ msgstr ""
 msgid "Default Typing"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:275
+#: settings-gui/qml/pages/AboutPage.qml:276
 msgid "Diagnostics"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:32
+#: settings-gui/qml/Main.qml:33
 msgid "Dictionary"
 msgstr ""
 
-#: settings-gui/qml/pages/DictionaryPage.qml:170
+#: settings-gui/qml/pages/DictionaryPage.qml:171
 msgid "Dictionary Empty"
 msgstr ""
 
@@ -399,7 +399,7 @@ msgstr ""
 msgid "Disable"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1453 src/lotus-config.h:37
+#: settings-gui/cpp/settings_backend.cpp:1462 src/lotus-config.h:37
 #: src/lotus-config.h:44 src/lotus-config.h:56
 msgid "Disabled"
 msgstr ""
@@ -412,11 +412,11 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/lotus-config.h:190
+#: src/lotus-config.h:209
 msgid "Double Hyphen to Em-Dash (--)"
 msgstr ""
 
-#: src/lotus-config.h:189
+#: src/lotus-config.h:208
 msgid "Double Space to Period"
 msgstr ""
 
@@ -434,7 +434,7 @@ msgstr ""
 msgid "Duplicate shortcut '{}' used for multiple enabled modes."
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:17
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:18
 msgid "Edit Macro"
 msgstr ""
 
@@ -442,35 +442,39 @@ msgstr ""
 msgid "Emoji Picker"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1573
+#: settings-gui/cpp/settings_backend.cpp:1582
 msgid "Empty (0 bindings)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1546
+#: settings-gui/cpp/settings_backend.cpp:1555
 msgid "Empty (0 macros)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1564
+#: settings-gui/cpp/settings_backend.cpp:1573
 msgid "Empty (0 words)"
 msgstr ""
 
-#: src/lotus-config.h:184
+#: src/lotus-config.h:203
 msgid "Enable Macro"
 msgstr ""
 
-#: src/lotus-config.h:184
+#: src/lotus-config.h:203
 msgid "Enable Spell Check Using Dictionary"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:16
+#: src/lotus-config.h:77
+msgid "English"
+msgstr ""
+
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:17
 msgid "Enter a trigger key and select its action:"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddWordDialog.qml:14
+#: settings-gui/qml/dialogs/AddWordDialog.qml:15
 msgid "Enter a word without spaces:"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:525
+#: settings-gui/qml/pages/ApplicationsPage.qml:526
 msgid "Enter binary name or window class (e.g. discord, code):"
 msgstr ""
 
@@ -482,91 +486,91 @@ msgstr ""
 msgid "Everywhere"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:129
+#: settings-gui/qml/pages/MacrosPage.qml:130
 msgid "Expand shorthand abbreviations while typing"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:131
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:132
 msgid "Expanded text..."
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:96
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:97
 msgid "Expansion"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:80
+#: settings-gui/qml/pages/BackupPage.qml:81
 msgid "Export Backup"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:111
-#: settings-gui/qml/pages/AboutPage.qml:289
+#: settings-gui/qml/pages/AboutPage.qml:112
+#: settings-gui/qml/pages/AboutPage.qml:290
 msgid "Export Debug Information"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:89
+#: settings-gui/qml/pages/BackupPage.qml:90
 msgid "Export failed"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2134
+#: settings-gui/cpp/settings_backend.cpp:2143
 msgid "Export failed: cannot read custom dictionary."
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:118
+#: settings-gui/qml/pages/AboutPage.qml:119
 msgid "Exporting debug information..."
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:293
-#: settings-gui/qml/pages/BackupPage.qml:195
+#: settings-gui/qml/pages/AboutPage.qml:294
+#: settings-gui/qml/pages/BackupPage.qml:196
 msgid "Export…"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2154
+#: settings-gui/cpp/settings_backend.cpp:2163
 msgid "Failed to export backup."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2336
-#: settings-gui/cpp/settings_backend.cpp:2337
-#: settings-gui/cpp/settings_backend.cpp:2362
+#: settings-gui/cpp/settings_backend.cpp:2345
+#: settings-gui/cpp/settings_backend.cpp:2346
+#: settings-gui/cpp/settings_backend.cpp:2371
 msgid "Failed to export debug info"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2178
-#: settings-gui/cpp/settings_backend.cpp:2234
+#: settings-gui/cpp/settings_backend.cpp:2187
+#: settings-gui/cpp/settings_backend.cpp:2243
 msgid "Failed to read backup: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1630
+#: settings-gui/cpp/settings_backend.cpp:1639
 msgid "Failed to reset custom dictionary. Please check if Fcitx5 is running."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2323
+#: settings-gui/cpp/settings_backend.cpp:2332
 msgid "Failed to restore: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1187
+#: settings-gui/cpp/settings_backend.cpp:1188
 msgid "Failed to save Application Rules. Saved: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1259
-#: settings-gui/cpp/settings_backend.cpp:1264
+#: settings-gui/cpp/settings_backend.cpp:1260
+#: settings-gui/cpp/settings_backend.cpp:1265
 msgid "Failed to save Custom Dictionary. Saved: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1227
+#: settings-gui/cpp/settings_backend.cpp:1228
 msgid "Failed to save Custom Keymap. Saved: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1240
-#: settings-gui/cpp/settings_backend.cpp:1248
+#: settings-gui/cpp/settings_backend.cpp:1241
+#: settings-gui/cpp/settings_backend.cpp:1249
 msgid "Failed to save General & Typing. Saved: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1207
+#: settings-gui/cpp/settings_backend.cpp:1208
 msgid "Failed to save Macros. Saved: %1"
 msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1155
-#: settings-gui/cpp/settings_backend.cpp:2253
+#: settings-gui/cpp/settings_backend.cpp:2262
 msgid "Failed to save settings. Please check if Fcitx5 is running."
 msgstr ""
 
@@ -574,8 +578,8 @@ msgstr ""
 msgid "Fcitx5 Lotus Settings"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2094
-#: settings-gui/cpp/settings_backend.cpp:2110
+#: settings-gui/cpp/settings_backend.cpp:2103
+#: settings-gui/cpp/settings_backend.cpp:2119
 msgid "Fcitx5 is not running. Cannot export settings."
 msgstr ""
 
@@ -583,31 +587,31 @@ msgstr ""
 msgid "Fcitx5 is not running. Settings cannot be loaded or saved."
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:250
+#: settings-gui/qml/pages/AboutPage.qml:251
 msgid "Feature Request"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:219
+#: settings-gui/qml/pages/MacrosPage.qml:220
 msgid "Format used for the $DATE dynamic placeholder"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:195
+#: settings-gui/qml/pages/MacrosPage.qml:196
 msgid "Format used for the $TIME dynamic placeholder"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:27
+#: settings-gui/qml/Main.qml:28
 msgid "General"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2266
+#: settings-gui/cpp/settings_backend.cpp:2275
 msgid "General & Typing"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:211
+#: settings-gui/qml/pages/AboutPage.qml:212
 msgid "GitHub Repository"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1504
+#: settings-gui/cpp/settings_backend.cpp:1513
 msgid "Hidden"
 msgstr ""
 
@@ -615,19 +619,19 @@ msgstr ""
 msgid "Hide password"
 msgstr ""
 
-#: src/lotus-config.h:223
+#: src/lotus-config.h:244
 msgid "Icon Color"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:95
+#: settings-gui/qml/pages/BackupPage.qml:96
 msgid "Import Backup"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:280
+#: settings-gui/qml/pages/BackupPage.qml:281
 msgid "Import failed"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:216
+#: settings-gui/qml/pages/BackupPage.qml:217
 msgid "Import…"
 msgstr ""
 
@@ -635,23 +639,23 @@ msgstr ""
 msgid "Increase"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1351
+#: settings-gui/cpp/settings_backend.cpp:1360
 msgid "Input"
 msgstr ""
 
-#: src/lotus-config.h:175
+#: src/lotus-config.h:194
 msgid "Input Method"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:404
+#: settings-gui/qml/pages/ApplicationsPage.qml:405
 msgid "Input Mode"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:119
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:120
 msgid "Insert $DATE dynamic placeholder"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:107
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:108
 msgid "Insert $TIME dynamic placeholder"
 msgstr ""
 
@@ -659,35 +663,47 @@ msgstr ""
 msgid "Insert a period followed by a space when pressing Space twice."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2172
-#: settings-gui/cpp/settings_backend.cpp:2185
-#: settings-gui/cpp/settings_backend.cpp:2228
-#: settings-gui/cpp/settings_backend.cpp:2241
+#: settings-gui/cpp/settings_backend.cpp:1358
+msgid "Interface"
+msgstr ""
+
+#: src/lotus-config.h:219
+msgid "Interface Language"
+msgstr ""
+
+#: settings-gui/cpp/settings_backend.cpp:2181
+#: settings-gui/cpp/settings_backend.cpp:2194
+#: settings-gui/cpp/settings_backend.cpp:2237
+#: settings-gui/cpp/settings_backend.cpp:2250
 msgid "Invalid backup file"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:83
-#: settings-gui/qml/pages/BackupPage.qml:97
+#: settings-gui/qml/pages/BackupPage.qml:84
+#: settings-gui/qml/pages/BackupPage.qml:98
 msgid "JSON Backup (*.json)"
 msgstr ""
 
-#: src/lotus-config.h:150
+#: src/lotus-config.h:169
 msgid "Key"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:71
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:72
 msgid "Key (e.g. s)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1573
+#: settings-gui/cpp/settings_backend.cpp:1582
 msgid "Key Bindings"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:33
+#: settings-gui/qml/Main.qml:34
 msgid "Keymap"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:321
+#: settings-gui/qml/pages/GeneralPage.qml:61
+msgid "Language of the Lotus addon and this settings app."
+msgstr ""
+
+#: settings-gui/qml/pages/AboutPage.qml:322
 msgid "Licenses"
 msgstr ""
 
@@ -695,7 +711,7 @@ msgstr ""
 msgid "Light"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:142
+#: settings-gui/qml/pages/KeymapPage.qml:143
 msgid "Load bindings from a built-in layout"
 msgstr ""
 
@@ -703,11 +719,11 @@ msgstr ""
 msgid "Lotus"
 msgstr ""
 
-#: src/lotus-engine.cpp:1164
+#: src/lotus-engine.cpp:1183
 msgid "Lotus - Off"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:40 settings-gui/qml/Main.qml:116
+#: settings-gui/qml/Main.qml:41 settings-gui/qml/Main.qml:117
 msgid "Lotus Settings"
 msgstr ""
 
@@ -724,16 +740,16 @@ msgstr ""
 msgid "Lotus: the uinput server is not running"
 msgstr ""
 
-#: src/lotus-config.h:154 src/lotus-config.h:221 src/lotus-engine.cpp:203
-#: src/lotus-engine.cpp:368
+#: src/lotus-config.h:173 src/lotus-config.h:242 src/lotus-engine.cpp:211
+#: src/lotus-engine.cpp:379
 msgid "Macro"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1546
+#: settings-gui/cpp/settings_backend.cpp:1555
 msgid "Macro Entries"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:37
+#: settings-gui/qml/pages/BackupPage.qml:38
 msgid "Macro behavior and shorthand expansions"
 msgstr ""
 
@@ -741,17 +757,17 @@ msgstr ""
 msgid "Macro keys cannot contain spaces or special characters."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1210
-#: settings-gui/cpp/settings_backend.cpp:1373
-#: settings-gui/cpp/settings_backend.cpp:2280
+#: settings-gui/cpp/settings_backend.cpp:1211
+#: settings-gui/cpp/settings_backend.cpp:1382
+#: settings-gui/cpp/settings_backend.cpp:2289
 msgid "Macros"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1363
+#: settings-gui/cpp/settings_backend.cpp:1372
 msgid "Main Shortcuts"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:27
+#: settings-gui/qml/pages/BackupPage.qml:28
 msgid "Main input method, typing rules, shortcuts, and appearance"
 msgstr ""
 
@@ -763,7 +779,7 @@ msgstr ""
 msgid "Minimize"
 msgstr ""
 
-#: src/lotus-config.h:160 src/lotus-config.h:174
+#: src/lotus-config.h:179 src/lotus-config.h:193
 msgid "Mode"
 msgstr ""
 
@@ -771,59 +787,59 @@ msgstr ""
 msgid "Mode Menu"
 msgstr ""
 
-#: src/lotus-config.h:177
+#: src/lotus-config.h:196
 msgid "Mode Menu Hotkey"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1365
+#: settings-gui/cpp/settings_backend.cpp:1374
 msgid "Mode Menu Switching"
 msgstr ""
 
-#: src/lotus-config.h:217
+#: src/lotus-config.h:238
 msgid "Mode Order"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:185
+#: settings-gui/qml/pages/AboutPage.qml:186
 msgid "Modern Vietnamese Input Method for Linux"
 msgstr ""
 
-#: src/lotus-config.h:187
+#: src/lotus-config.h:206
 msgid "Modifier to Skip Macro for Next Word"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:231
+#: settings-gui/qml/pages/ApplicationsPage.qml:232
 msgid "No Application Rules"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:231
+#: settings-gui/qml/pages/KeymapPage.qml:232
 msgid "No Bindings"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:295
+#: settings-gui/qml/pages/MacrosPage.qml:296
 msgid "No Macros Defined"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:230
+#: settings-gui/qml/pages/ApplicationsPage.qml:231
 msgid "No Matching Apps"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:230
+#: settings-gui/qml/pages/KeymapPage.qml:231
 msgid "No Matching Bindings"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:294
+#: settings-gui/qml/pages/MacrosPage.qml:295
 msgid "No Matching Macros"
 msgstr ""
 
-#: settings-gui/qml/pages/DictionaryPage.qml:169
+#: settings-gui/qml/pages/DictionaryPage.qml:170
 msgid "No Matching Words"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2100
+#: settings-gui/cpp/settings_backend.cpp:2109
 msgid "No custom dictionary file to export."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2220
+#: settings-gui/cpp/settings_backend.cpp:2229
 msgid "No matching components found in backup"
 msgstr ""
 
@@ -833,18 +849,18 @@ msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1088
 #: settings-gui/cpp/settings_backend.cpp:1095
-#: settings-gui/cpp/settings_backend.cpp:1187
-#: settings-gui/cpp/settings_backend.cpp:1207
-#: settings-gui/cpp/settings_backend.cpp:1227
-#: settings-gui/cpp/settings_backend.cpp:1240
-#: settings-gui/cpp/settings_backend.cpp:1248
-#: settings-gui/cpp/settings_backend.cpp:1259
-#: settings-gui/cpp/settings_backend.cpp:1264
-#: settings-gui/cpp/settings_backend.cpp:1480
+#: settings-gui/cpp/settings_backend.cpp:1188
+#: settings-gui/cpp/settings_backend.cpp:1208
+#: settings-gui/cpp/settings_backend.cpp:1228
+#: settings-gui/cpp/settings_backend.cpp:1241
+#: settings-gui/cpp/settings_backend.cpp:1249
+#: settings-gui/cpp/settings_backend.cpp:1260
+#: settings-gui/cpp/settings_backend.cpp:1265
+#: settings-gui/cpp/settings_backend.cpp:1489
 msgid "None"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1533
+#: settings-gui/cpp/settings_backend.cpp:1542
 msgid "None (0 rules)"
 msgstr ""
 
@@ -852,31 +868,31 @@ msgstr ""
 msgid "OFF"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1463
+#: settings-gui/cpp/settings_backend.cpp:1472
 msgid "Off"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1463
+#: settings-gui/cpp/settings_backend.cpp:1472
 msgid "On"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1495
+#: settings-gui/cpp/settings_backend.cpp:1504
 msgid "Order"
 msgstr ""
 
-#: src/lotus-config.h:176
+#: src/lotus-config.h:195
 msgid "Output Charset"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:273
+#: settings-gui/qml/pages/BackupPage.qml:274
 msgid "Overwrite selected components: %1?"
 msgstr ""
 
-#: src/lotus-state.cpp:204
+#: src/lotus-state.cpp:241
 msgid "Page "
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:32
+#: settings-gui/qml/pages/BackupPage.qml:33
 msgid "Per-application input modes and timing overrides"
 msgstr ""
 
@@ -884,7 +900,7 @@ msgstr ""
 msgid "Place tone marks on newer vowel positions (oà, uý instead of òa, úy)."
 msgstr ""
 
-#: src/lotus-config.h:163
+#: src/lotus-config.h:182
 msgid "Post Delay"
 msgstr ""
 
@@ -892,7 +908,7 @@ msgstr ""
 msgid "Preedit"
 msgstr ""
 
-#: settings-gui/qml/pages/GeneralPage.qml:181
+#: settings-gui/qml/pages/GeneralPage.qml:219
 msgid ""
 "Prefer injecting keys through the system instead of the uinput service: the "
 "wlroots virtual keyboard on Wayland and Xtest on X11.\n"
@@ -900,11 +916,11 @@ msgid ""
 "available the uinput service is used anyway."
 msgstr ""
 
-#: src/lotus-config.h:199
+#: src/lotus-config.h:218
 msgid "Prefer system keyboard injection when available"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:141
+#: settings-gui/qml/pages/KeymapPage.qml:142
 msgid "Preset"
 msgstr ""
 
@@ -912,7 +928,7 @@ msgstr ""
 msgid "Press a single key…"
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:171
+#: settings-gui/qml/pages/MacrosPage.qml:172
 msgid ""
 "Press and release the selected modifier key before typing to skip macro "
 "expansion for the next word.\n"
@@ -924,30 +940,30 @@ msgstr ""
 msgid "Press shortcut…"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1353
+#: settings-gui/cpp/settings_backend.cpp:1362
 msgid "Quick Keys"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:138
-#: settings-gui/qml/pages/DictionaryPage.qml:196
-#: settings-gui/qml/pages/DictionaryPage.qml:224
-#: settings-gui/qml/pages/KeymapPage.qml:302
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:139
+#: settings-gui/qml/pages/DictionaryPage.qml:197
+#: settings-gui/qml/pages/DictionaryPage.qml:225
+#: settings-gui/qml/pages/KeymapPage.qml:303
 msgid "Remove"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:486
+#: settings-gui/qml/pages/ApplicationsPage.qml:487
 msgid "Remove Rule"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:490
+#: settings-gui/qml/pages/ApplicationsPage.qml:491
 msgid "Remove application rule"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:163
+#: settings-gui/qml/pages/KeymapPage.qml:164
 msgid "Replace bindings with the selected preset"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:235
+#: settings-gui/qml/pages/AboutPage.qml:236
 msgid "Report an Issue"
 msgstr ""
 
@@ -956,7 +972,7 @@ msgid "Reset"
 msgstr ""
 
 #: settings-gui/qml/DCommon/Widgets/DWindowHeader.qml:110
-#: settings-gui/qml/pages/BackupPage.qml:291
+#: settings-gui/qml/pages/BackupPage.qml:292
 msgid "Restore"
 msgstr ""
 
@@ -964,7 +980,7 @@ msgstr ""
 msgid "Restore All Defaults"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:272
+#: settings-gui/qml/pages/BackupPage.qml:273
 msgid "Restore Backup?"
 msgstr ""
 
@@ -980,11 +996,11 @@ msgstr ""
 msgid "Restore section defaults"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:217
+#: settings-gui/qml/pages/BackupPage.qml:218
 msgid "Restore selected components from a JSON backup file"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1653
+#: settings-gui/cpp/settings_backend.cpp:1662
 msgid "Restored defaults for %1"
 msgstr ""
 
@@ -992,60 +1008,60 @@ msgstr ""
 msgid "Retry"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:555
+#: settings-gui/qml/pages/ApplicationsPage.qml:556
 msgid "Rule already exists"
 msgstr ""
 
-#: src/lotus-config.h:166
+#: src/lotus-config.h:185
 msgid "Rules"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:156
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:157
 msgid "Save"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:196
+#: settings-gui/qml/pages/BackupPage.qml:197
 msgid "Save selected components to a JSON backup file"
 msgstr ""
 
-#: settings-gui/qml/pages/AboutPage.qml:290
+#: settings-gui/qml/pages/AboutPage.qml:291
 msgid ""
 "Save system details, Lotus config, uinput logs, and fcitx5-diagnose output"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:204
+#: settings-gui/qml/pages/ApplicationsPage.qml:205
 msgid "Search applications..."
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:204
+#: settings-gui/qml/pages/KeymapPage.qml:205
 msgid "Search keys..."
 msgstr ""
 
-#: settings-gui/qml/pages/MacrosPage.qml:268
+#: settings-gui/qml/pages/MacrosPage.qml:269
 msgid "Search macros..."
 msgstr ""
 
-#: settings-gui/qml/pages/DictionaryPage.qml:140
+#: settings-gui/qml/pages/DictionaryPage.qml:141
 msgid "Search words..."
 msgstr ""
 
-#: settings-gui/qml/DCommon/Widgets/DDropdown.qml:588
+#: settings-gui/qml/DCommon/Widgets/DDropdown.qml:599
 msgid "Search..."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2088
+#: settings-gui/cpp/settings_backend.cpp:2097
 msgid "Select at least one component to export"
 msgstr ""
 
-#: settings-gui/qml/pages/BackupPage.qml:222
+#: settings-gui/qml/pages/BackupPage.qml:223
 msgid "Select at least one component to import"
 msgstr ""
 
-#: src/lotus-engine.cpp:212
+#: src/lotus-engine.cpp:220
 msgid "Settings"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1272
+#: settings-gui/cpp/settings_backend.cpp:1276
 msgid "Settings saved"
 msgstr ""
 
@@ -1053,67 +1069,67 @@ msgstr ""
 msgid "Shift"
 msgstr ""
 
-#: src/lotus-config.h:212
+#: src/lotus-config.h:233
 msgid "Shortcut for Default Typing"
 msgstr ""
 
-#: src/lotus-config.h:210
+#: src/lotus-config.h:231
 msgid "Shortcut for Emoji Picker"
 msgstr ""
 
-#: src/lotus-config.h:211
+#: src/lotus-config.h:232
 msgid "Shortcut for OFF"
 msgstr ""
 
-#: src/lotus-config.h:208
+#: src/lotus-config.h:229
 msgid "Shortcut for Preedit"
 msgstr ""
 
-#: src/lotus-config.h:206
+#: src/lotus-config.h:227
 msgid "Shortcut for Surrounding Text"
 msgstr ""
 
-#: src/lotus-config.h:202
+#: src/lotus-config.h:223
 msgid "Shortcut for Uinput (Smooth)"
 msgstr ""
 
-#: src/lotus-config.h:204
+#: src/lotus-config.h:225
 msgid "Shortcut for Uinput (Super Smooth)"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:29
+#: settings-gui/qml/Main.qml:30
 msgid "Shortcuts"
 msgstr ""
 
-#: src/lotus-config.h:211
+#: src/lotus-config.h:232
 msgid "Show Default Typing"
 msgstr ""
 
-#: src/lotus-config.h:209
+#: src/lotus-config.h:230
 msgid "Show Emoji Picker"
 msgstr ""
 
-#: settings-gui/qml/pages/DictionaryPage.qml:235
+#: settings-gui/qml/pages/DictionaryPage.qml:236
 msgid "Show More (%1)"
 msgstr ""
 
-#: src/lotus-config.h:210
+#: src/lotus-config.h:231
 msgid "Show OFF"
 msgstr ""
 
-#: src/lotus-config.h:207
+#: src/lotus-config.h:228
 msgid "Show Preedit"
 msgstr ""
 
-#: src/lotus-config.h:205
+#: src/lotus-config.h:226
 msgid "Show Surrounding Text"
 msgstr ""
 
-#: src/lotus-config.h:201
+#: src/lotus-config.h:222
 msgid "Show Uinput (Smooth)"
 msgstr ""
 
-#: src/lotus-config.h:203
+#: src/lotus-config.h:224
 msgid "Show Uinput (Super Smooth)"
 msgstr ""
 
@@ -1121,11 +1137,11 @@ msgstr ""
 msgid "Show password"
 msgstr ""
 
-#: src/lotus-engine.cpp:202 src/lotus-engine.cpp:367
+#: src/lotus-engine.cpp:210 src/lotus-engine.cpp:378
 msgid "Spell Check"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1359
+#: settings-gui/cpp/settings_backend.cpp:1368
 msgid "Spelling"
 msgstr ""
 
@@ -1137,23 +1153,23 @@ msgstr ""
 msgid "The following settings will be reset to their factory defaults:"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:335
+#: settings-gui/qml/pages/KeymapPage.qml:336
 msgid "This operation will replace all existing keys with %1. Are you sure?"
 msgstr ""
 
-#: src/lotus-config.h:218
+#: src/lotus-config.h:239
 msgid "Time Format ($TIME in macro)"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:439
+#: settings-gui/qml/pages/ApplicationsPage.qml:440
 msgid "Timing Overrides (0 = inherit default)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1361
+#: settings-gui/cpp/settings_backend.cpp:1370
 msgid "Tone & Punctuation"
 msgstr ""
 
-#: settings-gui/qml/pages/DictionaryPage.qml:121
+#: settings-gui/qml/pages/DictionaryPage.qml:122
 msgid "Total words"
 msgstr ""
 
@@ -1161,31 +1177,31 @@ msgstr ""
 msgid "Transform -- into an em-dash (—)."
 msgstr ""
 
-#: settings-gui/qml/pages/GeneralPage.qml:144
+#: settings-gui/qml/pages/GeneralPage.qml:182
 msgid "Transform [ to ơ, ] to ư, { to Ơ, and } to Ư."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1355
+#: settings-gui/cpp/settings_backend.cpp:1364
 msgid "Tray Icon"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddKeymapDialog.qml:70
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:71
 msgid "Trigger Key"
 msgstr ""
 
-#: src/lotus-engine.cpp:1054
+#: src/lotus-engine.cpp:1073
 msgid "Type"
 msgstr ""
 
-#: src/lotus-config.h:181
+#: src/lotus-config.h:200
 msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 msgstr ""
 
-#: src/lotus-config.h:180
+#: src/lotus-config.h:199
 msgid "Type w to Produce ư"
 msgstr ""
 
-#: settings-gui/qml/Main.qml:28
+#: settings-gui/qml/Main.qml:29
 msgid "Typing"
 msgstr ""
 
@@ -1207,43 +1223,47 @@ msgstr ""
 msgid "Unsaved Changes"
 msgstr ""
 
-#: src/lotus-config.h:195
+#: src/lotus-config.h:214
 msgid "Use Lotus Status Icons"
 msgstr ""
 
-#: settings-gui/qml/pages/KeymapPage.qml:128
+#: settings-gui/qml/pages/KeymapPage.qml:129
 msgid "Use custom key-to-action bindings when Input Method is Custom"
 msgstr ""
 
-#: src/lotus-config.h:192
+#: src/lotus-config.h:211
 msgid "Use oà, uý (Instead Of òa, úy)"
 msgstr ""
 
-#: src/lotus-config.h:150
+#: src/lotus-config.h:169
 msgid "Value"
+msgstr ""
+
+#: src/lotus-config.h:77
+msgid "Vietnamese"
 msgstr ""
 
 #: org.fcitx.Fcitx5.Addon.Lotus.metainfo.xml.in.in:8
 msgid "Vietnamese input method (Lotus)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1504
+#: settings-gui/cpp/settings_backend.cpp:1513
 msgid "Visible"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddWordDialog.qml:27
+#: settings-gui/qml/dialogs/AddWordDialog.qml:28
 msgid "Word already exists"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1377
+#: settings-gui/cpp/settings_backend.cpp:1386
 msgid "Words"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddWordDialog.qml:26
+#: settings-gui/qml/dialogs/AddWordDialog.qml:27
 msgid "Words cannot contain spaces"
 msgstr ""
 
-#: settings-gui/qml/pages/DictionaryPage.qml:94
+#: settings-gui/qml/pages/DictionaryPage.qml:95
 msgid ""
 "Words in the custom dictionary are excluded from 'Auto Restore Invalid "
 "Words'. Use this for names, technical terms, or words missing from the built-"
@@ -1258,14 +1278,14 @@ msgstr ""
 msgid "You have unsaved settings. Save before closing?"
 msgstr ""
 
-#: settings-gui/qml/pages/ApplicationsPage.qml:553
+#: settings-gui/qml/pages/ApplicationsPage.qml:554
 msgid "e.g. app-name"
 msgstr ""
 
-#: settings-gui/qml/dialogs/AddWordDialog.qml:51
+#: settings-gui/qml/dialogs/AddWordDialog.qml:52
 msgid "e.g. khongdau"
 msgstr ""
 
-#: settings-gui/qml/dialogs/MacroEditDialog.qml:71
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:72
 msgid "e.g. vn, branch, cnow"
 msgstr ""

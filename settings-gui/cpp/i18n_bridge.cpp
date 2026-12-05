@@ -18,6 +18,14 @@ namespace {
     constexpr const char* kTextDomain = "fcitx5-lotus";
 } // namespace
 
+QString interfaceLanguageLocale(const QVariantMap& values) {
+    const QVariant value = values.value(QStringLiteral("InterfaceLanguage"));
+    if (value.toString() == QStringLiteral("Vietnamese") || value.toInt() == 1) {
+        return QStringLiteral("vi_VN");
+    }
+    return QStringLiteral("en_US");
+}
+
 I18nBridge::I18nBridge(QObject* parent) : QObject(parent) {
     std::setlocale(LC_CTYPE, "");
     std::setlocale(LC_MESSAGES, "");
@@ -37,9 +45,30 @@ QString I18nBridge::lookup(const QString& text) {
 }
 
 QString I18nBridge::tr(const QString& text) const { // NOLINT(readability-convert-member-functions-to-static) Q_INVOKABLE must stay on the instance
-    return lookup(text);
+    return translate(text);
+}
+
+QString I18nBridge::tr(const QString& text, int /*revision*/) const {
+    return translate(text);
 }
 
 bool I18nBridge::isRtl() const {
     return isRtl_;
+}
+
+int I18nBridge::revision() const {
+    return revision_;
+}
+
+void I18nBridge::setLanguage(const QString& locale) {
+    language_ = locale;
+    ++revision_;
+    emit revisionChanged();
+}
+
+QString I18nBridge::translate(const QString& text) const {
+    if (text.isEmpty() || language_ != QStringLiteral("vi_VN")) {
+        return text;
+    }
+    return lookup(text);
 }
