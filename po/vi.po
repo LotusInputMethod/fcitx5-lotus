@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: fcitx5-lotus\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-05 22:31+0700\n"
-"PO-Revision-Date: 2026-12-05 22:34+0700\n"
+"PO-Revision-Date: 2026-12-05 22:41+0700\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: vi\n"
@@ -715,7 +715,7 @@ msgstr "Keymap"
 
 #: settings-gui/qml/pages/GeneralPage.qml:61
 msgid "Language of the Lotus addon and this settings app."
-msgstr "Ngôn ngữ của addon Lotus và ứng dụng cài đặt"
+msgstr "Ngôn ngữ của addon Lotus và ứng dụng cài đặt."
 
 #: settings-gui/qml/pages/AboutPage.qml:322
 msgid "Licenses"

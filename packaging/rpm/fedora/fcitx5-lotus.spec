@@ -1,7 +1,7 @@
 %bcond_without tests
 
 Name:           fcitx5-lotus
-Version:        7.0.3
+Version:        7.0.4
 Release:        1
 Summary:        Vietnamese input method for fcitx5
 License:        GPL-3.0-or-later
@@ -125,6 +125,8 @@ fi
 %systemd_postun_with_restart fcitx5-lotus-server@.service
 
 %changelog
-* Mon Nov 30 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.0.3-1
-- Attach overlay dialogs and preserve focus with dropdowns in Settings
-- Stop mirroring Shift and CapsLock
+* Sat Dec 05 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.1.0-1
+- Fix batch commit for anchor character in ibus frontend
+- Fix buffer don't clear when click mouse with system keyboard inject option
+- Add dbus commit barrier
+- Add new option for change language interface independent on system locale
