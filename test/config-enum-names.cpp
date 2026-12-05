@@ -89,6 +89,20 @@ int runConfigEnumNames() {
         check("input method config name", fcitx::InputMethodIdToString(static_cast<fcitx::InputMethodId>(i)) == kExpectedInputMethods.at(i));
     }
 
+    check("interface language names",
+          fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::English) == "English" &&
+              fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::Vietnamese) == "Vietnamese");
+    check("interface language locale",
+          std::string(fcitx::interfaceLanguageLocale(fcitx::InterfaceLanguage::English)) == "en_US" &&
+              std::string(fcitx::interfaceLanguageLocale(fcitx::InterfaceLanguage::Vietnamese)) == "vi_VN");
+
+    fcitx::lotusConfig languageConfig;
+    languageConfig.interfaceLanguage.setValue(fcitx::InterfaceLanguage::Vietnamese);
+    std::string              languageSaved;
+    const fcitx::lotusConfig languageReloaded = roundTrip(languageConfig, languageSaved);
+    check("file keeps the interface language name", languageSaved.find("InterfaceLanguage=Vietnamese") != std::string::npos);
+    check("reloaded InterfaceLanguage value", *languageReloaded.interfaceLanguage == fcitx::InterfaceLanguage::Vietnamese);
+
     fcitx::RawConfig description;
     config.inputMethod.dumpDescription(description);
     const std::string* launchSubConfig = description.valueByPath("LaunchSubConfig");

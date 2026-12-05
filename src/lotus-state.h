@@ -25,6 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/event.h>
 #include <fcitx/inputcontext.h>
 #include <memory>
@@ -121,6 +122,23 @@ namespace fcitx {
          * @return True if no history.
          */
         [[nodiscard]] bool isEmptyHistory() const;
+
+        /**
+         * @brief Reports whether a key event arrived within the given window.
+         * @param windowMs Window in milliseconds.
+         * @return True when the last key was processed inside the window.
+         */
+        [[nodiscard]] bool hadRecentKey(int windowMs) const;
+
+        /**
+         * @brief Marks a real pointer click seen while a replacement was in flight.
+         */
+        void markPointerClickDuringReplacement();
+
+        /**
+         * @brief Clears the old word history without dropping queued keys or the pending commit.
+         */
+        void clearWordHistoryForClick();
         friend class EmojiCandidateWord;
         friend class LotusEngine;
 
@@ -130,6 +148,14 @@ namespace fcitx {
             None,               ///< No injected burst; the uinput server drives it
             WlrVirtualKeyboard, ///< zwp_virtual_keyboard_v1 on a wlroots compositor
             X11Test,            ///< Xtest on an X11 session
+        };
+
+        /// @brief Ordered stages of an echo-driven replacement on the D-Bus frontend.
+        enum class CommitPipelineState : std::uint8_t {
+            Idle,           ///< No commit/keys pipeline is in flight
+            SendTextCommit, ///< The text commit is queued on the D-Bus connection
+            WaitForDbusAck, ///< Waiting for the bus to route the commit before injecting keys
+            SendKeyEvents,  ///< The virtual keyboard burst is being injected
         };
 
         LotusEngine&                          engine_; // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
@@ -142,14 +168,23 @@ namespace fcitx {
         bool                                  echoTriggerPending_    = false;                  ///< the injected burst commits on its last echo
         InjectionBackend                      injectionBackend_      = InjectionBackend::None; ///< backend delivering the in-flight burst
         std::u32string                        pendingCommitString_;
-        std::u32string                        commitBatch_;                   ///< Text of the replacement batch, sent as one commitString
-        std::unique_ptr<EventSourceTime>      deferredCommitTimer_;           ///< Pending dbus commit timer
-        std::unique_ptr<EventSourceTime>      mouseClickWatchdog_;            ///< Commits the preedit a click left behind
-        uint32_t                              burstIntervalMs_ = 0;           ///< Pacing of the in-flight uinput burst, used to re-arm its deadline
-        std::u32string                        deferredCommitText_;            ///< Text waiting for the deferred commit
-        bool                                  deferredCommitPending_ = false; ///< Timer armed and not fired yet
-        bool                                  deferCommits_          = false; ///< Route the batch through the deferred timer
-        LotusAppRuleSetting                   appRuleSetting_;                ///< Per-app rule (mode + delay overrides) pushed by the engine
+        std::u32string                        commitBatch_;                                       ///< Text of the replacement batch, sent as one commitString
+        std::unique_ptr<EventSourceTime>      deferredCommitTimer_;                               ///< Pending dbus commit timer
+        std::unique_ptr<EventSourceTime>      mouseClickWatchdog_;                                ///< Commits the preedit a click left behind
+        uint32_t                              burstIntervalMs_ = 0;                               ///< Pacing of the in-flight uinput burst, used to re-arm its deadline
+        std::u32string                        deferredCommitText_;                                ///< Text waiting for the deferred commit
+        bool                                  deferredCommitPending_ = false;                     ///< Timer armed and not fired yet
+        bool                                  deferCommits_          = false;                     ///< Route the batch through the deferred timer
+        size_t                                pendingEchoBurstCount_ = 0;                         ///< Backspaces waiting for the D-Bus ack
+        uint64_t                              pendingEchoBurstToken_ = 0;                         ///< Replacement generation the waiting burst belongs to
+        CommitPipelineState                   commitPipeline_        = CommitPipelineState::Idle; ///< Current stage of the D-Bus pipeline
+        std::unique_ptr<dbus::Slot>           dbusAckSlot_;                                       ///< Pending D-Bus barrier call
+        bool                                  dbusAckPending_ = false;                            ///< Barrier call armed and not answered yet
+        std::unique_ptr<EventSourceTime>      commitPipelineKick_;                                ///< Runs the pipeline outside the key event
+        int64_t                               burstInjectedAtMs_ = 0;                             ///< Injection time of the in-flight key burst
+        int64_t                               lastEchoAtMs_      = 0;                             ///< Arrival time of the previous backspace echo
+        int64_t                               echoGapMs_         = 0;                             ///< Largest observed gap between backspace echoes
+        LotusAppRuleSetting                   appRuleSetting_;                                    ///< Per-app rule (mode + delay overrides) pushed by the engine
         std::u32string                        emojiBuffer_;
         std::vector<EmojiEntry>               emojiCandidates_;
         KeyBuffer                             bufferedKeys_; ///< Keystrokes buffered during replacement
@@ -158,6 +193,8 @@ namespace fcitx {
         bool                                  shouldCapitalize_      = false;
         bool                                  isPrevPunctuation_     = false;
         int64_t                               lastDeactivateTime_    = 0;
+        int64_t                               lastKeyTimeMs_         = 0;     ///< Last key event timestamp
+        bool                                  clickClearPending_     = false; ///< Clear the old word when the in-flight replacement finishes
         int64_t                               deletionInterruptedAt_ = 0;     ///< when deactivate() cut an in-flight replacement (0 = none)
         bool                                  deferredFocusOut_      = false; ///< uinput focus-out reset waiting for activate()
         bool                                  trackingModifierTap_   = false; ///< Selected modifier held, waiting for consecutive keyup
@@ -477,9 +514,57 @@ namespace fcitx {
         void flushCommitBatch();
 
         /**
+         * @brief Flushes the batch immediately, merging any commit deferred for the event loop.
+         */
+        void flushCommitBatchNow();
+
+        /**
          * @brief Arms the deferred commit timer when it is not armed yet.
          */
         void scheduleDeferredCommit();
+
+        /**
+         * @brief Queues the echo-driven key burst behind the D-Bus text commit.
+         *
+         * The pipeline runs outside the current key event so a commit batched into a
+         * ProcessKeyEventBatch reply leaves before the barrier call.
+         * @param count Number of backspaces to inject.
+         */
+        void scheduleEchoBurstAfterCommit(size_t count);
+
+        /**
+         * @brief Moves the pipeline forward after the text commit is on the bus.
+         *
+         * When the D-Bus module is available it sends a Ping barrier and waits for the
+         * reply; the reply proves the bus routed the preceding CommitString. Without a
+         * bus (headless tests, non-dbus frontend) the burst is injected directly.
+         */
+        void startDbusAckWait();
+
+        /**
+         * @brief Injects the queued echo burst after the D-Bus ack, or as a fallback.
+         */
+        void runPendingEchoBurst();
+
+        /**
+         * @brief Returns the settle delay before committing after the last echo.
+         *
+         * The observed echo gap estimates how long the client needs to receive the
+         * injected keys. Adding one settle window keeps a 1 ms post-delay safe while
+         * respecting larger configured delays.
+         * @param configuredMs Configured post-delay in milliseconds.
+         * @return Delay to use, clamped to the supported range.
+         */
+        [[nodiscard]] int adaptivePostDelayMs(int configuredMs) const;
+
+        /**
+         * @brief Returns the connection the input context is registered on.
+         *
+         * This is the connection that carries the context's CommitString signal,
+         * which may be the portal bus rather than the module's main bus.
+         * @return The registered bus, or null for non-D-Bus input contexts.
+         */
+        [[nodiscard]] dbus::Bus* dbusBus() const;
 
         /**
          * @brief Delivers text that is still waiting for the deferred timer, then the current batch.

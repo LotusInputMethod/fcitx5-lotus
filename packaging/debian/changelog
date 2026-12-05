@@ -1,6 +1,8 @@
-fcitx5-lotus (7.0.3-1) unstable; urgency=medium
+fcitx5-lotus (7.1.0-1) unstable; urgency=medium
 
-  * Attach overlay dialogs and preserve focus with dropdowns in Settings
-  * Stop mirroring Shift and CapsLock
+  * Fix batch commit for anchor character in ibus frontend
+  * Fix buffer don't clear when click mouse with system keyboard inject option
+  * Add dbus commit barrier
+  * Add new option for change language interface independent on system locale
 
- -- Nguyen Hoang Ky <nhktmdzhg@gmail.com>  Mon, 30 Nov 2026 19:21:00 +0700
+ -- Nguyen Hoang Ky <nhktmdzhg@gmail.com>  Sat, 05 Dec 2026 22:43:00 +0700

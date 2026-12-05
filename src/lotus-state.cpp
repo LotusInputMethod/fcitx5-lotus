@@ -21,6 +21,7 @@
 #include "utf8.h"
 
 #include <cstddef>
+#include <fcitx-utils/dbus/objectvtable.h>
 #include <fcitx-utils/keysym.h>
 #include <fcitx-utils/utf8.h>
 #include <fcitx/candidatelist.h>
@@ -33,15 +34,18 @@
 #include <sys/un.h>
 
 namespace fcitx {
-    constexpr int     kMaxScanLength              = 15;
-    constexpr int64_t kReplacementAckSlackMs      = 200;
-    constexpr int64_t kMouseClickWatchdogMs       = 200; ///< Time a client gets to reset itself after a click
-    constexpr int64_t kMinEchoCommitOrderWindowMs = 50;  ///< Keep printable keys on D-Bus right after commitString so forward() cannot overtake it
+    constexpr int      kMaxScanLength              = 15;
+    constexpr int64_t  kReplacementAckSlackMs      = 200;
+    constexpr int64_t  kMouseClickWatchdogMs       = 200; ///< Time a client gets to reset itself after a click
+    constexpr int64_t  kMinEchoCommitOrderWindowMs = 50;  ///< Keep printable keys on D-Bus right after commitString so forward() cannot overtake it
 
-    constexpr int     kMinDelayMs = 1;
-    constexpr int     kMaxDelayMs = 1000;
+    constexpr int      kMinDelayMs         = 1;
+    constexpr int      kMaxDelayMs         = 1000;
+    constexpr uint64_t kDbusAckTimeoutUsec = 100000; ///< Barrier timeout; success is a local round trip
+    constexpr int64_t  kEchoSettleMs       = 10;     ///< Time for the client to drain the last echoed key
+    constexpr int64_t  kMaxEchoGapMs       = 32;     ///< Ignore long key pacing when adapting the settle delay
 
-    int               clampDelay(int value) {
+    int                clampDelay(int value) {
         return std::clamp(value, kMinDelayMs, kMaxDelayMs);
     }
 
@@ -110,6 +114,15 @@ namespace fcitx {
         return vkUsable() || x11Usable();
     }
 
+    dbus::Bus* LotusState::dbusBus() const {
+        // The dbus frontend may own more than one connection (the portal frontend
+        // uses a separate bus). Ask the input context's ObjectVTable for the exact
+        // connection that carries its CommitString signals, so the barrier is
+        // ordered with the commit.
+        auto* vtable = dynamic_cast<dbus::ObjectVTableBase*>(&ic_);
+        return vtable != nullptr ? vtable->bus() : nullptr;
+    }
+
     bool LotusState::setupUinput() {
         return engine_.kbSender().ensureConnected();
     }
@@ -138,7 +151,15 @@ namespace fcitx {
         deferredCommitPending_ = false;
         deferredCommitText_.clear();
         commitBatch_.clear();
-        deferredFocusOut_ = false;
+        commitPipelineKick_.reset();
+        pendingEchoBurstCount_ = 0;
+        dbusAckPending_        = false;
+        dbusAckSlot_.reset();
+        commitPipeline_    = CommitPipelineState::Idle;
+        burstInjectedAtMs_ = 0;
+        lastEchoAtMs_      = 0;
+        echoGapMs_         = 0;
+        deferredFocusOut_  = false;
         clearAllBuffers();
     }
 
@@ -420,6 +441,14 @@ namespace fcitx {
 
     void LotusState::finishReplacementNow() {
         ++replacementToken_;
+        pendingEchoBurstCount_ = 0;
+        dbusAckPending_        = false;
+        dbusAckSlot_.reset();
+        commitPipelineKick_.reset();
+        commitPipeline_    = CommitPipelineState::Idle;
+        burstInjectedAtMs_ = 0;
+        lastEchoAtMs_      = 0;
+        echoGapMs_         = 0;
         appendCommit(pendingCommitString_);
         pendingCommitString_.clear();
         deferCommits_          = getFrontendName(&ic_) == "dbus";
@@ -427,6 +456,9 @@ namespace fcitx {
         currentBackspaceCount_ = 0;
         replacementDeadlineMs_ = 0;
         g_isDeleting.store(false, std::memory_order_release);
+        if (clickClearPending_) {
+            clearWordHistoryForClick();
+        }
         if (deferCommits_) {
             flushCommitBatch();
         } else {
@@ -453,6 +485,17 @@ namespace fcitx {
         if (currentSym != FcitxKey_Pause) {
             if (currentBackspaceCount_ < expectedBackspaces_) {
                 currentBackspaceCount_ += 1;
+                if (commitPipeline_ == CommitPipelineState::SendKeyEvents) {
+                    const int64_t echoNow = nowMs();
+                    int64_t       gap     = 0;
+                    if (lastEchoAtMs_ > 0) {
+                        gap = echoNow - lastEchoAtMs_;
+                    } else if (burstInjectedAtMs_ > 0) {
+                        gap = echoNow - burstInjectedAtMs_;
+                    }
+                    echoGapMs_    = std::max<int64_t>({echoGapMs_, gap, 0});
+                    lastEchoAtMs_ = echoNow;
+                }
             }
             // Re-arm the deadline so a slow burst is never abandoned.
             replacementDeadlineMs_ = nowMs() + replacementEchoGrace_;
@@ -464,7 +507,11 @@ namespace fcitx {
                 // commit. Consume the echoed trigger now and let the backend
                 // worker wait the post-delay, so the fcitx main thread keeps
                 // processing key presses while it elapses.
-                const int postMs = clampDelay(appRuleSetting_.postDelay > 0 ? appRuleSetting_.postDelay : *engine_.config().defaultPostDelay);
+                const int configuredPostMs = clampDelay(appRuleSetting_.postDelay > 0 ? appRuleSetting_.postDelay : *engine_.config().defaultPostDelay);
+                const int postMs           = adaptivePostDelayMs(configuredPostMs);
+                if (postMs != configuredPostMs) {
+                    LOTUS_DEBUG("Adaptive post delay: configured=" << configuredPostMs << " echo_gap=" << echoGapMs_ << " used=" << postMs);
+                }
                 event.filterAndAccept();
                 const uint64_t token  = replacementToken_;
                 auto           icRef  = ic_.watch();
@@ -552,6 +599,7 @@ namespace fcitx {
         // WA for libreoffice (issue #162)
         // force use deleteSurroundingText func
         if (isLibreoffice_) {
+            flushCommitBatchNow();
             const int delSize = static_cast<int>(diffPart.deletedPart.size());
             if (delSize > 0) {
                 ic_.deleteSurroundingText(-delSize, delSize);
@@ -560,8 +608,11 @@ namespace fcitx {
             return;
         }
 
-        const size_t delSize     = graphemeClusterCount(diffPart.deletedPart);
-        const bool   dotAnchor   = currentMode() == LotusMode::Smooth;
+        const size_t delSize   = graphemeClusterCount(diffPart.deletedPart);
+        const bool   dotAnchor = currentMode() == LotusMode::Smooth;
+        if (!dotAnchor) {
+            flushCommitBatch();
+        }
         const size_t deleteCount = delSize + (dotAnchor ? 1U : 0U);
         const int    burstCount  = static_cast<int>(deleteCount);
 
@@ -570,17 +621,19 @@ namespace fcitx {
             static_cast<uint32_t>(clampDelay(appRuleSetting_.backspaceInterval > 0 ? appRuleSetting_.backspaceInterval : *engine_.config().defaultBackspaceInterval));
         const auto        postDelay = static_cast<uint32_t>(clampDelay(appRuleSetting_.postDelay > 0 ? appRuleSetting_.postDelay : *engine_.config().defaultPostDelay));
 
-        uint32_t          preDelay     = computeCommitPreDelay(commitMs);
-        const std::string frontend     = getFrontendName(&ic_);
-        const bool        echoFrontend = isEchoFrontend(frontend);
-        const std::string addedUtf8    = lotus::utf8::encode(diffPart.addedPart);
-        const bool        x11Backend   = !vkUsable() && x11Usable();
-        bool              echoDriven   = false;
-        injectionBackend_              = InjectionBackend::None;
+        uint32_t          preDelay         = computeCommitPreDelay(commitMs);
+        const std::string frontend         = getFrontendName(&ic_);
+        const bool        echoFrontend     = isEchoFrontend(frontend);
+        const std::string addedUtf8        = lotus::utf8::encode(diffPart.addedPart);
+        const bool        x11Backend       = !vkUsable() && x11Usable();
+        const bool        dbusEchoPipeline = frontend == "dbus" && injectionUsable();
+        bool              echoDriven       = false;
+        injectionBackend_                  = InjectionBackend::None;
 
         if (vkUsable()) {
             echoDriven = echoFrontend;
             if (!echoDriven) {
+                flushCommitBatchNow();
                 auto&             wlr     = LotusWlrVirtualKeyboard::instance();
                 auto              emitNow = [&wlr, burstCount, addedUtf8, dotAnchor] { return wlr.emit(burstCount, addedUtf8, true, dotAnchor); };
                 const std::string wlrLog  = "wlr-virtual-keyboard: sent " + std::to_string(burstCount) + " backspaces + keys for [" + addedUtf8 + "]";
@@ -600,6 +653,7 @@ namespace fcitx {
         } else if (x11Backend) {
             echoDriven = echoFrontend;
             if (!echoDriven) {
+                flushCommitBatchNow();
                 auto&             x11     = LotusX11Keyboard::instance();
                 auto              emitNow = [&x11, burstCount, addedUtf8, interval, dotAnchor] { return x11.emit(burstCount, addedUtf8, static_cast<int>(interval), dotAnchor); };
                 const std::string x11Log  = "x11-keyboard: sent " + std::to_string(burstCount) + " backspaces + keys for [" + addedUtf8 + "]";
@@ -619,8 +673,15 @@ namespace fcitx {
         }
 
         if (dotAnchor) {
-            preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(commitMs));
-            lotus::fcitx_text::commit(&ic_, kDotAnchorText, lastCommitTime_);
+            if (!dbusEchoPipeline) {
+                preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(commitMs));
+            }
+            appendCommit(kDotAnchorText);
+            flushCommitBatchNow();
+        }
+        if (dbusEchoPipeline) {
+            // The D-Bus barrier below replaces the fixed wait before the backspaces.
+            preDelay = 0;
         }
 
         currentBackspaceCount_ = 0;
@@ -629,14 +690,19 @@ namespace fcitx {
         expectedBackspaces_ = echoDriven ? deleteCount + 1U : deleteCount;
         g_isDeleting.store(true, std::memory_order_release);
 
-        const int64_t injectMs = static_cast<int64_t>(expectedBackspaces_) * static_cast<int64_t>(interval);
-        replacementDeadlineMs_ = nowMs() + static_cast<int64_t>(preDelay) + injectMs + static_cast<int64_t>(postDelay) + kReplacementAckSlackMs;
-        replacementEchoGrace_  = static_cast<int64_t>(interval) + static_cast<int64_t>(postDelay) + kReplacementAckSlackMs;
-        burstIntervalMs_       = interval;
+        const int64_t injectMs   = static_cast<int64_t>(expectedBackspaces_) * static_cast<int64_t>(interval);
+        const int64_t ackSlackMs = dbusEchoPipeline ? static_cast<int64_t>(kDbusAckTimeoutUsec / 1000) : 0;
+        replacementDeadlineMs_   = nowMs() + static_cast<int64_t>(preDelay) + injectMs + static_cast<int64_t>(postDelay) + kReplacementAckSlackMs + ackSlackMs;
+        replacementEchoGrace_    = static_cast<int64_t>(interval) + static_cast<int64_t>(postDelay) + kReplacementAckSlackMs;
+        burstIntervalMs_         = interval;
         LOTUS_DEBUG("Waiting for replacement echoes: " << replacementProgress() << " pre_delay_ms=" << preDelay << " interval_ms=" << interval << " post_delay_ms=" << postDelay);
 
         if (injectionBackend_ != InjectionBackend::None) {
             echoTriggerPending_ = true;
+            if (dbusEchoPipeline) {
+                scheduleEchoBurstAfterCommit(expectedBackspaces_);
+                return;
+            }
             if (preDelay > 0) {
                 // The previous commit may still be in flight over dbus: wait before the backspaces.
                 const uint64_t token  = replacementToken_;
@@ -694,6 +760,14 @@ namespace fcitx {
             expectedBackspaces_    = 0;
             currentBackspaceCount_ = 0;
             replacementDeadlineMs_ = 0;
+            pendingEchoBurstCount_ = 0;
+            dbusAckPending_        = false;
+            dbusAckSlot_.reset();
+            commitPipelineKick_.reset();
+            commitPipeline_    = CommitPipelineState::Idle;
+            burstInjectedAtMs_ = 0;
+            lastEchoAtMs_      = 0;
+            echoGapMs_         = 0;
             pendingCommitString_.clear();
             hasHistory_ = false;
             (*lotusEngine_).reset();
@@ -1164,6 +1238,10 @@ namespace fcitx {
     }
 
     void LotusState::keyEvent(KeyEvent& keyEvent) {
+        lastKeyTimeMs_ = nowMs();
+        if (clickClearPending_ && !g_isDeleting.load(std::memory_order_acquire)) {
+            clearWordHistoryForClick();
+        }
         if (handleKeyEventGuards(keyEvent)) {
             return;
         }
@@ -1219,6 +1297,14 @@ namespace fcitx {
     void LotusState::completePendingReplacement() {
         if (currentBackspaceCount_ > expectedBackspaces_ && g_isDeleting.load(std::memory_order_acquire)) {
             g_isDeleting.store(false, std::memory_order_release);
+            pendingEchoBurstCount_ = 0;
+            dbusAckPending_        = false;
+            dbusAckSlot_.reset();
+            commitPipelineKick_.reset();
+            commitPipeline_        = CommitPipelineState::Idle;
+            burstInjectedAtMs_     = 0;
+            lastEchoAtMs_          = 0;
+            echoGapMs_             = 0;
             currentBackspaceCount_ = 0;
             expectedBackspaces_    = 0;
             replacementDeadlineMs_ = 0;
@@ -1247,6 +1333,13 @@ namespace fcitx {
         currentBackspaceCount_ = 0;
         deletionInterruptedAt_ = 0;
         g_isDeleting.store(false, std::memory_order_release);
+        pendingEchoBurstCount_ = 0;
+        dbusAckPending_        = false;
+        dbusAckSlot_.reset();
+        commitPipeline_    = CommitPipelineState::Idle;
+        burstInjectedAtMs_ = 0;
+        lastEchoAtMs_      = 0;
+        echoGapMs_         = 0;
 
         (*lotusEngine_).reset();
         oldPreBuffer_.clear();
@@ -1541,6 +1634,32 @@ namespace fcitx {
         return !hasHistory_;
     }
 
+    bool LotusState::hadRecentKey(int windowMs) const {
+        const int64_t now      = nowMs();
+        const int64_t injected = g_lastInjectionMs.load(std::memory_order_acquire);
+        return (lastKeyTimeMs_ > 0 && now - lastKeyTimeMs_ <= windowMs) || (injected > 0 && now - injected <= windowMs);
+    }
+
+    void LotusState::markPointerClickDuringReplacement() {
+        if (g_isDeleting.load(std::memory_order_acquire)) {
+            clickClearPending_ = true;
+            LOTUS_INFO("Pointer click during replacement: clear word after the burst");
+            return;
+        }
+        LOTUS_INFO("Pointer click without replacement: clear buffers");
+        clearAllBuffers();
+    }
+
+    void LotusState::clearWordHistoryForClick() {
+        if (lotusEngine_) {
+            (*lotusEngine_).reset();
+        }
+        oldPreBuffer_.clear();
+        hasHistory_        = false;
+        deferredFocusOut_  = false;
+        clickClearPending_ = false;
+    }
+
     void LotusState::appendCommit(std::u32string_view text) {
         commitBatch_.append(text);
     }
@@ -1557,6 +1676,8 @@ namespace fcitx {
             deferredCommitText_.clear();
             replayBufferedKeys();
             flushCommitBatch();
+            // A replacement may be waiting for this deferred text to leave.
+            startDbusAckWait();
             return false;
         });
     }
@@ -1575,6 +1696,18 @@ namespace fcitx {
         commitBatch_.clear();
     }
 
+    void LotusState::flushCommitBatchNow() {
+        if (deferredCommitPending_ || !deferredCommitText_.empty()) {
+            deferredCommitTimer_.reset();
+            deferredCommitPending_ = false;
+            deferredCommitText_ += commitBatch_;
+            commitBatch_ = std::move(deferredCommitText_);
+            deferredCommitText_.clear();
+        }
+        deferCommits_ = false;
+        flushCommitBatch();
+    }
+
     void LotusState::deliverPendingCommits() {
         deferCommits_ = false;
         if (!deferredCommitText_.empty()) {
@@ -1583,6 +1716,122 @@ namespace fcitx {
             deferredCommitPending_ = false;
         }
         flushCommitBatch();
+    }
+
+    void LotusState::scheduleEchoBurstAfterCommit(size_t count) {
+        pendingEchoBurstCount_ = count;
+        pendingEchoBurstToken_ = replacementToken_;
+        commitPipeline_        = CommitPipelineState::SendTextCommit;
+        burstInjectedAtMs_     = 0;
+        lastEchoAtMs_          = 0;
+        echoGapMs_             = 0;
+        LOTUS_DEBUG("D-Bus pipeline: SEND_TEXT_COMMIT token=" << pendingEchoBurstToken_ << " count=" << count);
+        // Run outside the current key event: a commit produced while the dbus frontend is
+        // blocked belongs to the ProcessKeyEventBatch reply and is not on the bus until
+        // that handler returns.
+        commitPipelineKick_ = engine_.instance()->eventLoop().addTimeEvent(CLOCK_MONOTONIC, now(CLOCK_MONOTONIC), 0, [this](EventSourceTime*, uint64_t) {
+            startDbusAckWait();
+            return false;
+        });
+    }
+
+    void LotusState::startDbusAckWait() {
+        if (pendingEchoBurstCount_ == 0 || dbusAckPending_) {
+            return;
+        }
+        if (pendingEchoBurstToken_ != replacementToken_ || !g_isDeleting.load(std::memory_order_acquire)) {
+            pendingEchoBurstCount_ = 0;
+            commitPipeline_        = CommitPipelineState::Idle;
+            burstInjectedAtMs_     = 0;
+            lastEchoAtMs_          = 0;
+            echoGapMs_             = 0;
+            return;
+        }
+        if (deferredCommitPending_ || !deferredCommitText_.empty()) {
+            // The deferred commit timer calls back here after the text leaves.
+            return;
+        }
+        if (!commitBatch_.empty()) {
+            flushCommitBatch();
+            if (deferredCommitPending_ || !deferredCommitText_.empty()) {
+                return;
+            }
+        }
+        auto* bus = dbusBus();
+        if (bus == nullptr) {
+            LOTUS_DEBUG("D-Bus pipeline: no bus, sending key events without an ack");
+            runPendingEchoBurst();
+            return;
+        }
+        dbusAckSlot_.reset();
+        dbusAckPending_ = true;
+        commitPipeline_ = CommitPipelineState::WaitForDbusAck;
+        LOTUS_DEBUG("D-Bus pipeline: WAIT_FOR_DBUS_ACK token=" << pendingEchoBurstToken_);
+        const uint64_t token = pendingEchoBurstToken_;
+        auto           msg   = bus->createMethodCall("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus.Peer", "Ping");
+        if (!msg) {
+            dbusAckPending_ = false;
+            runPendingEchoBurst();
+            return;
+        }
+        dbusAckSlot_ = msg.callAsync(kDbusAckTimeoutUsec, [this, token](dbus::Message& reply) {
+            dbusAckPending_ = false;
+            if (token != replacementToken_ || token != pendingEchoBurstToken_ || !g_isDeleting.load(std::memory_order_acquire)) {
+                return true;
+            }
+            if (reply.isError()) {
+                LOTUS_WARN("D-Bus ack failed, sending the key burst anyway: " << reply.errorMessage());
+            }
+            runPendingEchoBurst();
+            return true;
+        });
+        if (!dbusAckSlot_) {
+            dbusAckPending_ = false;
+            runPendingEchoBurst();
+        }
+    }
+
+    void LotusState::runPendingEchoBurst() {
+        const size_t count     = pendingEchoBurstCount_;
+        pendingEchoBurstCount_ = 0;
+        if (count == 0 || pendingEchoBurstToken_ != replacementToken_ || !g_isDeleting.load(std::memory_order_acquire)) {
+            commitPipeline_    = CommitPipelineState::Idle;
+            burstInjectedAtMs_ = 0;
+            lastEchoAtMs_      = 0;
+            echoGapMs_         = 0;
+            return;
+        }
+        commitPipeline_    = CommitPipelineState::SendKeyEvents;
+        burstInjectedAtMs_ = nowMs();
+        lastEchoAtMs_      = 0;
+        echoGapMs_         = 0;
+        LOTUS_DEBUG("D-Bus pipeline: SEND_KEY_EVENTS token=" << pendingEchoBurstToken_ << " count=" << count);
+        if (injectEchoBurst(count)) {
+            return;
+        }
+        LOTUS_WARN("Failed to inject the scheduled backspaces: " << replacementProgress());
+        echoTriggerPending_      = false;
+        injectionBackend_        = InjectionBackend::None;
+        const size_t deleteCount = expectedBackspaces_ > 0 ? expectedBackspaces_ - 1 : 0;
+        expectedBackspaces_      = deleteCount;
+        const auto interval =
+            static_cast<uint32_t>(clampDelay(appRuleSetting_.backspaceInterval > 0 ? appRuleSetting_.backspaceInterval : *engine_.config().defaultBackspaceInterval));
+        const auto postDelay = static_cast<uint32_t>(clampDelay(appRuleSetting_.postDelay > 0 ? appRuleSetting_.postDelay : *engine_.config().defaultPostDelay));
+        sendBackspaceUinput(deleteCount, 0, interval, postDelay);
+        LOTUS_INFO("Requested uinput backspaces: " << replacementProgress());
+    }
+
+    int LotusState::adaptivePostDelayMs(int configuredMs) const {
+        if (commitPipeline_ != CommitPipelineState::SendKeyEvents) {
+            return configuredMs;
+        }
+        // The gap between echoes tracks how fast the compositor and event loop
+        // deliver the injected keys. Remove the deliberate key pacing, cap the
+        // remaining delivery overhead, and add one settle window. A 1 ms
+        // configured delay therefore falls back to the safe default window while
+        // a slow compositor extends it.
+        const int64_t overhead = std::clamp<int64_t>(echoGapMs_ - static_cast<int64_t>(burstIntervalMs_), 0, kMaxEchoGapMs);
+        return clampDelay(static_cast<int>(std::max<int64_t>(configuredMs, overhead + kEchoSettleMs)));
     }
 
     void LotusState::bufferKey(KeyEntry entry, std::string_view phase) {
@@ -1615,7 +1864,6 @@ namespace fcitx {
                 DiffPart diffPart = compareAndSplitU32(oldPreBuffer_, commitStr);
 
                 if (!diffPart.deletedPart.empty()) {
-                    flushCommitBatch();
                     // Remaining keys stay queued for the next replay cycle.
                     performReplacement(diffPart);
                     replacementStarted = true;
@@ -1646,7 +1894,6 @@ namespace fcitx {
                         g_isDeleting.store(false, std::memory_order_release);
                     }
 
-                    flushCommitBatch();
                     // Remaining keys stay queued for the next replay cycle.
                     performReplacement(diffPart);
                     oldPreBuffer_      = preeditStr;

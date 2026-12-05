@@ -495,6 +495,7 @@ namespace fcitx {
     }
 
     void LotusWlrVirtualKeyboard::tap(uint32_t evdevKey, bool track) {
+        noteBackendInjection();
         if (track) {
             echo_.emplace_back(evdevKey + 8U, time_);
         }

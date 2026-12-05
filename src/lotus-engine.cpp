@@ -22,12 +22,12 @@
 #include "lotus-plasma-theme.h"
 #include "lotus-wlr-virtual-keyboard.h"
 #include "lotus-x11-keyboard.h"
+#include "lotus-x11-mouse.h"
 #include "window_focus_tracker.h"
 
 #include "dictionary.h"
 #include "emoji.h"
 #include "macro_table.h"
-#include "utf8.h"
 
 #include <optional>
 #include <sys/socket.h>
@@ -54,11 +54,18 @@
 #include <sstream>
 
 namespace fcitx {
-    constexpr const char* CharsetActionPrefix = "lotus-charset-";
-    constexpr const char* CustomKeymapFile    = "conf/lotus-custom-keymap.conf";
-    constexpr const char* MacroTableFile      = "conf/lotus-macro-table.conf";
+    constexpr const char* CharsetActionPrefix       = "lotus-charset-";
+    constexpr const char* CustomKeymapFile          = "conf/lotus-custom-keymap.conf";
+    constexpr const char* MacroTableFile            = "conf/lotus-macro-table.conf";
+    constexpr int         kNoUinputClickKeyWindowMs = 100;
 
-    EmojiLoader&          LotusEngine::emojiLoader() {
+    namespace {
+        void applyInterfaceLanguage(InterfaceLanguage language) {
+            setenv("LANGUAGE", interfaceLanguageLocale(language), 1);
+        }
+    } // namespace
+
+    EmojiLoader& LotusEngine::emojiLoader() {
         if (!emojiLoader_) {
             emojiLoader_ = std::make_unique<EmojiLoader>(&instance_.addonManager());
         }
@@ -161,6 +168,7 @@ namespace fcitx {
 
     LotusEngine::LotusEngine(Instance* instance) :
         instance_(*instance), kbSender_(buildSocketPath("kbSocket")), factory_([this](InputContext& ic) { return new LotusState(this, &ic); }) { //NOLINT
+        applyInterfaceLanguage(config_.interfaceLanguage.value());
         windowFocusTracker_ = std::make_unique<WindowFocusTracker>([this] { appRuleDispatcher_.schedule([this] { refreshFocusedAppRule(); }); });
         std::string desktop = getEnv("XDG_CURRENT_DESKTOP");
         isGnome_            = (!desktop.empty()) && desktop.find("GNOME") != std::string::npos;
@@ -264,6 +272,7 @@ namespace fcitx {
         appRuleDispatcher_.detach();
         g_stopFlagMonitor.store(true, std::memory_order_release);
         teardownMouseWatcher();
+        teardownX11MouseWatcher();
         LOTUS_INFO("Engine destroyed.");
     }
 
@@ -284,6 +293,7 @@ namespace fcitx {
 
     void LotusEngine::reloadConfig() {
         readAsIni(config_, "conf/lotus.conf");
+        applyInterfaceLanguage(config_.interfaceLanguage.value());
         readAsIni(customKeymap_, CustomKeymapFile);
         readAsIni(macroTables_, MacroTableFile);
         macroTable_ = buildMacroTable(macroTables_);
@@ -354,6 +364,7 @@ namespace fcitx {
 
     void LotusEngine::setConfig(const RawConfig& config) {
         config_.load(config, true);
+        applyInterfaceLanguage(config_.interfaceLanguage.value());
         saveConfig();
         syncMouseWatcher();
         loadDictionary();
@@ -411,6 +422,7 @@ namespace fcitx {
     }
 
     void LotusEngine::activate(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
+        LOTUS_INFO("ACTIVATE START");
         auto*      ic        = event.inputContext();
         const bool surrvalid = ic->surroundingText().isValid();
         const bool isDbus    = getFrontendName(ic) == "dbus";
@@ -436,7 +448,9 @@ namespace fcitx {
         state->finishOverdueReplacement();
 
         const bool uinputMode         = isUinputMode(targetMode);
-        const bool focusBounce        = uinputMode && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
+        const bool uinputAvailable    = uinputMode && uinputServerAvailable();
+        const bool recentKey          = state->hadRecentKey(kNoUinputClickKeyWindowMs);
+        const bool focusBounce        = uinputMode && recentKey && state->lastDeactivateTime_ > 0 && nowMs() - state->lastDeactivateTime_ < 100;
         const bool resumeReplacement  = focusBounce && state->deletionInterruptedAt_ > 0 && g_isDeleting.load(std::memory_order_acquire);
         state->deletionInterruptedAt_ = 0;
 
@@ -456,8 +470,11 @@ namespace fcitx {
             state->flushDeferredFocusOut();
             setMode(targetMode, event.inputContext());
         }
-        if (event.type() == EventType::InputContextFocusIn && isDbus && !surrvalid) {
+        if (event.type() == EventType::InputContextFocusIn && isDbus && !surrvalid && (uinputAvailable || !uinputMode || recentKey)) {
             LOTUS_INFO("Skip clearAllBuffers");
+        } else if (uinputMode && !uinputAvailable && !recentKey) {
+            LOTUS_INFO("No uinput server and no recent key: clear buffers on activation");
+            state->clearAllBuffers();
         } else if (surrvalid && !state->oldPreBuffer_.empty() && (nowMs() - state->lastDeactivateTime_) >= 100) {
             state->clearAllBuffers();
         }
@@ -476,6 +493,7 @@ namespace fcitx {
         for (const auto& action : toggleActions_) {
             statusArea.addAction(StatusGroup::InputMethod, action);
         }
+        LOTUS_INFO("ACTIVATE END");
     }
 
     bool LotusEngine::handleAppModeMenu(KeyEvent& keyEvent) {
@@ -725,6 +743,7 @@ namespace fcitx {
     }
 
     void LotusEngine::reset(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
+        LOTUS_INFO("RESET START");
         if (g_isDeleting.load(std::memory_order_acquire)) {
             LOTUS_INFO("Ignore reset while is_deleting");
             return;
@@ -738,9 +757,11 @@ namespace fcitx {
         if (event.type() == EventType::InputContextFocusOut || event.type() == EventType::InputContextReset) {
             state->reset(event.type() == EventType::InputContextFocusOut);
         }
+        LOTUS_INFO("RESET END");
     }
 
     void LotusEngine::deactivate(const InputMethodEntry& /*entry*/, InputContextEvent& event) {
+        LOTUS_INFO("DEACTIVATE START");
         auto* ic = event.inputContext();
         if (activeContext_.get() == ic) {
             activeContext_ = {};
@@ -776,6 +797,7 @@ namespace fcitx {
             if (currentMode() == LotusMode::Preedit || currentMode() == LotusMode::Emoji || currentMode() == LotusMode::SurroundingText)
                 ic->updatePreedit();
         }
+        LOTUS_INFO("DEACTIVATE END");
     }
 
     void LotusEngine::refreshEngine() {
@@ -1229,12 +1251,50 @@ namespace fcitx {
         return true;
     }
 
+    bool LotusEngine::uinputServerAvailable() const {
+        return mouseEventSource_ != nullptr || kbSender_.connected();
+    }
+
     void LotusEngine::syncMouseWatcher() {
         if (needsUinputServer()) {
+            teardownX11MouseWatcher();
             setupMouseWatcher();
-        } else {
-            teardownMouseWatcher();
+            return;
         }
+        teardownMouseWatcher();
+        const bool x11Available = *config_.preferVirtualKeyboard && getEnv("WAYLAND_DISPLAY").empty() && LotusX11Keyboard::instance().available();
+        if (!x11Available) {
+            teardownX11MouseWatcher();
+            return;
+        }
+        if (!x11MouseWatcher_) {
+            x11MouseWatcher_ = std::make_unique<LotusX11MouseWatcher>();
+        }
+        if (!x11MouseWatcher_->start(instance_.eventLoop(), [this] { handleX11MouseClick(); })) {
+            x11MouseWatcher_.reset();
+        }
+    }
+
+    void LotusEngine::handleX11MouseClick() {
+        LOTUS_INFO("X11 raw button click");
+        g_mouseClicked.store(true, std::memory_order_release);
+        instance_.inputContextManager().foreachFocused([this](InputContext* ic) {
+            if (ic != nullptr) {
+                if (auto* state = ic->propertyFor(&factory_)) {
+                    state->markPointerClickDuringReplacement();
+                }
+            }
+            return true;
+        });
+    }
+
+    void LotusEngine::teardownX11MouseWatcher() {
+        if (!x11MouseWatcher_) {
+            return;
+        }
+        x11MouseWatcher_->stop();
+        x11MouseWatcher_.reset();
+        LOTUS_INFO("X11 mouse watcher disabled");
     }
 
     void LotusEngine::teardownMouseWatcher() {

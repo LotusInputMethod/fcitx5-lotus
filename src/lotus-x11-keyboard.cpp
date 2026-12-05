@@ -122,6 +122,7 @@ namespace fcitx {
         }
 
         void tapKey(xcb_connection_t* conn, xcb_keycode_t keycode, int intervalMs) {
+            noteBackendInjection();
             xcb_test_fake_input(conn, XCB_KEY_PRESS, keycode, 0, XCB_NONE, 0, 0, 0);
             xcb_test_fake_input(conn, XCB_KEY_RELEASE, keycode, 0, XCB_NONE, 0, 0, 0);
             xcb_flush(conn);

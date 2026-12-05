@@ -4,11 +4,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "dbus_client.h"
 #include "i18n_bridge.h"
 #include "settings_backend.h"
 #include "theme_bridge.h"
 
 #include <QApplication>
+#include <QByteArray>
 #include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
@@ -58,14 +60,24 @@ namespace {
 int main(int argc, char* argv[]) {
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
-    QApplication    app(argc, argv);
+    QApplication app(argc, argv);
 
-    I18nBridge      i18nBridge;
+    QString      interfaceLocale;
+    {
+        LotusDBusClient                   configClient;
+        const LotusDBusClient::ConfigData config = configClient.getConfig();
+        interfaceLocale                          = interfaceLanguageLocale(config.values);
+        qputenv("LANGUAGE", interfaceLocale.toUtf8());
+    }
+
+    I18nBridge i18nBridge;
+    i18nBridge.setLanguage(interfaceLocale);
+
     ThemeBridge     themeBridge;
     SettingsBackend settingsBackend(&i18nBridge);
 
     QApplication::setApplicationName(QStringLiteral("fcitx5-lotus-settings"));
-    QApplication::setApplicationDisplayName(I18nBridge::lookup(QStringLiteral("Lotus Settings")));
+    QApplication::setApplicationDisplayName(i18nBridge.tr(QStringLiteral("Lotus Settings")));
     QApplication::setApplicationVersion(QStringLiteral(LOTUS_VERSION));
     QApplication::setOrganizationDomain(QStringLiteral("fcitx.org"));
     QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("fcitx-lotus")));
@@ -79,15 +91,14 @@ int main(int argc, char* argv[]) {
 
     const QByteArray qmlDirEnv = qgetenv("LOTUS_QML_DIR");
     if (!qmlDirEnv.isEmpty()) {
-        const QDir qmlDir(QString::fromLocal8Bit(qmlDirEnv));
-        engine.addImportPath(qmlDir.absolutePath());
+        const QDir    qmlDir(QString::fromLocal8Bit(qmlDirEnv));
+        const QString directMain   = qmlDir.filePath(QStringLiteral("Main.qml"));
+        const QString nestedMain   = qmlDir.filePath(QStringLiteral("qml/Main.qml"));
         const QString nestedQmlDir = qmlDir.filePath(QStringLiteral("qml"));
+        engine.addImportPath(qmlDir.absolutePath());
         if (QFileInfo::exists(nestedQmlDir)) {
             engine.addImportPath(nestedQmlDir);
         }
-
-        const QString directMain = qmlDir.filePath(QStringLiteral("Main.qml"));
-        const QString nestedMain = qmlDir.filePath(QStringLiteral("qml/Main.qml"));
         if (QFileInfo::exists(directMain)) {
             mainUrl = QUrl::fromLocalFile(directMain);
         } else if (QFileInfo::exists(nestedMain)) {
@@ -97,23 +108,19 @@ int main(int argc, char* argv[]) {
 
     engine.addImportPath(QStringLiteral("qrc:/lotus/qml"));
 
-    engine.rootContext()->setContextProperty(QStringLiteral("I18n"), &i18nBridge);
+    engine.rootContext()->setContextProperty(QStringLiteral("I18nBackend"), &i18nBridge);
     engine.rootContext()->setContextProperty(QStringLiteral("Theme"), &themeBridge);
     engine.rootContext()->setContextProperty(QStringLiteral("Backend"), &settingsBackend);
-
-    QObject::connect(
-        &engine, &QQmlApplicationEngine::objectCreated, &app,
-        [mainUrl](QObject* obj, const QUrl& objUrl) {
-            if (obj == nullptr && mainUrl == objUrl) {
-                QCoreApplication::exit(-1);
-            }
-        },
-        Qt::QueuedConnection);
 
     engine.load(mainUrl);
     if (engine.rootObjects().isEmpty()) {
         return -1;
     }
+
+    QObject::connect(&settingsBackend, &SettingsBackend::interfaceLanguageChanged, &app, [&](const QString& locale) {
+        qputenv("LANGUAGE", locale.toUtf8());
+        i18nBridge.setLanguage(locale);
+    });
 
     return QApplication::exec();
 }

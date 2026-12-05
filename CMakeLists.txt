@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(fcitx5-lotus VERSION 7.0.3)
+project(fcitx5-lotus VERSION 7.1.0)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_TESTING "Build Lotus tests" OFF)
 option(BUILD_UINPUT "Build the Lotus uinput server, service files, and server tests" ON)
@@ -29,6 +29,7 @@ set(fcitx_lotus_core_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-wlr-virtual-keyboard.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-delayed-task-runner.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-x11-keyboard.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-x11-mouse.cpp
 )
 
 set(REQUIRED_FCITX_VERSION 5.0.14)
@@ -47,6 +48,7 @@ find_package(Gettext REQUIRED)
 pkg_check_modules(LIBNOTIFY REQUIRED IMPORTED_TARGET libnotify)
 pkg_check_modules(DBUS REQUIRED IMPORTED_TARGET dbus-1)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
+pkg_check_modules(XCB_XINPUT REQUIRED IMPORTED_TARGET xcb-xinput)
 pkg_check_modules(XCB_XTEST REQUIRED IMPORTED_TARGET xcb-xtest)
 pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
