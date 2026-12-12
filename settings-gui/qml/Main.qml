@@ -6,7 +6,6 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
-import DCommon.Common
 import DCommon.Common as DC
 import DCommon.Widgets
 import "components"
@@ -16,7 +15,7 @@ ApplicationWindow {
 
     // Bind C++ context singletons into DCommon before child pages construct
     property bool _bridgesReady: {
-        DC.I18n.backend = typeof I18nBackend !== "undefined" ? I18nBackend : null;
+        DC.I18n.backend = typeof I18n !== "undefined" ? I18n : null;
         DC.Style.theme = typeof Theme !== "undefined" ? Theme : null;
         return true;
     }

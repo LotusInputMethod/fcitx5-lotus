@@ -5,7 +5,6 @@
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Dialogs
-import DCommon.Common
 import "../DCommon/Widgets" as DW
 import "../DCommon/Common" as DC
 import "../components" as LC

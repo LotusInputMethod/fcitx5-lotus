@@ -4,7 +4,6 @@
 
 import QtQuick
 import QtQuick.Layouts
-import DCommon.Common
 import QtQuick.Dialogs
 import "../DCommon/Widgets" as DW
 import "../DCommon/Common" as DC
