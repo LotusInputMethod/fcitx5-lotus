@@ -333,10 +333,19 @@ Item {
 
                     Repeater {
                         model: [
-                            { name: "Fcitx5 Lotus", spdx: "GPL-3.0-or-later" },
-                            { name: "Bamboo Core Engine", spdx: "MIT" },
-                            { name: "fcitx5-bamboo", spdx: "LGPL-2.1-or-later" },
-                            { name: "dux-qml-common (DCommon)", spdx: "MIT" }
+                            { name: "Fcitx5 Lotus", spdx: "GPL-3.0-or-later", url: pageRoot.repoUrl },
+                            {
+                                name: "Bamboo Core Engine",
+                                spdx: "MIT",
+                                url: pageRoot.repoUrl + "/blob/main/lotus/LICENSE.bamboo-core"
+                            },
+                            { name: "fcitx5-bamboo", spdx: "LGPL-2.1-or-later", url: "https://github.com/fcitx/fcitx5-bamboo/blob/main/LICENSES/LGPL-2.1-or-later.txt" },
+                            {
+                                name: "dux-qml-common (DCommon)",
+                                spdx: "MIT",
+                                url: pageRoot.repoUrl + "/blob/main/settings-gui/qml/DCommon/LICENSE"
+                            },
+                            { name: "tinygettext", spdx: "Zlib", url: pageRoot.repoUrl + "/blob/main/tinygettext/LICENSE.md" }
                         ]
 
                         ColumnLayout {
@@ -353,6 +362,14 @@ Item {
                                 Layout.topMargin: DC.Style.spacingM
                                 Layout.bottomMargin: DC.Style.spacingM
                                 spacing: DC.Style.spacingM
+
+                                HoverHandler {
+                                    cursorShape: Qt.PointingHandCursor
+                                }
+
+                                TapHandler {
+                                    onTapped: Qt.openUrlExternally(licRow.modelData.url)
+                                }
 
                                 DW.StyledText {
                                     Layout.fillWidth: true
@@ -374,7 +391,7 @@ Item {
                                 Layout.rightMargin: DC.Style.spacingL
                                 Layout.preferredHeight: 1
                                 color: DC.Style.withAlpha(DC.Style.outlineVariant, 0.45)
-                                visible: licRow.index < 3
+                                visible: licRow.index < 4
                             }
                         }
                     }

@@ -53,14 +53,13 @@ cd %{_builddir}/%{name}-%{version}
 
 %install
 %cmake_install
-%find_lang %{name}
 
 %check
 %if %{with tests}
 %ctest
 %endif
 
-%files -f %{name}.lang
+%files
 %{_datadir}/licenses/%{name}/LICENSE
 
 %dir %{_datadir}/licenses/%{name}
