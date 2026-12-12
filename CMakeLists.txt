@@ -70,6 +70,29 @@ else()
 endif()
 fcitx5_add_i18n_definition()
 
+file(GLOB LOTUS_TINYGETTEXT_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/tinygettext/src/*.cpp")
+add_library(lotus_i18n STATIC
+    ${LOTUS_TINYGETTEXT_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/common-i18n.cpp
+)
+set_target_properties(lotus_i18n PROPERTIES
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+target_include_directories(lotus_i18n PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/common
+    ${CMAKE_CURRENT_SOURCE_DIR}/tinygettext/include
+)
+target_compile_definitions(lotus_i18n PUBLIC TINYGETTEXT_UTF8_ONLY)
+target_compile_definitions(lotus_i18n PRIVATE
+    LOTUS_PO_INSTALL_DIR="${FCITX_INSTALL_PKGDATADIR}/lotus/po"
+    LOTUS_PO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/po"
+)
+target_link_libraries(lotus_i18n PUBLIC Fcitx5::Config)
+
 # Absolute paths that every packaging has to override.
 set(LOTUS_FCITX5_EXECUTABLE "/usr/bin/fcitx5" CACHE STRING
     "fcitx5 executable allowed to connect to the Lotus uinput/mouse sockets")

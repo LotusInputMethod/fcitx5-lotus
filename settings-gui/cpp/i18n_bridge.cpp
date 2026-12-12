@@ -7,39 +7,49 @@
 #include "i18n_bridge.h"
 
 #include <QLocale>
-#include <clocale>
-#include <libintl.h>
 
-#ifndef LOCALE_DIR
-#define LOCALE_DIR "/usr/share/locale"
-#endif
+#include "common-i18n.h"
 
-namespace {
-    constexpr const char* kTextDomain = "fcitx5-lotus";
-} // namespace
+bool interfaceLanguageIsVietnamese(const QVariantMap& values) {
+    const QVariant value = values.value(QStringLiteral("InterfaceLanguage"));
+    if (!value.isValid() || value.isNull()) {
+        return true;
+    }
+    if (value.toString() == QStringLiteral("English")) {
+        return false;
+    }
+    if (value.toString() == QStringLiteral("Vietnamese")) {
+        return true;
+    }
+    return value.toInt() != 0;
+}
 
 I18nBridge::I18nBridge(QObject* parent) : QObject(parent) {
-    std::setlocale(LC_CTYPE, "");
-    std::setlocale(LC_MESSAGES, "");
-    bindtextdomain(kTextDomain, LOCALE_DIR);
-    bind_textdomain_codeset(kTextDomain, "UTF-8");
-    textdomain(kTextDomain);
     isRtl_ = (QLocale().textDirection() == Qt::RightToLeft);
 }
 
 QString I18nBridge::lookup(const QString& text) {
-    if (text.isEmpty()) {
-        return text;
-    }
-    const QByteArray utf8       = text.toUtf8();
-    const char*      translated = dgettext(kTextDomain, utf8.constData());
-    return QString::fromUtf8(translated);
+    return QString::fromStdString(lotus::i18n::translate(text.toStdString()));
 }
 
 QString I18nBridge::tr(const QString& text) const { // NOLINT(readability-convert-member-functions-to-static) Q_INVOKABLE must stay on the instance
     return lookup(text);
 }
 
+QString I18nBridge::tr(const QString& text, int /*revision*/) const {
+    return lookup(text);
+}
+
 bool I18nBridge::isRtl() const {
     return isRtl_;
+}
+
+int I18nBridge::revision() const {
+    return revision_;
+}
+
+void I18nBridge::setLanguage(bool vietnamese) {
+    lotus::i18n::setLanguage(vietnamese);
+    ++revision_;
+    emit revisionChanged();
 }

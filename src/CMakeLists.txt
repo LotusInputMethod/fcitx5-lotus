@@ -25,6 +25,7 @@ target_link_libraries(lotus_core_objects PRIVATE
     PkgConfig::XCB_XTEST
     PkgConfig::WAYLAND_CLIENT
     Threads::Threads
+    lotus_i18n
 )
 
 set(LOTUS_VK_HEADER "${CMAKE_CURRENT_BINARY_DIR}/virtual-keyboard-unstable-v1-client-protocol.h")
@@ -118,6 +119,7 @@ target_link_libraries(lotus
         PkgConfig::XCB_XTEST
         PkgConfig::WAYLAND_CLIENT
         Threads::Threads
+        lotus_i18n
 )
 
 target_include_directories(lotus PRIVATE

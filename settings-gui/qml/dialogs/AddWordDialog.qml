@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import QtQuick
+import DCommon.Common
 import "../DCommon/Widgets" as DW
 import "../components" as LC
 

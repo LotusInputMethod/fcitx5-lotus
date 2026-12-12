@@ -196,6 +196,10 @@ namespace {
             {QStringLiteral("2"), QStringLiteral("Ctrl")},
             {QStringLiteral("3"), QStringLiteral("Alt")},
         };
+        const QVariantMap interfaceLanguages = {
+            {QStringLiteral("0"), QStringLiteral("English")},
+            {QStringLiteral("1"), QStringLiteral("Vietnamese")},
+        };
 
         QVariantList items = {
             enumItem(QStringLiteral("InputMethod"), QStringLiteral("Input Method"), QStringLiteral("Telex"), inputMethods),
@@ -206,6 +210,7 @@ namespace {
             makeItem(QStringLiteral("UseLotusIcons"), QStringLiteral("Boolean"), QStringLiteral("Use Lotus Icons"), false, {}),
             enumItem(QStringLiteral("IconTheme"), QStringLiteral("Icon Theme"), QStringLiteral("Auto"), iconThemes),
             makeItem(QStringLiteral("PreferVirtualKeyboard"), QStringLiteral("Boolean"), QStringLiteral("System Keyboard Injection"), true, {}),
+            enumItem(QStringLiteral("InterfaceLanguage"), QStringLiteral("Interface Language"), QStringLiteral("English"), interfaceLanguages),
             makeItem(QStringLiteral("SpellCheck"), QStringLiteral("Boolean"), QStringLiteral("Spell Check"), true, {}),
             makeItem(QStringLiteral("AutoNonVnRestore"), QStringLiteral("Boolean"), QStringLiteral("Auto Restore"), true, {}),
             makeItem(QStringLiteral("DdFreeStyle"), QStringLiteral("Boolean"), QStringLiteral("Free dd to đ"), true, {}),
@@ -676,7 +681,7 @@ namespace {
     void testOverlayDialogLayer(I18nBridge& i18n, ThemeBridge& theme, SettingsBackend& backend) {
         QQmlEngine engine;
         engine.addImportPath(QStringLiteral("qrc:/lotus/qml"));
-        engine.rootContext()->setContextProperty(QStringLiteral("I18n"), &i18n);
+        engine.rootContext()->setContextProperty(QStringLiteral("I18nBackend"), &i18n);
         engine.rootContext()->setContextProperty(QStringLiteral("Theme"), &theme);
         engine.rootContext()->setContextProperty(QStringLiteral("Backend"), &backend);
 
@@ -848,12 +853,42 @@ Window {
         check("I18nBridge empty string stays empty", I18nBridge::lookup(QString()).isEmpty());
         check("I18nBridge translates non-empty key", !I18nBridge::lookup(QStringLiteral("General")).isEmpty());
         check("I18nBridge C locale is not RTL", !i18n.isRtl());
+
+        const int revisionBefore  = i18n.revision();
+        int       revisionSignals = 0;
+        QObject::connect(&i18n, &I18nBridge::revisionChanged, [&revisionSignals] { ++revisionSignals; });
+        i18n.setLanguage(true);
+        check("setLanguage bumps revision", i18n.revision() == revisionBefore + 1);
+        check("setLanguage emits revisionChanged", revisionSignals == 1);
+        check("Vietnamese translation", i18n.tr(QStringLiteral("General")) == QString::fromUtf8("Tổng quan"));
+        i18n.setLanguage(false);
+        check("English translation", i18n.tr(QStringLiteral("General")) == QStringLiteral("General"));
+    }
+
+    void testInterfaceLanguageLocale(SettingsBackend& backend) {
+        check("missing InterfaceLanguage defaults to Vietnamese", interfaceLanguageIsVietnamese({}));
+        check("Vietnamese config value", interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese")}}));
+        check("numeric Vietnamese config value", interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), 1}}));
+        check("English config value", !interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("English")}}));
+        check("numeric English config value", !interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), 0}}));
+
+        LotusDBusClient client;
+        check("config client connected to mock fcitx5", client.isConnected());
+        check("InterfaceLanguage saved through standard config client", client.saveValues(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese")}}));
+        const LotusDBusClient::ConfigData config = client.getConfig();
+        check("InterfaceLanguage read back through standard config client", config.ok && interfaceLanguageIsVietnamese(config.values));
+
+        bool emittedVietnamese = false;
+        QObject::connect(&backend, &SettingsBackend::interfaceLanguageChanged, [&emittedVietnamese](bool vietnamese) { emittedVietnamese = vietnamese; });
+        backend.setValue(QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese"));
+        check("applyAll saves the interface language", backend.applyAll());
+        check("interfaceLanguageChanged emitted for Vietnamese", emittedVietnamese);
     }
 
     void testQmlLoadsFromQrc(I18nBridge& i18n, ThemeBridge& theme, SettingsBackend& backend) {
         QQmlApplicationEngine engine;
         engine.addImportPath(QStringLiteral("qrc:/lotus/qml"));
-        engine.rootContext()->setContextProperty(QStringLiteral("I18n"), &i18n);
+        engine.rootContext()->setContextProperty(QStringLiteral("I18nBackend"), &i18n);
         engine.rootContext()->setContextProperty(QStringLiteral("Theme"), &theme);
         engine.rootContext()->setContextProperty(QStringLiteral("Backend"), &backend);
         QQmlComponent component(&engine, QUrl(QStringLiteral("qrc:/lotus/qml/Main.qml")));
@@ -893,7 +928,8 @@ int main(int argc, char* argv[]) {
 
         testThemeAndI18nBridges();
 
-        I18nBridge      i18n;
+        I18nBridge i18n;
+        i18n.setLanguage(false);
         SettingsBackend backend(&i18n);
         check("SettingsBackend starts offline when org.fcitx.Fcitx5 is absent", backend.fcitxOffline());
 
@@ -918,6 +954,8 @@ int main(int argc, char* argv[]) {
         testKeymapPresetsAndActions(backend);
 
         testSectionResetApplyAndBackupV2(backend, mockServer.controller(), tempDir.path());
+
+        testInterfaceLanguageLocale(backend);
 
         return checkExitCode("qml settings test: all checks passed");
     } catch (const std::exception& error) {

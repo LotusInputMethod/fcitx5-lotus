@@ -5,6 +5,7 @@
  * @file config-enum-names.cpp
  * @brief The enum strings users have in lotus.conf keep resolving, round-trip, and stay untranslated.
  */
+#include "common-i18n.h"
 #include "lotus-config.h"
 #include "test-utils.h"
 
@@ -88,6 +89,24 @@ int runConfigEnumNames() {
     for (std::size_t i = 0; i < kExpectedInputMethods.size(); ++i) {
         check("input method config name", fcitx::InputMethodIdToString(static_cast<fcitx::InputMethodId>(i)) == kExpectedInputMethods.at(i));
     }
+
+    check("interface language names",
+          fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::English) == "English" &&
+              fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::Vietnamese) == "Vietnamese");
+    lotus::i18n::setLanguage(true);
+    const fcitx::lotusConfig vietnameseConfig;
+    check("Vietnamese config title", vietnameseConfig.spellCheck.description() == "Bật kiểm tra chính tả bằng từ điển");
+
+    lotus::i18n::setLanguage(false);
+    const fcitx::lotusConfig englishConfig;
+    check("English config title", englishConfig.spellCheck.description() == "Enable Spell Check Using Dictionary");
+
+    fcitx::lotusConfig languageConfig;
+    languageConfig.interfaceLanguage.setValue(fcitx::InterfaceLanguage::Vietnamese);
+    std::string              languageSaved;
+    const fcitx::lotusConfig languageReloaded = roundTrip(languageConfig, languageSaved);
+    check("file keeps the interface language name", languageSaved.find("InterfaceLanguage=Vietnamese") != std::string::npos);
+    check("reloaded InterfaceLanguage value", *languageReloaded.interfaceLanguage == fcitx::InterfaceLanguage::Vietnamese);
 
     fcitx::RawConfig description;
     config.inputMethod.dumpDescription(description);

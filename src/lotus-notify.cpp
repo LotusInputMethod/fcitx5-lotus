@@ -12,6 +12,8 @@
 #include <fcitx-utils/i18n.h>
 #include <libnotify/notify.h>
 
+#include "lotus-i18n.h"
+
 #include <memory>
 #include <string>
 

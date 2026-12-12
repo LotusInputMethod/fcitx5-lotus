@@ -108,6 +108,7 @@ class SettingsBackend : public QObject {
   signals:
     void stateChanged();
     void toastRequested(const QString& message);
+    void interfaceLanguageChanged(bool vietnamese);
     void debugExportFinished(bool ok, const QString& message);
 
   private:

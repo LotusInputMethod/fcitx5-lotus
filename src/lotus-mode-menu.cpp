@@ -16,6 +16,8 @@
 #include <array>
 #include <fcitx-utils/i18n.h>
 #include <fcitx-utils/key.h>
+
+#include "lotus-i18n.h"
 #include <fcitx-utils/stringutils.h>
 
 namespace fcitx {
