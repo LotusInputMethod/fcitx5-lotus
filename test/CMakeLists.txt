@@ -146,6 +146,7 @@ add_lotus_headless_test(
     TARGET focus_out_no_uinput_clears
     SOURCES focus-out-no-uinput-clears.cpp
     LABELS "integration;focus;uinput"
+    USE_KB_SOCKET
 )
 add_lotus_headless_test(TARGET focus_out_mid_replacement SOURCES focus-out-mid-replacement.cpp LABELS "integration;smooth" USES_KB_SOCKET)
 add_lotus_headless_test(TARGET uinput_auto_restore SOURCES uinput-auto-restore.cpp LABELS "integration;uinput" USES_KB_SOCKET)
