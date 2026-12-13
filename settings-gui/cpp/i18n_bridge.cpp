@@ -36,7 +36,7 @@ QString I18nBridge::tr(const QString& text) const { // NOLINT(readability-conver
     return lookup(text);
 }
 
-QString I18nBridge::tr(const QString& text, int /*revision*/) const {
+QString I18nBridge::tr(const QString& text, int /*revision*/) const { // NOLINT(readability-convert-member-functions-to-static) Q_INVOKABLE must stay on the instance
     return lookup(text);
 }
 

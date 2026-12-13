@@ -45,12 +45,9 @@ namespace tinygettext {
 
     /** Language Definitions */
     //*{
+    // NOLINTBEGIN(modernize-avoid-c-arrays, readability-trailing-comma) sentinel-terminated static table
     static const LanguageSpec languages[] = {
-        {.language       = "aa",
-         .country        = nullptr,
-         .modifier       = nullptr,
-         .name           = "Afar",
-         .name_localized = "ʿAfár af"}, // NOLINT(modernize-avoid-c-arrays) sentinel-terminated static table
+        {.language = "aa", .country = nullptr, .modifier = nullptr, .name = "Afar", .name_localized = "ʿAfár af"},
         {.language = "af", .country = nullptr, .modifier = nullptr, .name = "Afrikaans", .name_localized = "Afrikaans"},
         {.language = "af", .country = "ZA", .modifier = nullptr, .name = "Afrikaans (South Africa)", .name_localized = nullptr},
         {.language = "am", .country = nullptr, .modifier = nullptr, .name = "Amharic", .name_localized = "ኣማርኛ"},
@@ -293,6 +290,7 @@ namespace tinygettext {
         {.language = "zu", .country = nullptr, .modifier = nullptr, .name = "Zulu", .name_localized = nullptr},
         {.language = nullptr, .country = nullptr, .modifier = nullptr, .name = nullptr, .name_localized = nullptr},
     };
+    // NOLINTEND(modernize-avoid-c-arrays, readability-trailing-comma)
     //*}
 
     namespace {
@@ -451,13 +449,14 @@ namespace tinygettext {
         if (lhs.get_language() != rhs.get_language()) {
             return 0;
         }
+        // NOLINTBEGIN(modernize-avoid-c-arrays, readability-trailing-comma) fixed 3x3 lookup
         static int match_tbl[3][3] = {
-            // NOLINT(modernize-avoid-c-arrays) fixed 3x3 lookup
             // modifier match, wildcard, miss
             {9, 8, 5}, // country match
             {7, 6, 3}, // country wildcard
             {4, 2, 1}, // country miss
         };
+        // NOLINTEND(modernize-avoid-c-arrays, readability-trailing-comma)
 
         int c = 0;
         if (lhs.get_country() == rhs.get_country()) {
