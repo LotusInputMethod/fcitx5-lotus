@@ -12,6 +12,8 @@
  */
 #include "lotus-engine.h"
 
+#include "common-i18n.h"
+
 namespace fcitx {
 
     /**
@@ -25,6 +27,7 @@ namespace fcitx {
          * @return New engine instance.
          */
         AddonInstance* create(AddonManager* manager) override {
+            lotus::i18n::configureFromAddonConfig();
             registerDomain("fcitx5-lotus", FCITX_INSTALL_LOCALEDIR);
             return new LotusEngine(manager->instance()); // NOLINT
         }

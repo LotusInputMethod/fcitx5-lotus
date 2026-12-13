@@ -17,6 +17,6 @@
 #include "common-i18n.h"
 
 #undef _
-#define _(msgid) ::lotus::i18n::translateForAddon(msgid)
+#define _(msgid) ::lotus::i18n::translateCStr(msgid)
 
 #endif // _LOTUS_I18N_H_

@@ -14,6 +14,7 @@
 #include <fcitx-config/iniparser.h>
 #include <fcitx-config/rawconfig.h>
 
+#include <atomic>
 #include <filesystem>
 #include <memory>
 #include <mutex>
@@ -24,11 +25,10 @@
 #include <tinygettext/log.hpp>
 
 namespace {
-    std::mutex                      g_mutex;
-    bool                            g_vietnamese = true;
-    bool                            g_configured = false;
+    std::mutex                            g_updateMutex;
+    std::atomic<tinygettext::Dictionary*> g_dictionary{nullptr};
 
-    tinygettext::DictionaryManager& manager() {
+    tinygettext::DictionaryManager&       manager() {
         static std::unique_ptr<tinygettext::DictionaryManager> instance = [] {
             auto dictManager = std::make_unique<tinygettext::DictionaryManager>("UTF-8");
             tinygettext::Log::set_log_info_callback(nullptr); // no "Couldn't translate" spam
@@ -40,7 +40,6 @@ namespace {
             if (std::filesystem::is_directory(LOTUS_PO_SOURCE_DIR, error)) {
                 dictManager->add_directory(LOTUS_PO_SOURCE_DIR);
             }
-            dictManager->set_language(tinygettext::Language::from_spec("vi"));
             return dictManager;
         }();
         return *instance;
@@ -50,52 +49,35 @@ namespace {
 namespace lotus::i18n {
 
     void setLanguage(bool vietnamese) {
-        const std::scoped_lock lock(g_mutex);
-        if (g_configured && g_vietnamese == vietnamese) {
-            return;
-        }
-        g_vietnamese = vietnamese;
-        g_configured = true;
-        manager().set_language(tinygettext::Language::from_spec(vietnamese ? "vi" : "en"));
+        const std::scoped_lock lock(g_updateMutex);
+        auto&                  dictManager = manager();
+        dictManager.set_language(tinygettext::Language::from_spec(vietnamese ? "vi" : "en"));
+        g_dictionary.store(&dictManager.get_dictionary(), std::memory_order_release);
     }
 
-    bool isVietnamese() {
-        const std::scoped_lock lock(g_mutex);
-        return g_vietnamese;
-    }
-
-    bool isLanguageConfigured() {
-        const std::scoped_lock lock(g_mutex);
-        return g_configured;
+    void configureFromAddonConfig() {
+        fcitx::RawConfig raw;
+        fcitx::readAsIni(raw, "conf/lotus.conf");
+        const std::string* value   = raw.valueByPath("InterfaceLanguage");
+        const bool         english = value != nullptr && (*value == "English" || *value == "0");
+        setLanguage(!english); // missing key = Vietnamese (default option)
     }
 
     std::string translate(std::string_view msgid) {
         if (msgid.empty()) {
             return {};
         }
-        const std::scoped_lock lock(g_mutex);
-        return manager().get_dictionary().translate(std::string(msgid));
+        tinygettext::Dictionary* dictionary = g_dictionary.load(std::memory_order_acquire);
+        if (dictionary == nullptr) {
+            return std::string(msgid);
+        }
+        return dictionary->translate(std::string(msgid));
     }
 
     const char* translateCStr(const char* msgid) {
         thread_local std::string buffer;
         buffer = translate(msgid == nullptr ? std::string_view{} : std::string_view(msgid));
         return buffer.c_str();
-    }
-
-    const char* translateForAddon(const char* msgid) {
-        static std::once_flag bootstrap;
-        std::call_once(bootstrap, [] {
-            if (isLanguageConfigured()) {
-                return;
-            }
-            fcitx::RawConfig raw;
-            fcitx::readAsIni(raw, "conf/lotus.conf");
-            const std::string* value   = raw.valueByPath("InterfaceLanguage");
-            const bool         english = value != nullptr && (*value == "English" || *value == "0");
-            setLanguage(!english); // missing key = Vietnamese (default option)
-        });
-        return translateCStr(msgid);
     }
 
 } // namespace lotus::i18n

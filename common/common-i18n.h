@@ -18,27 +18,22 @@
 namespace lotus::i18n {
 
     /**
-     * @brief Selects the interface language; English makes translate() return the msgid.
+     * @brief Selects the interface language and preloads its dictionary.
      * @param vietnamese True for Vietnamese, false for English.
      */
     void setLanguage(bool vietnamese);
 
     /**
-     * @brief Reads the selected interface language.
-     * @return True when the active language is Vietnamese.
+     * @brief Reads InterfaceLanguage from conf/lotus.conf and selects it.
+     *
+     * Addon only: called from the addon factory before any configuration object is built.
      */
-    [[nodiscard]] bool isVietnamese();
+    void configureFromAddonConfig();
 
     /**
-     * @brief Reports whether setLanguage() was called or the addon bootstrap already ran.
-     * @return True when the language is already configured.
-     */
-    [[nodiscard]] bool isLanguageConfigured();
-
-    /**
-     * @brief Translates an English msgid through the po dictionaries.
+     * @brief Translates an English msgid through the preloaded po dictionary.
      * @param msgid English source string.
-     * @return Translated string, or the msgid when there is no translation.
+     * @return Translated string, or the msgid when no dictionary is loaded or no entry exists.
      */
     [[nodiscard]] std::string translate(std::string_view msgid);
 
@@ -48,13 +43,6 @@ namespace lotus::i18n {
      * @return Pointer to a thread-local translation buffer.
      */
     [[nodiscard]] const char* translateCStr(const char* msgid);
-
-    /**
-     * @brief Addon bootstrap: reads InterfaceLanguage from conf/lotus.conf once, then translates.
-     * @param msgid English source string.
-     * @return Pointer to a thread-local translation buffer.
-     */
-    [[nodiscard]] const char* translateForAddon(const char* msgid);
 
 } // namespace lotus::i18n
 
