@@ -23,35 +23,28 @@
 #include <fstream>
 
 #ifdef WIN32
-#  include "tinygettext/dirent.h"
+#include "tinygettext/dirent.h"
 #else
-# include <dirent.h>
+#include <dirent.h>
 #endif
 
 #include <stdlib.h>
 
 namespace tinygettext {
 
-UnixFileSystem::UnixFileSystem()
-{
-}
+    UnixFileSystem::UnixFileSystem() {}
 
-std::vector<std::string>
-UnixFileSystem::open_directory(const std::string& pathname)
-{
-  std::vector<std::string> files;
-  for(auto const& p : std::filesystem::directory_iterator(pathname))
-  {
-    files.push_back(p.path().filename().string());
-  }
-  return files;
-}
+    std::vector<std::string> UnixFileSystem::open_directory(const std::string& pathname) {
+        std::vector<std::string> files;
+        for (auto const& p : std::filesystem::directory_iterator(pathname)) {
+            files.push_back(p.path().filename().string());
+        }
+        return files;
+    }
 
-std::unique_ptr<std::istream>
-UnixFileSystem::open_file(const std::string& filename)
-{
-  return std::unique_ptr<std::istream>(new std::ifstream(filename));
-}
+    std::unique_ptr<std::istream> UnixFileSystem::open_file(const std::string& filename) {
+        return std::unique_ptr<std::istream>(new std::ifstream(filename));
+    }
 
 } // namespace tinygettext
 

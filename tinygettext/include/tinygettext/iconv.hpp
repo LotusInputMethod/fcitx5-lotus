@@ -23,83 +23,81 @@
 #include <string>
 
 #ifdef TINYGETTEXT_WITH_SDL
-#  include "SDL.h"
+#include "SDL.h"
 #elif !defined(TINYGETTEXT_UTF8_ONLY)
-#  include <iconv.h>
+#include <iconv.h>
 #endif
 
 namespace tinygettext {
 
-namespace detail {
-struct ConstPtrHack {
-  const char** ptr;
-  inline ConstPtrHack(char** ptr_) : ptr(const_cast<const char**>(ptr_)) {}
-  inline ConstPtrHack(const char** ptr_) : ptr(ptr_) {}
-  inline operator const char**() const { return ptr; }
-  inline operator char**() const { return const_cast<char**>(ptr); }
-};
-} // namespace detail
+    namespace detail {
+        struct ConstPtrHack {
+            const char** ptr;
+            inline ConstPtrHack(char** ptr_) : ptr(const_cast<const char**>(ptr_)) {}
+            inline ConstPtrHack(const char** ptr_) : ptr(ptr_) {}
+            inline operator const char**() const {
+                return ptr;
+            }
+            inline operator char**() const {
+                return const_cast<char**>(ptr);
+            }
+        };
+    } // namespace detail
 
 #ifdef TINYGETTEXT_UTF8_ONLY
-using iconv_t = void*;
+    using iconv_t = void*;
 #elif defined(TINYGETTEXT_WITH_SDL)
-using iconv_t = ::SDL_iconv_t;
+    using iconv_t = ::SDL_iconv_t;
 #else
-using iconv_t = ::iconv_t;
+    using iconv_t = ::iconv_t;
 #endif
 
 #ifndef TINYGETTEXT_UTF8_ONLY
 
-inline iconv_t iconv_open(const char* tocode, const char* fromcode)
-{
+    inline iconv_t iconv_open(const char* tocode, const char* fromcode) {
 #ifdef TINYGETTEXT_WITH_SDL
-  return SDL_iconv_open(tocode, fromcode);
+        return SDL_iconv_open(tocode, fromcode);
 #else
-  return ::iconv_open(tocode, fromcode);
+        return ::iconv_open(tocode, fromcode);
 #endif
-}
+    }
 
-inline size_t iconv(iconv_t cd,
-                    const char** inbuf, size_t* inbytesleft,
-                    char** outbuf, size_t* outbytesleft)
-{
+    inline size_t iconv(iconv_t cd, const char** inbuf, size_t* inbytesleft, char** outbuf, size_t* outbytesleft) {
 #ifdef TINYGETTEXT_WITH_SDL
-  return SDL_iconv(cd, inbuf, inbytesleft, outbuf, outbytesleft);
+        return SDL_iconv(cd, inbuf, inbytesleft, outbuf, outbytesleft);
 #else
-  return ::iconv(cd, detail::ConstPtrHack(inbuf), inbytesleft, outbuf, outbytesleft);
+        return ::iconv(cd, detail::ConstPtrHack(inbuf), inbytesleft, outbuf, outbytesleft);
 #endif
-}
+    }
 
-inline int iconv_close(iconv_t cd)
-{
+    inline int iconv_close(iconv_t cd) {
 #ifdef TINYGETTEXT_WITH_SDL
-  return SDL_iconv_close(cd);
+        return SDL_iconv_close(cd);
 #else
-  return ::iconv_close(cd);
+        return ::iconv_close(cd);
 #endif
-}
+    }
 
-#endif  // !TINYGETTEXT_UTF8_ONLY
+#endif // !TINYGETTEXT_UTF8_ONLY
 
-class IConv
-{
-private:
-  std::string to_charset;
-  std::string from_charset;
-  iconv_t cd;
+    class IConv {
+      private:
+        std::string to_charset;
+        std::string from_charset;
+        iconv_t     cd;
 
-public:
-  IConv();
-  IConv(const std::string& fromcode, const std::string& tocode);
-  ~IConv();
+      public:
+        IConv();
+        IConv(const std::string& fromcode, const std::string& tocode);
+        ~IConv();
 
-  void set_charsets(const std::string& fromcode, const std::string& tocode);
-  std::string convert(const std::string& text);
+        void        set_charsets(const std::string& fromcode, const std::string& tocode);
+        std::string convert(const std::string& text);
 
-private:
-  IConv (const IConv&);
-  IConv& operator= (const IConv&);
-};
+      private:
+        IConv(const IConv&);
+        IConv& operator=(const IConv&);
+    };
 
 } // namespace tinygettext
 
