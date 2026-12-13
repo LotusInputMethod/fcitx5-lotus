@@ -24,7 +24,7 @@
 
 namespace tinygettext {
 
-    typedef unsigned int (*PluralFunc)(int n);
+    using PluralFunc = unsigned int (*)(int n);
 
     class PluralForms {
       private:
@@ -38,14 +38,14 @@ namespace tinygettext {
 
         PluralForms(unsigned int nplural_, PluralFunc plural_) : nplural(nplural_), plural(plural_) {}
 
-        unsigned int get_nplural() const {
+        [[nodiscard]] unsigned int get_nplural() const {
             return nplural;
         }
-        unsigned int get_plural(int n) const {
-            if (plural)
+        [[nodiscard]] unsigned int get_plural(int n) const {
+            if (plural != nullptr) {
                 return plural(n);
-            else
-                return 0;
+            }
+            return 0;
         }
 
         bool operator==(const PluralForms& other) const {

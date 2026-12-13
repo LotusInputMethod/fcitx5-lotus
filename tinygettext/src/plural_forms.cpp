@@ -34,14 +34,14 @@ namespace tinygettext {
  *   msgstr[1] = "You got %d errors";
  *          ^-- return value of plural function
  */
-        unsigned int plural1(int) {
+        unsigned int plural1(int /*unused*/) {
             return 0;
         }
         unsigned int plural2_1(int n) {
-            return (n != 1);
+            return static_cast<unsigned int>(n != 1);
         }
         unsigned int plural2_2(int n) {
-            return (n > 1);
+            return static_cast<unsigned int>(n > 1);
         }
         unsigned int plural2_mk(int n) {
             return n == 1 || n % 10 == 1 ? 0 : 1;
@@ -49,6 +49,8 @@ namespace tinygettext {
         unsigned int plural2_mk_2(int n) {
             return static_cast<unsigned int>((n % 10 == 1 && n % 100 != 11) ? 0 : 1);
         }
+        // The CLDR plural rules are naturally nested conditionals; keep the gettext formulas verbatim.
+        // NOLINTBEGIN(readability-avoid-nested-conditional-operator)
         unsigned int plural3_lv(int n) {
             return static_cast<unsigned int>(n % 10 == 1 && n % 100 != 11 ? 0 : n != 0 ? 1 : 2);
         }
@@ -118,12 +120,13 @@ namespace tinygettext {
         unsigned int plural6_ar(int n) {
             return static_cast<unsigned int>(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n % 100 >= 3 && n % 100 <= 10 ? 3 : n % 100 >= 11 ? 4 : 5);
         }
+        // NOLINTEND(readability-avoid-nested-conditional-operator)
 
     } // namespace
 
     PluralForms PluralForms::from_string(const std::string& str) {
-        typedef std::unordered_map<std::string, PluralForms> PluralFormsMap;
-        static PluralFormsMap                                plural_forms;
+        using PluralFormsMap = std::unordered_map<std::string, PluralForms>;
+        static PluralFormsMap plural_forms;
 
         if (plural_forms.empty()) {
             // Note that the plural forms here shouldn't contain any spaces
@@ -161,16 +164,15 @@ namespace tinygettext {
 
         // Remove spaces from string before lookup
         std::string space_less_str;
-        for (std::string::size_type i = 0; i < str.size(); ++i)
-            if (!isspace(str[i]))
-                space_less_str += str[i];
+        for (char i : str)
+            if (isspace(i) == 0)
+                space_less_str += i;
 
-        PluralFormsMap::const_iterator it = plural_forms.find(space_less_str);
+        auto it = plural_forms.find(space_less_str);
         if (it != plural_forms.end()) {
             return it->second;
-        } else {
-            return PluralForms();
         }
+        return {};
     }
 
 } // namespace tinygettext

@@ -28,11 +28,9 @@
 #include <dirent.h>
 #endif
 
-#include <stdlib.h>
-
 namespace tinygettext {
 
-    UnixFileSystem::UnixFileSystem() {}
+    UnixFileSystem::UnixFileSystem() = default;
 
     std::vector<std::string> UnixFileSystem::open_directory(const std::string& pathname) {
         std::vector<std::string> files;

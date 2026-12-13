@@ -21,7 +21,6 @@
 #define HEADER_TINYGETTEXT_LANGUAGE_HPP
 
 #include <string>
-#include <unordered_map>
 
 namespace tinygettext {
 
@@ -32,7 +31,7 @@ namespace tinygettext {
       private:
         const LanguageSpec* language_spec;
 
-        Language(const LanguageSpec* language_spec);
+        explicit Language(const LanguageSpec* language_spec);
 
       public:
         /** Create a language from language and country code:
@@ -60,29 +59,29 @@ namespace tinygettext {
         }
 
         /** Returns the language code (i.e. de, en, fr) */
-        std::string get_language() const;
+        [[nodiscard]] std::string get_language() const;
 
         /** Returns the country code (i.e. DE, AT, US) */
-        std::string get_country() const;
+        [[nodiscard]] std::string get_country() const;
 
         /** Returns the modifier of the language (i.e. latn or Latn for
       Serbian with non-cyrilic characters) */
-        std::string get_modifier() const;
+        [[nodiscard]] std::string get_modifier() const;
 
         /** Returns the human readable name of the Language */
-        std::string get_name() const;
+        [[nodiscard]] std::string get_name() const;
 
         /** Returns the human readable name of the language in the language itself */
-        std::string get_localized_name() const;
+        [[nodiscard]] std::string get_localized_name() const;
 
         /** Returns the Language as string in the form of an environment
       variable: {language}_{country}@{modifier} */
-        std::string str() const;
+        [[nodiscard]] std::string str() const;
 
-        bool        operator==(const Language& rhs) const;
-        bool        operator!=(const Language& rhs) const;
+        bool                      operator==(const Language& rhs) const;
+        bool                      operator!=(const Language& rhs) const;
 
-        friend bool operator<(const Language& lhs, const Language& rhs);
+        friend bool               operator<(const Language& lhs, const Language& rhs);
         friend struct Language_hash;
     };
 

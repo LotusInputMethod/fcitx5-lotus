@@ -29,7 +29,13 @@ namespace tinygettext {
 
     class FileSystem {
       public:
-        virtual ~FileSystem() {}
+        FileSystem()          = default;
+        virtual ~FileSystem() = default;
+
+        FileSystem(const FileSystem&)                                 = delete;
+        FileSystem& operator=(const FileSystem&)                      = delete;
+        FileSystem(FileSystem&&)                                      = delete;
+        FileSystem&                           operator=(FileSystem&&) = delete;
 
         virtual std::vector<std::string>      open_directory(const std::string& pathname) = 0;
         virtual std::unique_ptr<std::istream> open_file(const std::string& filename)      = 0;

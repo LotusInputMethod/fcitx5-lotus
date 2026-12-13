@@ -19,15 +19,15 @@
 
 #include "tinygettext/po_parser.hpp"
 
+#include <algorithm>
 #include <iostream>
-#include <ctype.h>
+#include <cctype>
 #include <string>
 #include <istream>
-#include <string.h>
-#include <unordered_map>
-#include <stdlib.h>
+#include <cstring>
+#include <utility>
+#include <cstdlib>
 
-#include "tinygettext/language.hpp"
 #include "tinygettext/log_stream.hpp"
 #include "tinygettext/iconv.hpp"
 #include "tinygettext/dictionary.hpp"
@@ -44,25 +44,28 @@ namespace tinygettext {
 
     class POParserError {};
 
-    POParser::POParser(const std::string& filename_, std::istream& in_, Dictionary& dict_, bool use_fuzzy_) :
-        filename(filename_), in(in_), dict(dict_), use_fuzzy(use_fuzzy_), running(false), eof(false), big5(false), line_number(0), current_line(), conv() {}
+    POParser::POParser(std::string filename_, std::istream& in_, Dictionary& dict_, bool use_fuzzy_) :
+        filename(std::move(filename_)), in(in_), dict(dict_), use_fuzzy(use_fuzzy_) {}
 
-    POParser::~POParser() {}
+    POParser::~POParser() = default;
 
     void POParser::warning(const std::string& msg) {
-        log_warning << filename << ":" << line_number << ": warning: " << msg << ": " << current_line << std::endl;
+        log_warning << filename << ":" << line_number << ": warning: " << msg << ": " << current_line << '\n';
         //log_warning << "Line: " << current_line << std::endl;
     }
 
     void POParser::error(const std::string& msg) {
-        log_error << filename << ":" << line_number << ": error: " << msg << ": " << current_line << std::endl;
+        log_error << filename << ":" << line_number << ": error: " << msg << ": " << current_line << '\n';
 
         // Try to recover from an error by searching for start of another entry
-        do
+        for (;;) {
             next_line();
-        while (!eof && !is_empty_line());
+            if (eof || is_empty_line()) {
+                break;
+            }
+        }
 
-        throw POParserError();
+        throw POParserError(); // NOLINT(bugprone-std-exception-baseclass) internal control flow, never escapes parse()
     }
 
     void POParser::next_line() {
@@ -78,7 +81,7 @@ namespace tinygettext {
         if (current_line[skip] != '"')
             error("expected start of string '\"'");
 
-        std::string::size_type i;
+        std::string::size_type i = 0;
         for (i = skip + 1; current_line[i] != '\"'; ++i) {
             if (big5 && static_cast<unsigned char>(current_line[i]) >= 0x81 && static_cast<unsigned char>(current_line[i]) <= 0xfe) {
                 out << current_line[i];
@@ -121,7 +124,7 @@ namespace tinygettext {
 
         // process trailing garbage in line and warn if there is any
         for (i = i + 1; i < current_line.size(); ++i)
-            if (!isspace(current_line[i])) {
+            if (isspace(current_line[i]) == 0) {
                 warning("unexpected garbage after string ignoren");
                 break;
             }
@@ -140,17 +143,16 @@ namespace tinygettext {
                 warning("keyword and string must be seperated by a single space");
 
             for (;;) {
-                if (skip >= static_cast<unsigned int>(current_line.size()))
+                if (skip >= static_cast<unsigned int>(current_line.size())) {
                     error("unexpected end of line");
-                else if (current_line[skip] == '\"') {
+                }
+                if (current_line[skip] == '\"') {
                     get_string_line(out, skip);
                     break;
-                } else if (!isspace(current_line[skip])) {
-                    error("string must start with '\"'");
-                } else {
-                    // skip space
                 }
-
+                if (isspace(current_line[skip]) == 0) {
+                    error("string must start with '\"'");
+                }
                 skip += 1;
             }
         }
@@ -159,13 +161,13 @@ namespace tinygettext {
         next_line();
         for (std::string::size_type i = 0; i < current_line.size(); ++i) {
             if (current_line[i] == '"') {
-                if (i == 1)
-                    if (pedantic)
-                        warning("leading whitespace before string");
+                if (i == 1 && pedantic) {
+                    warning("leading whitespace before string");
+                }
 
                 get_string_line(out, i);
-                goto next;
-            } else if (isspace(current_line[i])) {
+                goto next; // NOLINT(cppcoreguidelines-avoid-goto) resumes the next continuation line
+            } else if (isspace(current_line[i]) != 0) {
                 // skip
             } else {
                 break;
@@ -176,10 +178,10 @@ namespace tinygettext {
     }
 
     static bool has_prefix(const std::string& lhs, const std::string& rhs) {
-        if (lhs.length() < rhs.length())
+        if (lhs.length() < rhs.length()) {
             return false;
-        else
-            return lhs.compare(0, rhs.length(), rhs) == 0;
+        }
+        return lhs.starts_with(rhs);
     }
 
     void POParser::parse_header(const std::string& header) {
@@ -195,8 +197,8 @@ namespace tinygettext {
                     if (line.compare(0, len, "Content-Type: text/plain; charset=") == 0) {
                         from_charset = line.substr(len);
 
-                        for (std::string::iterator ch = from_charset.begin(); ch != from_charset.end(); ++ch)
-                            *ch = static_cast<char>(toupper(*ch));
+                        for (char& ch : from_charset)
+                            ch = static_cast<char>(toupper(ch));
                     } else {
                         warning("malformed Content-Type header");
                     }
@@ -225,21 +227,17 @@ namespace tinygettext {
             big5 = true;
         }
 
-        conv.set_charsets(from_charset, dict.get_charset());
+        tinygettext::IConv::set_charsets(from_charset, dict.get_charset());
     }
 
     bool POParser::is_empty_line() {
         if (current_line.empty()) {
             return true;
-        } else if (current_line[0] == '#') { // handle comments as empty lines
-            return (current_line.size() == 1 || (current_line.size() >= 2 && isspace(current_line[1])));
-        } else {
-            for (std::string::iterator i = current_line.begin(); i != current_line.end(); ++i) {
-                if (!isspace(*i))
-                    return false;
-            }
         }
-        return true;
+        if (current_line[0] == '#') { // handle comments as empty lines
+            return current_line.size() == 1 || (current_line.size() >= 2 && isspace(current_line[1]) != 0);
+        }
+        return std::ranges::all_of(current_line, [](char i) { return isspace(static_cast<unsigned char>(i)) != 0; });
     }
 
     bool POParser::prefix(const char* prefix_str) {
@@ -264,11 +262,9 @@ namespace tinygettext {
                 std::string msgid;
 
                 while (prefix("#")) {
-                    if (current_line.size() >= 2 && current_line[1] == ',') {
+                    if ((current_line.size() >= 2 && current_line[1] == ',') && (current_line.find("fuzzy", 2) != std::string::npos))
                         // FIXME: Rather simplistic hunt for fuzzy flag
-                        if (current_line.find("fuzzy", 2) != std::string::npos)
-                            fuzzy = true;
-                    }
+                        fuzzy = true;
 
                     next_line();
                 }
@@ -293,9 +289,9 @@ namespace tinygettext {
                         if (is_empty_line()) {
                             if (msgstr_num.empty())
                                 error("expected 'msgstr[N] (0 <= N <= 9)'");
-                        } else if (prefix("msgstr[") && current_line.size() > 8 && isdigit(current_line[7]) && current_line[8] == ']') {
-                            unsigned int number = static_cast<unsigned int>(current_line[7] - '0');
-                            std::string  msgstr = get_string(9);
+                        } else if (prefix("msgstr[") && current_line.size() > 8 && (isdigit(current_line[7]) != 0) && current_line[8] == ']') {
+                            auto        number = static_cast<unsigned int>(current_line[7] - '0');
+                            std::string msgstr = get_string(9);
 
                             if (!msgstr.empty())
                                 saw_nonempty_msgstr = true;
@@ -303,8 +299,8 @@ namespace tinygettext {
                             if (number >= msgstr_num.size())
                                 msgstr_num.resize(number + 1);
 
-                            msgstr_num[number] = conv.convert(msgstr);
-                            goto next;
+                            msgstr_num[number] = tinygettext::IConv::convert(msgstr);
+                            goto next; // NOLINT(cppcoreguidelines-avoid-goto) continues the msgstr[N] loop
                         } else {
                             error("expected 'msgstr[N]'");
                         }
@@ -312,50 +308,28 @@ namespace tinygettext {
                         if (!is_empty_line())
                             error("expected 'msgstr[N]' or empty line");
 
-                        if (saw_nonempty_msgstr) {
-                            if (use_fuzzy || !fuzzy) {
-                                if (!dict.get_plural_forms()) {
-                                    warning("msgstr[N] seen, but no Plural-Forms given");
-                                } else {
-                                    if (msgstr_num.size() != dict.get_plural_forms().get_nplural()) {
-                                        warning("msgstr[N] count doesn't match Plural-Forms.nplural");
-                                    }
-                                }
-
-                                if (has_msgctxt)
-                                    dict.add_translation(msgctxt, msgid, msgid_plural, msgstr_num);
-                                else
-                                    dict.add_translation(msgid, msgid_plural, msgstr_num);
+                        if (saw_nonempty_msgstr && (use_fuzzy || !fuzzy)) {
+                            if (!dict.get_plural_forms()) {
+                                warning("msgstr[N] seen, but no Plural-Forms given");
+                            } else if (msgstr_num.size() != dict.get_plural_forms().get_nplural()) {
+                                warning("msgstr[N] count doesn't match Plural-Forms.nplural");
                             }
 
-                            if ((false)) {
-                                std::cout << (fuzzy ? "fuzzy" : "not-fuzzy") << std::endl;
-                                std::cout << "msgid \"" << msgid << "\"" << std::endl;
-                                std::cout << "msgid_plural \"" << msgid_plural << "\"" << std::endl;
-                                for (std::vector<std::string>::size_type i = 0; i < msgstr_num.size(); ++i)
-                                    std::cout << "msgstr[" << i << "] \"" << conv.convert(msgstr_num[i]) << "\"" << std::endl;
-                                std::cout << std::endl;
-                            }
+                            if (has_msgctxt)
+                                dict.add_translation(msgctxt, msgid, msgid_plural, msgstr_num);
+                            else
+                                dict.add_translation(msgid, msgid_plural, msgstr_num);
                         }
                     } else if (prefix("msgstr")) {
                         std::string msgstr = get_string(6);
 
                         if (msgid.empty()) {
                             parse_header(msgstr);
-                        } else if (!msgstr.empty()) {
-                            if (use_fuzzy || !fuzzy) {
-                                if (has_msgctxt)
-                                    dict.add_translation(msgctxt, msgid, conv.convert(msgstr));
-                                else
-                                    dict.add_translation(msgid, conv.convert(msgstr));
-                            }
-
-                            if ((false)) {
-                                std::cout << (fuzzy ? "fuzzy" : "not-fuzzy") << std::endl;
-                                std::cout << "msgid \"" << msgid << "\"" << std::endl;
-                                std::cout << "msgstr \"" << conv.convert(msgstr) << "\"" << std::endl;
-                                std::cout << std::endl;
-                            }
+                        } else if (!msgstr.empty() && (use_fuzzy || !fuzzy)) {
+                            if (has_msgctxt)
+                                dict.add_translation(msgctxt, msgid, tinygettext::IConv::convert(msgstr));
+                            else
+                                dict.add_translation(msgid, tinygettext::IConv::convert(msgstr));
                         }
                     } else {
                         error("expected 'msgstr' or 'msgid_plural'");
@@ -366,7 +340,7 @@ namespace tinygettext {
                     error("expected empty line");
 
                 next_line();
-            } catch (POParserError&) {}
+            } catch (POParserError&) {} // NOLINT(bugprone-empty-catch) recovered entry, keep parsing
         }
     }
 

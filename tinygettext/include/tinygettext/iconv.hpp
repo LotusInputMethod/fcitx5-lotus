@@ -33,13 +33,14 @@ namespace tinygettext {
     namespace detail {
         struct ConstPtrHack {
             const char** ptr;
-            inline ConstPtrHack(char** ptr_) : ptr(const_cast<const char**>(ptr_)) {}
-            inline ConstPtrHack(const char** ptr_) : ptr(ptr_) {}
-            inline operator const char**() const {
+            explicit ConstPtrHack(char** ptr_) : ptr(const_cast<const char**>(ptr_)) {}
+            explicit ConstPtrHack(const char** ptr_) : ptr(ptr_) {}
+            explicit operator const char**() const {
                 return ptr;
             }
-            inline operator char**() const {
-                return const_cast<char**>(ptr);
+            explicit operator char**() const {
+                // The iconv API predates const-correctness; this restores the mutable view.
+                return const_cast<char**>(ptr); // NOLINT(cppcoreguidelines-pro-type-const-cast)
             }
         };
     } // namespace detail
@@ -82,21 +83,22 @@ namespace tinygettext {
 
     class IConv {
       private:
-        std::string to_charset;
-        std::string from_charset;
-        iconv_t     cd;
+        std::string              to_charset;
+        std::string              from_charset;
+        [[maybe_unused]] iconv_t cd;
 
       public:
         IConv();
-        IConv(const std::string& fromcode, const std::string& tocode);
+        IConv(const std::string& from_charset_, const std::string& to_charset_);
         ~IConv();
 
-        void        set_charsets(const std::string& fromcode, const std::string& tocode);
-        std::string convert(const std::string& text);
+        IConv(const IConv&)                   = delete;
+        IConv& operator=(const IConv&)        = delete;
+        IConv(IConv&&)                        = delete;
+        IConv&             operator=(IConv&&) = delete;
 
-      private:
-        IConv(const IConv&);
-        IConv& operator=(const IConv&);
+        static void        set_charsets(const std::string& from_charset_, const std::string& to_charset_);
+        static std::string convert(const std::string& text);
     };
 
 } // namespace tinygettext

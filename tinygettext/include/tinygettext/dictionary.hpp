@@ -33,30 +33,35 @@ namespace tinygettext {
     languages and .po files at once use the DictionaryManager. */
     class Dictionary {
       private:
-        typedef std::unordered_map<std::string, std::vector<std::string> > Entries;
-        Entries                                                            entries;
+        using Entries = std::unordered_map<std::string, std::vector<std::string> >;
+        Entries entries;
 
-        typedef std::unordered_map<std::string, Entries>                   CtxtEntries;
-        CtxtEntries                                                        ctxt_entries;
+        using CtxtEntries = std::unordered_map<std::string, Entries>;
+        CtxtEntries ctxt_entries;
 
-        std::string                                                        charset;
-        PluralForms                                                        plural_forms;
+        std::string charset;
+        PluralForms plural_forms;
 
-        std::string                                                        translate(const Entries& dict, const std::string& msgid) const;
+        std::string translate(const Entries& dict, const std::string& msgid) const;
         std::string translate_plural(const Entries& dict, const std::string& msgid, const std::string& msgidplural, int num) const;
 
-        bool        m_has_fallback;
-        Dictionary* m_fallback;
+        bool        m_has_fallback{false};
+        Dictionary* m_fallback{};
 
       public:
         /** Constructs a dictionary converting to the specified \a charset (default UTF-8) */
-        Dictionary(const std::string& charset = "UTF-8");
+        explicit Dictionary(std::string charset = "UTF-8");
         ~Dictionary();
+
+        Dictionary(const Dictionary&)            = delete;
+        Dictionary& operator=(const Dictionary&) = delete;
+        Dictionary(Dictionary&&)                 = delete;
+        Dictionary& operator=(Dictionary&&)      = delete;
 
         /** Return the charset used for this dictionary */
         std::string get_charset() const;
 
-        void        set_plural_forms(const PluralForms&);
+        void        set_plural_forms(const PluralForms& /*plural_forms_*/);
         PluralForms get_plural_forms() const;
 
         /** Translate the string \a msgid. */
@@ -93,8 +98,8 @@ namespace tinygettext {
       void func(const std::string& msgid, const std::vector<std::string>& msgstrs) */
         template <class Func>
         Func foreach (Func func) {
-            for (Entries::iterator i = entries.begin(); i != entries.end(); ++i) {
-                func(i->first, i->second);
+            for (auto& entrie : entries) {
+                func(entrie.first, entrie.second);
             }
             return func;
         }
@@ -108,17 +113,13 @@ namespace tinygettext {
       void func(const std::string& ctxt, const std::string& msgid, const std::vector<std::string>& msgstrs) */
         template <class Func>
         Func foreach_ctxt(Func func) {
-            for (CtxtEntries::iterator i = ctxt_entries.begin(); i != ctxt_entries.end(); ++i) {
-                for (Entries::iterator j = i->second.begin(); j != i->second.end(); ++j) {
-                    func(i->first, j->first, j->second);
+            for (auto& ctxt_entrie : ctxt_entries) {
+                for (auto j = ctxt_entrie.second.begin(); j != ctxt_entrie.second.end(); ++j) {
+                    func(ctxt_entrie.first, j->first, j->second);
                 }
             }
             return func;
         }
-
-      private:
-        Dictionary(const Dictionary&)            = delete;
-        Dictionary& operator=(const Dictionary&) = delete;
     };
 
 } // namespace tinygettext

@@ -26,7 +26,7 @@ namespace tinygettext {
 
     class Log {
       public:
-        typedef void (*log_callback_t)(const std::string&);
+        using log_callback_t = void (*)(const std::string&);
 
         static log_callback_t log_info_callback;
         static log_callback_t log_warning_callback;
@@ -43,8 +43,13 @@ namespace tinygettext {
         std::ostringstream out;
 
       public:
-        Log(log_callback_t callback);
+        explicit Log(log_callback_t callback);
         ~Log();
+
+        Log(const Log&)                = delete;
+        Log& operator=(const Log&)     = delete;
+        Log(Log&&)                     = delete;
+        Log&          operator=(Log&&) = delete;
 
         std::ostream& get();
     };

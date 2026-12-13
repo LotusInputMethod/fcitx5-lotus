@@ -38,28 +38,33 @@ namespace tinygettext {
     on demand depending on which language was set. */
     class DictionaryManager {
       private:
-        typedef std::unordered_map<Language, Dictionary*, Language_hash> Dictionaries;
-        Dictionaries                                                     dictionaries;
+        using Dictionaries = std::unordered_map<Language, Dictionary*, Language_hash>;
+        Dictionaries dictionaries;
 
-        typedef std::deque<std::string>                                  SearchPath;
-        SearchPath                                                       search_path;
+        using SearchPath = std::deque<std::string>;
+        SearchPath                  search_path;
 
-        std::string                                                      charset;
-        bool                                                             use_fuzzy;
+        std::string                 charset;
+        bool                        use_fuzzy;
 
-        Language                                                         current_language;
-        Dictionary*                                                      current_dict;
+        Language                    current_language;
+        Dictionary*                 current_dict;
 
-        Dictionary                                                       empty_dict;
+        Dictionary                  empty_dict;
 
-        std::unique_ptr<FileSystem>                                      filesystem;
+        std::unique_ptr<FileSystem> filesystem;
 
-        void                                                             clear_cache();
+        void                        clear_cache();
 
       public:
-        DictionaryManager(const std::string& charset_ = "UTF-8");
-        DictionaryManager(std::unique_ptr<FileSystem> filesystem, const std::string& charset_ = "UTF-8");
+        explicit DictionaryManager(const std::string& charset_ = "UTF-8");
+        explicit DictionaryManager(std::unique_ptr<FileSystem> filesystem, std::string charset_ = "UTF-8");
         ~DictionaryManager();
+
+        DictionaryManager(const DictionaryManager&)            = delete;
+        DictionaryManager& operator=(const DictionaryManager&) = delete;
+        DictionaryManager(DictionaryManager&&)                 = delete;
+        DictionaryManager& operator=(DictionaryManager&&)      = delete;
 
         /** Return the currently active dictionary, if none is set, an empty
       dictionary is returned. */
@@ -91,11 +96,7 @@ namespace tinygettext {
         /** Return a set of the available languages in their country code */
         std::set<Language> get_languages();
 
-        std::string        convertFilename2Language(const std::string& s_in) const;
-
-      private:
-        DictionaryManager(const DictionaryManager&);
-        DictionaryManager& operator=(const DictionaryManager&);
+        static std::string convertFilename2Language(const std::string& s_in);
     };
 
 } // namespace tinygettext

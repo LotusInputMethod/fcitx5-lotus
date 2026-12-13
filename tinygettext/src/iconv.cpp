@@ -17,37 +17,31 @@
 //    misrepresented as being the original software.
 // 3. This notice may not be removed or altered from any source distribution.
 
-#include <ctype.h>
-#include <assert.h>
-#include <sstream>
-#include <errno.h>
-#include <stdexcept>
-#include <string.h>
-#include <stdlib.h>
+#include <cassert>
 
 #include "tinygettext/iconv.hpp"
 #include "tinygettext/log_stream.hpp"
 
 namespace tinygettext {
 
-    IConv::IConv() : to_charset(), from_charset(), cd(nullptr) {}
+    IConv::IConv() : cd(nullptr) {}
 
-    IConv::IConv(const std::string& from_charset_, const std::string& to_charset_) : to_charset(), from_charset(), cd(nullptr) {
+    IConv::IConv(const std::string& from_charset_, const std::string& to_charset_) : cd(nullptr) {
         set_charsets(from_charset_, to_charset_);
     }
 
 #ifdef TINYGETTEXT_UTF8_ONLY
 
-    IConv::~IConv() {}
+    IConv::~IConv() = default;
 
     void IConv::set_charsets(const std::string& from_charset_, const std::string& to_charset_) {
         if (from_charset_ != "UTF-8") {
             log_warning << "conversion from charset '" << from_charset_ << "' requested, but"
-                        << " tinygettext built without character conversion support" << std::endl;
+                        << " tinygettext built without character conversion support" << '\n';
         }
         if (to_charset_ != "UTF-8") {
             log_warning << "conversion to charset '" << to_charset_ << "' requested, but"
-                        << " tinygettext built without character conversion support" << std::endl;
+                        << " tinygettext built without character conversion support" << '\n';
         }
     }
 

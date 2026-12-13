@@ -35,25 +35,24 @@ namespace tinygettext {
         Dictionary&   dict;
         bool          use_fuzzy;
 
-        bool          running;
-        bool          eof;
-        bool          big5;
+        bool          eof{false};
+        bool          big5{false};
 
-        int           line_number;
+        int           line_number{0};
         std::string   current_line;
 
         IConv         conv;
 
-        POParser(const std::string& filename, std::istream& in_, Dictionary& dict_, bool use_fuzzy = true);
+        POParser(std::string filename, std::istream& in_, Dictionary& dict_, bool use_fuzzy = true);
         ~POParser();
 
         void        parse_header(const std::string& header);
         void        parse();
         void        next_line();
         std::string get_string(unsigned int skip);
-        void        get_string_line(std::ostringstream& str, size_t skip);
+        void        get_string_line(std::ostringstream& out, size_t skip);
         bool        is_empty_line();
-        bool        prefix(const char*);
+        bool        prefix(const char* /*prefix_str*/);
 #ifdef _WIN32
         void error(const std::string& msg);
 #else
@@ -68,9 +67,10 @@ namespace tinygettext {
         static void parse(const std::string& filename, std::istream& in, Dictionary& dict);
         static bool pedantic;
 
-      private:
-        POParser(const POParser&);
-        POParser& operator=(const POParser&);
+        POParser(const POParser&)            = delete;
+        POParser& operator=(const POParser&) = delete;
+        POParser(POParser&&)                 = delete;
+        POParser& operator=(POParser&&)      = delete;
     };
 
 } // namespace tinygettext
