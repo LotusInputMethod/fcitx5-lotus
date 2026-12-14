@@ -177,6 +177,7 @@ Các thư viện bên thứ ba (bao gồm các thành phần theo giấy phép M
 - **[VMK](https://github.com/thanhpy2009/VMK)** — dự án mà addon này fork trực tiếp, GPL-3.0-or-later.
 - **[fcitx5-bamboo](https://github.com/fcitx/fcitx5-bamboo)** — addon fcitx5 mà phần glue được dựa theo, LGPL-2.1.
 - **dux-qml-common (`DCommon`)** — bộ component giao diện QML được tinh chỉnh cho Qt 6.2+ tại [`settings-gui/qml/DCommon/`](settings-gui/qml/DCommon/), MIT, © 2025-2026 Avenge Media LLC. Bản MIT được giữ tại [`settings-gui/qml/DCommon/LICENSE`](settings-gui/qml/DCommon/LICENSE).
+- **[tinygettext](https://github.com/tinygettext/tinygettext)** — thư viện dịch đọc trực tiếp file `.po`, giấy phép zlib, © 2006-2020 Ingo Ruhnke và các tác giả đóng góp. Bản trong [`tinygettext/`](tinygettext/) **đã được chỉnh sửa** để phù hợp nhu cầu của dự án (không phải bản gốc); bản quyền và điều khoản zlib gốc được giữ tại [`tinygettext/LICENSE.md`](tinygettext/LICENSE.md).
 
 Phần C++ của engine (`lotus/`) là bản port từ bamboo-core và phát hành dưới GPL-3.0-or-later. Danh sách ghi công đầy đủ có trong [`CREDITS`](CREDITS) và trong mục **About** của ứng dụng.
 
