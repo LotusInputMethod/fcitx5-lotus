@@ -845,6 +845,73 @@ namespace {
         return checked;
     }
 
+    void case_oo_coda_restriction() {
+        KeyProcessor   engine(lotus::cachedInputMethod(lotus::InputMethodId::Telex), false);
+        lotus::Options opts;
+        opts.spellCheckWithDicts = false;
+        engine.setOptions(opts);
+
+        typeKeys(engine, "booost");
+        checkU32("preedit for [booost] restores to raw [booost] at t", engine.preedit(), U"booost");
+
+        engine.reset();
+        typeKeys(engine, "booos");
+        checkU32("preedit for [booos] keeps [bóo] while typing", engine.preedit(), U"bóo");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("commit for [booos ] restores to [booos ]", engine.takeCommit(), U"booos ");
+
+        engine.reset();
+        typeKeys(engine, "booons");
+        checkU32("preedit for [booons] keeps [boón] while typing", engine.preedit(), U"boón");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("commit for [booons ] restores to [booons ]", engine.takeCommit(), U"booons ");
+
+        engine.reset();
+        typeKeys(engine, "sooocs");
+        checkU32("preedit for [sooocs] produces [soóc]", engine.preedit(), U"soóc");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("commit for [sooocs ] produces [soóc ]", engine.takeCommit(), U"soóc ");
+
+        engine.reset();
+        typeKeys(engine, "booong");
+        checkU32("preedit for [booong] produces [boong]", engine.preedit(), U"boong");
+
+        engine.reset();
+        typeKeys(engine, "booongs");
+        checkU32("preedit for [booongs] produces [boóng]", engine.preedit(), U"boóng");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("commit for [booongs ] produces [boóng ]", engine.takeCommit(), U"boóng ");
+
+        engine.reset();
+        typeKeys(engine, "booongst");
+        checkU32("preedit for [booongst] restores to [booongst]", engine.preedit(), U"booongst");
+
+        auto dict = std::make_shared<lotus::Dictionary>();
+        dict->loadFromWords({"soóc", "boóng"});
+        engine.setDictionary(dict);
+        opts.spellCheckWithDicts = true;
+        engine.setOptions(opts);
+
+        engine.reset();
+        typeKeys(engine, "booost");
+        checkU32("dict mode: preedit for [booost] restores to [booost] at t", engine.preedit(), U"booost");
+
+        engine.reset();
+        typeKeys(engine, "booons");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("dict mode: commit for [booons ] restores to [booons ]", engine.takeCommit(), U"booons ");
+
+        engine.reset();
+        typeKeys(engine, "sooocs");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("dict mode: commit for [sooocs ] produces [soóc ]", engine.takeCommit(), U"soóc ");
+
+        engine.reset();
+        typeKeys(engine, "booongs");
+        engine.processKey(lotus::kFcitxSpace, {});
+        checkU32("dict mode: commit for [booongs ] produces [boóng ]", engine.takeCommit(), U"boóng ");
+    }
+
 } // namespace
 
 int run_key_processor() {
@@ -883,6 +950,7 @@ int run_key_processor() {
     case_restore_word_before_digits_in_macro_mode();
     case_horn_vowel_elongation();
     case_horn_elongation_dict_edges();
+    case_oo_coda_restriction();
     const long goldenRows = replayGolden();
 
     return checkExitCode("lotus key processor: all checks passed (golden " + std::to_string(goldenRows) + " rows)");
