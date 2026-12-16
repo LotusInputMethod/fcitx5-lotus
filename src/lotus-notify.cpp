@@ -87,7 +87,8 @@ void notifyMissingUinputServer() {
     body += '\n';
     body += kLotusDocsUrl;
 
-    NotificationPtr notification{notify_notification_new(_("Lotus: the uinput server is not running"), body.c_str(), "fcitx5-lotus")};
+    const std::string summary = _("Lotus: the uinput server is not running");
+    NotificationPtr   notification{notify_notification_new(summary.c_str(), body.c_str(), "fcitx5-lotus")};
     if (notification == nullptr) {
         LOTUS_WARN("Cannot create the uinput server notification");
         return;

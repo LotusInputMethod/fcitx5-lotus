@@ -37,13 +37,6 @@ namespace lotus::i18n {
      */
     [[nodiscard]] std::string translate(std::string_view msgid);
 
-    /**
-     * @brief Translates a msgid and keeps the result valid until the next call on this thread.
-     * @param msgid English source string.
-     * @return Pointer to a thread-local translation buffer.
-     */
-    [[nodiscard]] const char* translateCStr(const char* msgid);
-
 } // namespace lotus::i18n
 
 #endif // _COMMON_I18N_H_

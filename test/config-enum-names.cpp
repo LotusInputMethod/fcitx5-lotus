@@ -94,6 +94,8 @@ int runConfigEnumNames() {
           fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::English) == "English" &&
               fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::Vietnamese) == "Vietnamese");
     lotus::i18n::setLanguage(true);
+    const fcitx::lotusAppRule rule;
+    check("app rule title joins two translations", rule.commitInterval.description() == "Khoảng cách giữa 2 commit (ms, 0 = mặc định)");
     const fcitx::lotusConfig vietnameseConfig;
     check("Vietnamese config title", vietnameseConfig.spellCheck.description() == "Bật kiểm tra chính tả bằng từ điển");
 

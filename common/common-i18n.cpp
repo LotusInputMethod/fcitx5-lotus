@@ -25,10 +25,11 @@
 #include <tinygettext/log.hpp>
 
 namespace {
-    std::mutex                            g_updateMutex;
-    std::atomic<tinygettext::Dictionary*> g_dictionary{nullptr};
+    std::mutex g_updateMutex;
+    // Non-owning; DictionaryManager keeps dictionaries alive for the process lifetime.
+    std::atomic<const tinygettext::Dictionary*> g_dictionary{nullptr};
 
-    tinygettext::DictionaryManager&       manager() {
+    tinygettext::DictionaryManager&             manager() {
         static std::unique_ptr<tinygettext::DictionaryManager> instance = [] {
             auto dictManager = std::make_unique<tinygettext::DictionaryManager>("UTF-8");
             tinygettext::Log::set_log_info_callback(nullptr); // no "Couldn't translate" spam
@@ -67,17 +68,11 @@ namespace lotus::i18n {
         if (msgid.empty()) {
             return {};
         }
-        tinygettext::Dictionary* dictionary = g_dictionary.load(std::memory_order_acquire);
+        const tinygettext::Dictionary* dictionary = g_dictionary.load(std::memory_order_acquire);
         if (dictionary == nullptr) {
             return std::string(msgid);
         }
         return dictionary->translate(std::string(msgid));
-    }
-
-    const char* translateCStr(const char* msgid) {
-        thread_local std::string buffer;
-        buffer = translate(msgid == nullptr ? std::string_view{} : std::string_view(msgid));
-        return buffer.c_str();
     }
 
 } // namespace lotus::i18n
