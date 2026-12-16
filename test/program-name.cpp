@@ -5,23 +5,20 @@
  */
 
 #include "lotus-utils.h"
+#include "test-utils.h"
 
 #include <array>
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <source_location>
 #include <string>
 
 #include <unistd.h>
 
 namespace {
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "program name resolution must follow the app-rule platform rules", location);
     }
 
     std::string readSelfComm() {
@@ -51,10 +48,5 @@ int main() {
     check("empty name falls back to the focused program", resolveProgramName("", "code") == "code");
     check("both unknown", resolveProgramName("wayland", "").empty());
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus program name: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus program name: all checks passed");
 }

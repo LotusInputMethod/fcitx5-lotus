@@ -1,32 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Sanity checks for the golden corpus: the files must exist, parse, and keep the column layout the
-// differential tests rely on.
+/**
+ * @file lotus-golden-smoke.cpp
+ * @brief The golden corpus files exist, parse, and keep the column layout the differential tests rely on.
+ */
 #include "golden-reader.h"
+#include "test-utils.h"
 
-#include <cstdio>
+#include <algorithm>
+#include <source_location>
 #include <string>
 
 namespace {
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
-    }
-
-    // LOTUS_GOLDEN_DIR redirects the smoke check to a locally generated sweep; the compiled in
-    // LOTUS_TEST_GOLDEN_DIR stays the default for the committed corpus.
-    const char* goldenDir() {
-        if (const char* override = std::getenv("LOTUS_GOLDEN_DIR")) {
-            return override;
-        }
-        return LOTUS_TEST_GOLDEN_DIR;
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the golden corpus must stay parseable and keep its column layout", location);
     }
 
     std::string goldenPath(const char* name) {
@@ -44,18 +32,9 @@ int run_golden_smoke() {
     check("engine core rows", !core.empty());
     check("key processor rows", !wrapper.empty());
 
-    for (const auto& row : charset) {
-        check("charset columns", row.fields.size() == 3U);
-        break;
-    }
-    for (const auto& row : core) {
-        check("engine core columns", row.fields.size() == 9U);
-        break;
-    }
-    for (const auto& row : wrapper) {
-        check("key processor columns", row.fields.size() == 11U);
-        break;
-    }
+    check("charset columns", std::ranges::all_of(charset, [](const GoldenRow& row) { return row.fields.size() == 3U; }));
+    check("engine core columns", std::ranges::all_of(core, [](const GoldenRow& row) { return row.fields.size() == 9U; }));
+    check("key processor columns", std::ranges::all_of(wrapper, [](const GoldenRow& row) { return row.fields.size() == 11U; }));
 
     // The corpus drives 2000 random sequences plus 48 curated ones.
     check("engine core case count", core.size() > 13000U);
@@ -74,10 +53,6 @@ int run_golden_smoke() {
     check("hex decode empty", fromHex("").empty());
     check("hex parse", hexValue("ff08") == 0xFF08U);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus golden smoke: charset=%zu core=%zu key_processor=%zu rows\n", charset.size(), core.size(), wrapper.size());
-    return 0;
+    return checkExitCode("lotus golden smoke: charset=" + std::to_string(charset.size()) + " core=" + std::to_string(core.size()) +
+                         " key_processor=" + std::to_string(wrapper.size()) + " rows");
 }

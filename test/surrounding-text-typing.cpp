@@ -1,17 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Duc Vu <ducvd89@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Types whole words in Surrounding Text mode against a simulated client text: every commit and
-// deleteSurroundingText is applied to the text, and a key the engine lets through is appended as
-// the client would. Guards the W2U undo: "ww" must leave "w", not "ưw".
+/**
+ * @file surrounding-text-typing.cpp
+ * @brief Whole words typed in Surrounding Text mode against a simulated client document.
+ */
 #include "lotus-engine.h"
 #include "test-input-context.h"
+#include "test-utils.h"
 
 #include <fcitx-utils/utf8.h>
 
 #include <array>
-#include <iostream>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -93,13 +93,12 @@ int main() {
     };
 
     Typer typer{.engine = &engine, .entry = &entry, .context = context.get(), .text = {}};
-    int   failures = 0;
     for (const Case& test : cases) {
         const std::string got = typer.type(test.keys);
         if (got != test.want) {
-            std::cerr << "Surrounding Text typing '" << test.keys << "': expected '" << test.want << "', got '" << got << "'\n";
-            ++failures;
+            reportFailure("Surrounding Text typing '" + std::string(test.keys) + "'", test.want, got,
+                          "every commit and deleteSurroundingText must keep the simulated client text consistent with the engine");
         }
     }
-    return failures == 0 ? 0 : 1;
+    return checkExitCode("lotus surrounding text typing: all checks passed");
 }

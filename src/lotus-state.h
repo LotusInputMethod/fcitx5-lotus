@@ -2,7 +2,6 @@
  * SPDX-FileCopyrightText: 2022-2022 CSSlayer <wengxt@gmail.com>
  * SPDX-FileCopyrightText: 2025 Võ Ngô Hoàng Thành <thanhpy2009@gmail.com>
  * SPDX-FileCopyrightText: 2026 Nguyễn Hoàng Kỳ  <nhktmdzhg@gmail.com>
- * SPDX-FileCopyrightText: 2026 Kazoku <k4zoku@disr.it>
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
@@ -26,6 +25,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <fcitx-utils/dbus/bus.h>
 #include <fcitx-utils/event.h>
 #include <fcitx/inputcontext.h>
 #include <memory>
@@ -122,6 +122,23 @@ namespace fcitx {
          * @return True if no history.
          */
         [[nodiscard]] bool isEmptyHistory() const;
+
+        /**
+         * @brief Reports whether a key event arrived within the given window.
+         * @param windowMs Window in milliseconds.
+         * @return True when the last key was processed inside the window.
+         */
+        [[nodiscard]] bool hadRecentKey(int windowMs) const;
+
+        /**
+         * @brief Marks a real pointer click seen while a replacement was in flight.
+         */
+        void markPointerClickDuringReplacement();
+
+        /**
+         * @brief Clears the old word history without dropping queued keys or the pending commit.
+         */
+        void clearWordHistoryForClick();
         friend class EmojiCandidateWord;
         friend class LotusEngine;
 
@@ -133,6 +150,14 @@ namespace fcitx {
             X11Test,            ///< Xtest on an X11 session
         };
 
+        /// @brief Ordered stages of an echo-driven replacement on the D-Bus frontend.
+        enum class CommitPipelineState : std::uint8_t {
+            Idle,           ///< No commit/keys pipeline is in flight
+            SendTextCommit, ///< The text commit is queued on the D-Bus connection
+            WaitForDbusAck, ///< Waiting for the bus to route the commit before injecting keys
+            SendKeyEvents,  ///< The virtual keyboard burst is being injected
+        };
+
         LotusEngine&                          engine_; // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
         InputContext&                         ic_;     // NOLINT(cppcoreguidelines-avoid-const-or-ref-data-members)
         std::shared_ptr<lotus::KeyProcessor>  lotusEngine_;
@@ -140,24 +165,29 @@ namespace fcitx {
         bool                                  hasHistory_            = false;
         size_t                                expectedBackspaces_    = 0;
         size_t                                currentBackspaceCount_ = 0;
-        bool                                  realSelect_            = false;                  ///< when real shift +left is send
         bool                                  echoTriggerPending_    = false;                  ///< the injected burst commits on its last echo
         InjectionBackend                      injectionBackend_      = InjectionBackend::None; ///< backend delivering the in-flight burst
         pid_t                                 appHookPid_            = 0;
         uint64_t                              appHookRequestId_      = 0;
         bool                                  appHookPending_        = false; ///< Context-local AppHook replacement, including completion processing
-        bool                                  appHookSelect_         = false; ///< AppHook burst extends a Shift+Left selection before Delete
-        bool                                  lastSelect_            = false; ///< kind of the most recent burst, for replay
         std::u32string                        pendingCommitString_;
-        std::u32string                        commitBatch_;                   ///< Text of the replacement batch, sent as one commitString
-        std::unique_ptr<EventSourceTime>      deferredCommitTimer_;           ///< Pending dbus commit timer
-        std::unique_ptr<EventSourceTime>      mouseClickWatchdog_;            ///< Commits the preedit a click left behind
-        bool                                  selectAbortDeferred_ = false;   ///< Select burst kept alive across a focus bounce
-        uint32_t                              burstIntervalMs_     = 0;       ///< Pacing of the in-flight uinput burst, used to re-arm its deadline
-        std::u32string                        deferredCommitText_;            ///< Text waiting for the deferred commit
-        bool                                  deferredCommitPending_ = false; ///< Timer armed and not fired yet
-        bool                                  deferCommits_          = false; ///< Route the batch through the deferred timer
-        LotusAppRuleSetting                   appRuleSetting_;                ///< Per-app rule (mode + delay overrides) pushed by the engine
+        std::u32string                        commitBatch_;                                       ///< Text of the replacement batch, sent as one commitString
+        std::unique_ptr<EventSourceTime>      deferredCommitTimer_;                               ///< Pending dbus commit timer
+        std::unique_ptr<EventSourceTime>      mouseClickWatchdog_;                                ///< Commits the preedit a click left behind
+        uint32_t                              burstIntervalMs_ = 0;                               ///< Pacing of the in-flight uinput burst, used to re-arm its deadline
+        std::u32string                        deferredCommitText_;                                ///< Text waiting for the deferred commit
+        bool                                  deferredCommitPending_ = false;                     ///< Timer armed and not fired yet
+        bool                                  deferCommits_          = false;                     ///< Route the batch through the deferred timer
+        size_t                                pendingEchoBurstCount_ = 0;                         ///< Backspaces waiting for the D-Bus ack
+        uint64_t                              pendingEchoBurstToken_ = 0;                         ///< Replacement generation the waiting burst belongs to
+        CommitPipelineState                   commitPipeline_        = CommitPipelineState::Idle; ///< Current stage of the D-Bus pipeline
+        std::unique_ptr<dbus::Slot>           dbusAckSlot_;                                       ///< Pending D-Bus barrier call
+        bool                                  dbusAckPending_ = false;                            ///< Barrier call armed and not answered yet
+        std::unique_ptr<EventSourceTime>      commitPipelineKick_;                                ///< Runs the pipeline outside the key event
+        int64_t                               burstInjectedAtMs_ = 0;                             ///< Injection time of the in-flight key burst
+        int64_t                               lastEchoAtMs_      = 0;                             ///< Arrival time of the previous backspace echo
+        int64_t                               echoGapMs_         = 0;                             ///< Largest observed gap between backspace echoes
+        LotusAppRuleSetting                   appRuleSetting_;                                    ///< Per-app rule (mode + delay overrides) pushed by the engine
         std::u32string                        emojiBuffer_;
         std::vector<EmojiEntry>               emojiCandidates_;
         KeyBuffer                             bufferedKeys_; ///< Keystrokes buffered during replacement
@@ -166,23 +196,19 @@ namespace fcitx {
         bool                                  shouldCapitalize_      = false;
         bool                                  isPrevPunctuation_     = false;
         int64_t                               lastDeactivateTime_    = 0;
+        int64_t                               lastKeyTimeMs_         = 0;     ///< Last key event timestamp
+        bool                                  clickClearPending_     = false; ///< Clear the old word when the in-flight replacement finishes
         int64_t                               deletionInterruptedAt_ = 0;     ///< when deactivate() cut an in-flight replacement (0 = none)
         bool                                  deferredFocusOut_      = false; ///< uinput focus-out reset waiting for activate()
         bool                                  trackingModifierTap_   = false; ///< Selected modifier held, waiting for consecutive keyup
-        bool                                  shiftHeld_             = false; ///< Live Shift press state tracked from key events
+        bool                                  shiftLeftHeld_         = false; ///< Live Shift_L press state tracked from key events
+        bool                                  shiftRightHeld_        = false; ///< Live Shift_R press state tracked from key events
         bool                                  macroSkip_             = false; ///< Macro disabled for the current word
         bool                                  isLibreoffice_         = false;
-        bool                                  isChromium_            = false;
         int64_t                               replacementDeadlineMs_ = 0; ///< ms by which every injected backspace must be echoed (0 = no replacement in flight)
         int64_t                               replacementEchoGrace_  = 0; ///< deadline grace re-armed on each echo
         uint64_t                              replacementToken_      = 0; ///< invalidates a queued virtual-keyboard completion
         std::chrono::steady_clock::time_point lastCommitTime_;
-
-        // Replacement aborted at focus-out, committed once focus returns.
-        bool           uinputAbortPending_ = false; ///< aborted replacement awaiting its commit
-        std::u32string stashedCommit_;              ///< replacement text that must not be lost
-        std::u32string stashedNewWord_;             ///< post-replacement word (oldPreBuffer_ at abort time)
-        int64_t        uinputAbortTimeMs_ = 0;      ///< when the abort happened
 
         /**
          * @brief Performs a reset without the uinput focus-out deferral.
@@ -240,15 +266,6 @@ namespace fcitx {
         void sendBackspaceUinput(size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay);
 
         /**
-         * @brief Asks the uinput server to select count characters with Shift+Left.
-         * @param count Number of characters to select.
-         * @param preDelay Delay in milliseconds before executing the keyboard operation.
-         * @param interval Delay in milliseconds between consecutive injected keys.
-         * @param postDelay Delay in milliseconds after completing the keyboard operation.
-         */
-        void sendSelectUinput(size_t count, uint32_t preDelay, uint32_t interval, uint32_t postDelay);
-
-        /**
          * @brief Sends Cancel to drop the keys still pending from the in-flight replacement.
          */
         void cancelPendingUinput();
@@ -257,21 +274,6 @@ namespace fcitx {
          * @brief Discards replacement and commit state when a shared context changes applications.
          */
         void discardForAppChange();
-
-        /**
-         * @brief Cancels the in-flight burst and stashes the replacement text for the refocus commit.
-         */
-        void abortPendingUinputReplacement();
-
-        /**
-         * @brief Keeps a Select burst alive across a focus out.
-         */
-        void deferSelectAbort();
-
-        /**
-         * @brief Drops a deferred Select abort, keeping the in-flight burst alive across a focus bounce.
-         */
-        void cancelSelectAbort();
 
         /**
          * @brief Arms the watchdog that drops a preedit left alive by a click.
@@ -284,22 +286,19 @@ namespace fcitx {
         void cancelMouseClickWatchdog();
 
         /**
-         * @brief Abandons a deferred Select burst when another context took the focus away for good.
-         */
-        void abortDeferredSelectIfPending();
-
-        /**
          * @brief Re-arms the echo deadline of the in-flight burst after a focus bounce.
          */
         void rearmReplacementDeadline();
 
+        /// @brief Formats the backend, generation and echo counts for an in-flight replacement.
+        [[nodiscard]] std::string replacementProgress() const;
+
         /**
          * @brief Emits the echo-driven burst through the backend that was selected for it.
-         * @param count Number of BackSpace (or Shift+Left in Select mode) events.
-         * @param select True to select with Shift+Left and Delete instead of backspacing.
+         * @param count Number of BackSpace events.
          * @return True when the backend accepted the burst.
          */
-        bool injectEchoBurst(size_t count, bool select);
+        bool injectEchoBurst(size_t count);
 
         /**
          * @brief Runs a task after the delay on the worker of the selected backend.
@@ -307,16 +306,6 @@ namespace fcitx {
          * @param task Task to run on that worker thread.
          */
         void scheduleAfterInjection(int delayMs, std::function<void()> task);
-
-        /**
-         * @brief Commits the replacement text stashed at focus-out; stale stashes are dropped.
-         */
-        void reconcileAbortedUinputReplacement();
-
-        /**
-         * @brief Drops the stash of an aborted replacement and replays buffered keys.
-         */
-        void dropAbortedUinputStash();
 
         /**
          * @brief Handles the pre-dispatch guards of a key event (engine presence, shift in
@@ -375,13 +364,6 @@ namespace fcitx {
         void handleActiveMode(KeyEvent& keyEvent, KeySym currentSym);
 
         /**
-         * @brief Checks if autofill is certain for surrounding text.
-         * @param s The surrounding text.
-         * @return True if autofill should proceed.
-         */
-        bool isAutofillCertain(const SurroundingText& s);
-
-        /**
          * @brief Handles key events in preedit mode.
          * @param keyEvent The key event to process.
          * @param currentSym Current key symbol.
@@ -429,8 +411,26 @@ namespace fcitx {
         void finishReplacementNow();
         /** @brief Aborts an apphook replacement whose delivery cannot be determined. */
         void abortUncertainAppHookReplacement();
-        /** @brief Stages a completed AppHook replacement for the original context to refocus. */
-        void deferCompletedAppHookReplacement();
+
+        /**
+         * @brief Computes the pre-delay needed before virtual keyboard injection to let pending commits land.
+         * @param commitMs Configured commit interval in milliseconds.
+         * @return Delay in milliseconds (0 when no pending commit needs waiting).
+         */
+        [[nodiscard]] uint32_t computeCommitPreDelay(int commitMs) const;
+
+        /**
+         * @brief Reports whether an echo frontend (dbus/x11/xim/fcitx4) committed recently enough that a
+         *        forwarded key could overtake the commit on the way to the client.
+         * @return True while subsequent printable keys should share the commit channel.
+         */
+        [[nodiscard]] bool isRecentEchoCommit() const;
+
+        /**
+         * @brief Delivers direct non-replacement text when keyEvent.forward() cannot be relied upon.
+         * @param text Unicode text to commit or inject.
+         */
+        void commitOrInjectText(std::u32string_view text);
 
         /**
          * @brief Performs text replacement via virtual-keyboard-unstable-v1 when
@@ -525,14 +525,65 @@ namespace fcitx {
         void flushCommitBatch();
 
         /**
+         * @brief Flushes the batch immediately, merging any commit deferred for the event loop.
+         */
+        void flushCommitBatchNow();
+
+        /**
          * @brief Arms the deferred commit timer when it is not armed yet.
          */
         void scheduleDeferredCommit();
 
         /**
+         * @brief Queues the echo-driven key burst behind the D-Bus text commit.
+         *
+         * The pipeline runs outside the current key event so a commit batched into a
+         * ProcessKeyEventBatch reply leaves before the barrier call.
+         * @param count Number of backspaces to inject.
+         */
+        void scheduleEchoBurstAfterCommit(size_t count);
+
+        /**
+         * @brief Moves the pipeline forward after the text commit is on the bus.
+         *
+         * When the D-Bus module is available it sends a Ping barrier and waits for the
+         * reply; the reply proves the bus routed the preceding CommitString. Without a
+         * bus (headless tests, non-dbus frontend) the burst is injected directly.
+         */
+        void startDbusAckWait();
+
+        /**
+         * @brief Injects the queued echo burst after the D-Bus ack, or as a fallback.
+         */
+        void runPendingEchoBurst();
+
+        /**
+         * @brief Returns the settle delay before committing after the last echo.
+         *
+         * The observed echo gap estimates how long the client needs to receive the
+         * injected keys. Adding one settle window keeps a 1 ms post-delay safe while
+         * respecting larger configured delays.
+         * @param configuredMs Configured post-delay in milliseconds.
+         * @return Delay to use, clamped to the supported range.
+         */
+        [[nodiscard]] int adaptivePostDelayMs(int configuredMs) const;
+
+        /**
+         * @brief Returns the connection the input context is registered on.
+         *
+         * This is the connection that carries the context's CommitString signal,
+         * which may be the portal bus rather than the module's main bus.
+         * @return The registered bus, or null for non-D-Bus input contexts.
+         */
+        [[nodiscard]] dbus::Bus* dbusBus() const;
+
+        /**
          * @brief Delivers text that is still waiting for the deferred timer, then the current batch.
          */
         void deliverPendingCommits();
+
+        /// @brief Records whether a pressed key was queued or dropped while waiting for a replacement or commit.
+        void bufferKey(KeyEntry entry, std::string_view phase);
 
         /**
          * @brief Replays keystrokes buffered during replacement.
@@ -572,10 +623,12 @@ namespace fcitx {
         void trackShiftModifier(const KeyEvent& keyEvent);
 
         /**
-         * @brief Reports whether Shift is currently held, from tracked events.
-         * @return True while either Shift key is pressed without its release.
+         * @brief Whether either Shift_L or Shift_R is currently held.
+         * @return True while at least one Shift key is held.
          */
-        [[nodiscard]] bool isShiftHeld() const;
+        [[nodiscard]] bool isShiftHeld() const noexcept {
+            return shiftLeftHeld_ || shiftRightHeld_;
+        }
 
         /**
          * @brief Forgets the tracked Shift state, e.g. after a focus-out may have swallowed a release.
@@ -591,13 +644,6 @@ namespace fcitx {
          * @brief Clears the macro-skip state and re-syncs the engine.
          */
         void resetMacroSkip();
-
-        /**
-         * @brief get unshift key of a key symbol
-         * @param sym Key symbol need to unshift
-         * @return The unshifted key symbol
-         */
-        static KeySym unshiftKeySym(KeySym sym);
     };
 
 } // namespace fcitx

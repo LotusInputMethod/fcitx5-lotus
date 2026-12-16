@@ -41,3 +41,5 @@ tools/gen_engine_data.py
 *.log
 __pycache__/
 CMakeUserPresets.json
+.docs/
+AGENTS.md

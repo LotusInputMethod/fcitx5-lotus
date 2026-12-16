@@ -1,14 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Port of every Test* function of bamboo/bamboo-core/bamboo_test.go, in file order, plus a replay of
-// the whole test/golden/engine_core.tsv corpus that the Go engine dumped itself. Every mode, input
-// and expectation is copied verbatim from the Go tests (or from the golden file); nothing is hand
-// guessed. Column semantics of the corpus are documented in bamboo/golden_dump_test.go: the "mode"
-// column is only the mode handed to ProcessKey, while processedHex is always
-// GetProcessedString(VietnameseMode | FullText) (mask 33) and isValid is IsValid(true).
-#include <optional>
+/**
+ * @file lotus-engine-test.cpp
+ * @brief Go-parity engine checks plus a differential replay of the whole golden/engine_core.tsv corpus.
+ */
 #include "engine.h"
 
 #include "input_method.h"
@@ -16,11 +12,14 @@
 #include "utf8.h"
 
 #include "golden-reader.h"
+#include "test-utils.h"
 
 #include <array>
 #include <cstdint>
 #include <cstdio>
 #include <memory>
+#include <optional>
+#include <source_location>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -37,8 +36,6 @@ namespace {
     constexpr lotus::ModeSet kEnglish            = lotus::toMask(Mode::EnglishMode);
     constexpr lotus::ModeSet kVietnameseFullText = lotus::toMask(Mode::VietnameseMode) | lotus::toMask(Mode::FullText);
 
-    int                      failures = 0;
-
     // Engine flags of the Go tests: EstdFlags without the W2U / std tone style bit.
     lotus::EngineFlags withoutW2u() {
         lotus::EngineFlags flags = lotus::kEstdFlags;
@@ -50,31 +47,13 @@ namespace {
         return flags.remove(lotus::EngineFlag::StdToneStyle);
     }
 
-    // Renders a code point list as "U+XXXX U+YYYY", used to report mismatching expectations.
-    std::string hexOf(std::u32string_view text) {
-        std::string          out;
-        std::array<char, 16> buffer{};
-        for (const char32_t codePoint : text) {
-            std::snprintf(buffer.data(), buffer.size(), "%sU+%04X", out.empty() ? "" : " ", static_cast<unsigned int>(codePoint));
-            out += buffer.data();
-        }
-        return out;
+    void checkU32(const char* name, std::u32string_view actual, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
+        ::checkU32(name, actual, expected, "engine behaviour must match the expectations ported from the Go tests", location);
     }
 
-    void checkU32(const char* name, std::u32string_view actual, std::u32string_view expected) {
-        if (actual == expected) {
-            return;
-        }
-        std::printf("FAIL %s: got [%s], expected [%s]\n", name, hexOf(actual).c_str(), hexOf(expected).c_str());
-        ++failures;
-    }
-
-    void checkValid(const char* name, Engine& engine, bool inputIsFullComplete, bool expected) {
+    void checkValid(const char* name, Engine& engine, bool inputIsFullComplete, bool expected, const std::source_location& location = std::source_location::current()) {
         const bool actual = engine.isValid(inputIsFullComplete);
-        if (actual != expected) {
-            std::printf("FAIL %s: got %s, expected %s\n", name, actual ? "true" : "false", expected ? "true" : "false");
-            ++failures;
-        }
+        ::check(actual == expected, name, boolText(expected), boolText(actual), "IsValid must agree with the Go engine's validity for the composed word", location);
     }
 
     // Go's newStdEngine: Telex + EstdFlags + BracketTransformEverywhere.
@@ -461,15 +440,15 @@ namespace {
         type(engine, U"nhuw", kVietnamese);
         checkU32("Process [nhuw]", processed(engine, kVietnamese), U"như");
         checkValid("Findresultmatch full", engine, true, true);
-        // AddDictionaryToSpellingTrie(map[string]bool{"thứ": true})
         engine.reset();
+        // The Go test seeds the spelling trie with "thứ" before this word.
         type(engine, U"thuw", kVietnamese);
         checkValid("thuw is valid", engine, true, true);
         engine.reset();
         type(engine, U"thow", kVietnamese);
         checkValid("thow is valid", engine, true, true);
         engine.reset();
-        // AddDictionaryToSpellingTrie(map[string]bool{"tôi": true, "tối": true, "tời": true, "tơi": true})
+        // The Go test seeds the spelling trie with {tôi, tối, tời, tơi} here.
         type(engine, U"tooi", kVietnamese);
         checkU32("Process [tooi]", processed(engine, kVietnamese), U"tôi");
         checkValid("Findresultmatch full", engine, true, true);
@@ -490,7 +469,6 @@ namespace {
         type(engine, U"turyn", kVietnamese);
         engine.removeLastChar(true);
         engine.removeLastChar(true);
-        // engine.ProcessString("r", VietnameseMode)
         checkU32("Process turyen,BS,BS,BS,r", processed(engine, kVietnamese), U"tủ");
         engine.reset();
         type(engine, U"chuyển", kVietnamese);
@@ -505,10 +483,6 @@ namespace {
         engine.reset();
         type(engine, U"quawcj", kVietnamese);
         checkU32("Process quawcj", processed(engine, kVietnamese), U"quặc");
-        // eechs
-        engine.reset();
-        type(engine, U"quawcj", kVietnamese);
-        checkU32("Process quawcj", processed(engine, kVietnamese), U"quặc");
         engine.reset();
         type(engine, U"tôi）t", kEnglish);
         checkU32("Process [tôi）t]", processed(engine, kVietnamese), U"t");
@@ -516,11 +490,11 @@ namespace {
     }
 
     void case_ew2u_enabled() {
-        // Standard Telex (no w -> ư rule)
-        const lotus::InputMethod im = lotus::cachedInputMethod(lotus::InputMethodId::Telex);
+        // Standard Telex (no w -> ư rule); bind by reference, the cache owns the object.
+        const lotus::InputMethod& im = lotus::cachedInputMethod(lotus::InputMethodId::Telex);
 
         // Flag OFF
-        Engine engine(lotus::cachedInputMethod(lotus::InputMethodId::Telex), withoutW2u());
+        Engine engine(im, withoutW2u());
         engine.processKey(U'w', kVietnamese);
         checkU32("Ew2uEnabled OFF: Process [w]", processed(engine, kVietnamese), U"w");
 
@@ -549,13 +523,11 @@ namespace {
             engine.processString(typed, kVietnamese);
             const std::u32string got = engine.processedString(kVietnamese);
             if (got != want) {
-                std::printf("FAIL Process [%s], got [%s], expected [%s]\n", hexOf(typed).c_str(), hexOf(got).c_str(), hexOf(want).c_str());
-                ++failures;
+                reportFailure("Process [" + hexOf(typed) + "]", hexOf(want), hexOf(got), "free CV spelling must compose the word the rime rules allow");
             }
             const bool valid = engine.isValid(true);
             if (valid != wantValid) {
-                std::printf("FAIL IsValid(true) for [%s]: got %s, expected %s\n", hexOf(typed).c_str(), valid ? "true" : "false", wantValid ? "true" : "false");
-                ++failures;
+                reportFailure("IsValid(true) for [" + hexOf(typed) + "]", boolText(wantValid), boolText(valid), "the composed word must keep the validity the Go engine reports");
             }
         };
 
@@ -647,14 +619,6 @@ namespace {
 
     // Replays test/golden/engine_core.tsv: one engine per case id, built from the flags/w2u/bracket
     // of its first row, then one ProcessKey per step. Returns the number of rows checked.
-    // LOTUS_GOLDEN_DIR redirects the replay to a locally generated sweep; the compiled in
-    // LOTUS_TEST_GOLDEN_DIR stays the default for the committed corpus.
-    const char* goldenDir() {
-        if (const char* override = std::getenv("LOTUS_GOLDEN_DIR")) {
-            return override;
-        }
-        return LOTUS_TEST_GOLDEN_DIR;
-    }
 
     // The corpus stores the modes as the integers of the Go API; -1 is the engine internal "follow the
     // flags" state, which is the state a fresh engine starts in, so the setter stays untouched.
@@ -709,13 +673,14 @@ namespace {
                 ++mismatches;
                 if (shown < 20) {
                     ++shown;
-                    std::printf("FAIL golden %s step %s key U+%04X mode %u: processed=[%s], expected=[%s], valid=%d, want=%d\n", id.c_str(), row.fields[1].c_str(),
-                                static_cast<unsigned>(key), mode.bits, actual.c_str(), expected.c_str(), valid ? 1 : 0, wantValid ? 1 : 0);
+                    reportFailure("golden " + id + " step " + row.fields[1] + " key " + hexOf(std::u32string(1, key)) + " mode " + std::to_string(mode.bits),
+                                  "processed=[" + expected + "], valid=" + (wantValid ? "1" : "0"), "processed=[" + actual + "], valid=" + (valid ? "1" : "0"),
+                                  "the engine must reproduce the golden corpus the Go engine dumped");
                 }
             }
         }
         std::printf("checked=%ld mismatches=%d\n", checked, mismatches);
-        failures += mismatches;
+        addSilentFailures(mismatches, shown);
         return checked;
     }
 
@@ -771,10 +736,5 @@ int run_engine() {
     case_horn_vowel_elongation();
     const long goldenRows = replayGolden();
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus engine: all checks passed (47 cases + golden %ld rows)\n", goldenRows);
-    return 0;
+    return checkExitCode("lotus engine: all checks passed (47 cases + golden " + std::to_string(goldenRows) + " rows)");
 }

@@ -1,14 +1,17 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Hand built compositions covering every branch of bamboo-core/flattener.go (mark, tone, raw mark,
-// English mode, virtual keys, ToneLess/MarkLess/LowerCase) plus the composition split helpers.
+/**
+ * @file lotus-flattener-test.cpp
+ * @brief Every branch of bamboo-core/flattener.go, plus the composition split helpers.
+ */
+#include "canvas-check.h"
 #include "composition.h"
 #include "flattener.h"
+#include "test-utils.h"
 
-#include <cstdio>
 #include <memory>
+#include <source_location>
 #include <string>
 #include <variant>
 
@@ -22,22 +25,8 @@ namespace {
     using lotus::Tone;
     using lotus::Transformation;
     using lotus::TransformationPtr;
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
-    }
-
-    void checkCanvas(const char* name, const Composition& composition, lotus::ModeSet mode, std::u32string_view expected) {
-        const std::u32string actual = lotus::flatten(composition, mode);
-        if (actual != expected) {
-            std::printf("FAIL %s: got %zu code points, expected %zu\n", name, actual.size(), expected.size());
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the flattener must render compositions exactly like bamboo-core/flattener.go", location);
     }
 
     TransformationPtr makeEffect(const TransformationPtr& target, EffectType type, std::variant<Mark, Tone> effect) {
@@ -126,10 +115,5 @@ int run_flattener() {
     check("split marks previous size", marks.previous.size() == 2U);
     check("split marks last size", marks.last.size() == 1U);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus flattener: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus flattener: all checks passed");
 }

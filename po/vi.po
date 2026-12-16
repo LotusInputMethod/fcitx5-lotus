@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fcitx5-lotus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-11 19:45+0700\n"
-"PO-Revision-Date: 2026-11-11 19:47+0700\n"
+"POT-Creation-Date: 2026-12-05 22:31+0700\n"
+"PO-Revision-Date: 2026-12-05 22:41+0700\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: vi\n"
@@ -18,73 +18,100 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Poedit 3.10\n"
 
-#: settings-gui/ui/main_window.py:153
-msgid "&Apply"
-msgstr "&Áp dụng"
+#: settings-gui/cpp/settings_backend.cpp:1582
+msgid "%1 bindings"
+msgstr "%1 ánh xạ phím"
 
-#: settings-gui/ui/main_window.py:148
-msgid "&Cancel"
-msgstr "&Huỷ"
+#: settings-gui/cpp/settings_backend.cpp:1549
+msgid "%1 macros"
+msgstr "%1 gõ tắt"
 
-#: settings-gui/ui/main_window.py:158
-msgid "&OK"
-msgstr "&OK"
+#: settings-gui/cpp/settings_backend.cpp:1535
+msgid "%1 rules (%2)"
+msgstr "%1 quy tắc (%2)"
 
-#: settings-gui/ui/main_window.py:142
-msgid "&Reset"
-msgstr "&Cài đặt lại"
+#: settings-gui/cpp/settings_backend.cpp:1572
+msgid "%1 words"
+msgstr "%1 từ"
 
-#: src/lotus-config.h:162 src/lotus-config.h:163 src/lotus-config.h:164
+#: settings-gui/cpp/settings_backend.cpp:1569
+msgid "%1 words (+%2 / -%3)"
+msgstr "%1 từ (+%2 / -%3)"
+
+#: src/lotus-config.h:180 src/lotus-config.h:181 src/lotus-config.h:182
 msgid "(ms, 0 = default)"
 msgstr "(ms, 0 = mặc định)"
 
-#: settings-gui/ui/pages/keymap_editor.py:446
-msgid ". Are you sure?"
-msgstr ". Bạn có chắc chắn?"
-
-#: settings-gui/ui/pages/macro_editor.py:202
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:62
 msgid "Abbreviation"
 msgstr "Từ viết tắt"
 
-#: settings-gui/ui/pages/macro_editor.py:180
-msgid "Abbreviation (e.g. kg)"
-msgstr "Từ viết tắt (ví dụ: kg)"
-
-#: settings-gui/ui/main_window.py:230
+#: settings-gui/qml/Main.qml:36 settings-gui/qml/Main.qml:221
+#: settings-gui/qml/Main.qml:252
 msgid "About"
 msgstr "Giới thiệu"
 
-#: settings-gui/ui/pages/keymap_editor.py:287
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:84
 msgid "Action"
 msgstr "Hành động"
 
-#: settings-gui/ui/pages/dict_editor.py:118
-#: settings-gui/ui/pages/dict_editor.py:362
-#: settings-gui/ui/pages/keymap_editor.py:275
-#: settings-gui/ui/pages/keymap_editor.py:435
-#: settings-gui/ui/pages/macro_editor.py:188
-#: settings-gui/ui/pages/macro_editor.py:468 test/settings-gui/test_i18n.py:87
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:111
+#: settings-gui/qml/dialogs/AddWordDialog.qml:65
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:157
+#: settings-gui/qml/pages/ApplicationsPage.qml:210
+#: settings-gui/qml/pages/ApplicationsPage.qml:567
+#: settings-gui/qml/pages/DictionaryPage.qml:149
+#: settings-gui/qml/pages/KeymapPage.qml:210
+#: settings-gui/qml/pages/MacrosPage.qml:274
 msgid "Add"
 msgstr "Thêm"
 
-#: settings-gui/ui/pages/keymap_editor.py:276
-#: settings-gui/ui/pages/keymap_editor.py:435
-msgid "Add Keymap"
-msgstr "Thêm Keymap"
+#: settings-gui/qml/pages/ApplicationsPage.qml:525
+msgid "Add Application"
+msgstr "Thêm ứng dụng"
 
-#: src/lotus-config.h:216
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:16
+#: settings-gui/qml/pages/KeymapPage.qml:212
+msgid "Add Binding"
+msgstr "Thêm ánh xạ phím"
+
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:18
+#: settings-gui/qml/pages/MacrosPage.qml:276
+msgid "Add Macro"
+msgstr "Thêm gõ tắt"
+
+#: settings-gui/qml/pages/ApplicationsPage.qml:212
+msgid "Add Rule"
+msgstr "Thêm quy tắc"
+
+#: settings-gui/qml/dialogs/AddWordDialog.qml:14
+#: settings-gui/qml/pages/DictionaryPage.qml:151
+msgid "Add Word"
+msgstr "Thêm từ"
+
+#: settings-gui/qml/pages/AboutPage.qml:115
+#: settings-gui/qml/pages/BackupPage.qml:84
+#: settings-gui/qml/pages/BackupPage.qml:98
+msgid "All Files (*)"
+msgstr "Tất cả tệp (*)"
+
+#: src/lotus-config.h:234
 msgid "Allow Macro in Off Mode"
 msgstr "Cho phép gõ tắt trong chế độ \"Tắt\""
 
-#: src/lotus-config.h:194
+#: src/lotus-config.h:212
 msgid "Allow Type With More Freedom"
 msgstr "Cho phép gõ dấu tự do"
 
-#: src/lotus-config.h:195
+#: src/lotus-config.h:213
 msgid "Allow dd To Produce đ When Auto Restore Invalid Words Is On"
 msgstr "Cho phép gõ dd thành đ khi bật Tự động khôi phục với từ sai"
 
-#: settings-gui/ui/helpers.py:30
+#: settings-gui/qml/pages/TypingPage.qml:66
+msgid "Allow dd to produce đ when Auto Restore Invalid Words is enabled."
+msgstr "Cho phép gõ dd thành đ khi bật Tự động khôi phục với từ sai."
+
+#: settings-gui/qml/pages/MacrosPage.qml:158
 msgid ""
 "Allow macros to work when the input mode is OFF.\n"
 "When disabled, macros are only available in active typing modes."
@@ -92,70 +119,64 @@ msgstr ""
 "Cho phép gõ tắt hoạt động khi chế độ gõ đang là \"Tắt\"\n"
 "Khi vô hiệu hoá, gõ tắt chỉ khả dụng trong các chế độ gõ được kích hoạt."
 
-#: src/lotus-config.h:57
+#: src/lotus-config.h:56
 msgid "Alt"
 msgstr "Alt"
 
-#: src/lotus-config.h:161
+#: src/lotus-config.h:179
 msgid "App"
 msgstr "App"
 
-#: src/lotus-config.h:180
+#: src/lotus-config.h:198
 msgid "App Rules"
 msgstr "Quy tắc ứng dụng"
 
-#: src/lotus-engine.cpp:1103
+#: src/lotus-engine.cpp:1090
 msgid "App: "
 msgstr "App: "
 
-#: settings-gui/ui/main_window.py:223
-msgid "Appearance"
-msgstr "Giao diện"
-
-#: settings-gui/ui/pages/backup.py:74 settings-gui/ui/pages/backup.py:200
-#: settings-gui/ui/pages/backup.py:265
+#: settings-gui/cpp/settings_backend.cpp:1191
+#: settings-gui/cpp/settings_backend.cpp:1378
+#: settings-gui/cpp/settings_backend.cpp:1542
+#: settings-gui/cpp/settings_backend.cpp:2282
 msgid "Application Rules"
 msgstr "Quy tắc ứng dụng"
 
-#: settings-gui/ui/pages/mode_manager.py:195 settings-gui/ui/main_window.py:218
+#: settings-gui/qml/Main.qml:31
 msgid "Applications"
 msgstr "Ứng dụng"
 
-#: settings-gui/ui/pages/keymap_editor.py:249
-msgid "Apply Preset"
-msgstr "Áp dụng cài đặt sẵn"
+#: settings-gui/qml/components/FloatingActionBar.qml:78
+#: settings-gui/qml/pages/KeymapPage.qml:161
+#: settings-gui/qml/pages/KeymapPage.qml:350
+msgid "Apply"
+msgstr "Áp dụng"
 
-#: settings-gui/ui/pages/backup.py:236
-msgid ""
-"Are you sure you want to restore selected components? This will overwrite "
-"current configuration."
-msgstr ""
-"Bạn có muốn khôi phục các thành phần? Điều này sẽ ghi đè cấu hình hiện tại "
-"của bạn."
+#: settings-gui/qml/components/UnsavedCloseDialog.qml:71
+msgid "Apply & Close"
+msgstr "Áp dụng & Đóng"
 
-#: settings-gui/ui/pages/dynamic_settings.py:93
-msgid ""
-"Assign hotkeys to open the mode menu or quickly cycle through enabled modes."
-msgstr ""
-"Gán phím tắt để mở menu chế độ hoặc chuyển nhanh giữa các chế độ đang bật."
+#: settings-gui/qml/pages/KeymapPage.qml:335
+msgid "Apply Preset?"
+msgstr "Áp dụng cài đặt sẵn?"
 
-#: src/lotus-config.h:68
+#: src/lotus-config.h:67
 msgid "Auto"
 msgstr "Tự động"
 
-#: src/lotus-engine.cpp:210 src/lotus-engine.cpp:374
+#: src/lotus-engine.cpp:214 src/lotus-engine.cpp:381
 msgid "Auto Non-VN Restore"
 msgstr "Tự động khôi phục với từ không phải tiếng Việt"
 
-#: src/lotus-engine.cpp:210 src/lotus-config.h:192
+#: src/lotus-config.h:210 src/lotus-engine.cpp:214
 msgid "Auto Restore Invalid Words"
 msgstr "Tự động khôi phục phím với từ sai"
 
-#: src/lotus-config.h:189
+#: src/lotus-config.h:207
 msgid "Auto capitalize after sentence-ending punctuation (. ! ? Enter)"
 msgstr "Tự động ghi hoa sau dấu câu (. ! ? Enter) (thử nghiệm)"
 
-#: settings-gui/ui/helpers.py:19
+#: settings-gui/qml/pages/MacrosPage.qml:144
 msgid ""
 "Automatically match expansion case to trigger key case.\n"
 "\n"
@@ -171,7 +192,7 @@ msgstr ""
 "- Kg -> Khô gà\n"
 "- KG -> KHÔ GÀ"
 
-#: settings-gui/ui/helpers.py:26
+#: settings-gui/qml/pages/TypingPage.qml:54
 msgid ""
 "Automatically revert the typed sequence if the resulting word is not in the "
 "dictionary.\n"
@@ -182,343 +203,541 @@ msgstr ""
 "Nó giúp tránh các trường hợp gõ các từ tiếng Anh mà bị chuyển đổi qua Tiếng "
 "việt hoặc gõ song ngữ."
 
-#: src/lotus-config.h:163
+#: settings-gui/cpp/settings_backend.cpp:1366
+msgid "Backend"
+msgstr "Backend"
+
+#: src/lotus-config.h:181
 msgid "Backspace Interval"
 msgstr "Khoảng cách giữa 2 dấu xoá"
 
-#: settings-gui/ui/main_window.py:224
+#: settings-gui/qml/Main.qml:35
 msgid "Backup"
 msgstr "Sao lưu"
 
-#: settings-gui/ui/pages/backup.py:55
-msgid "Backup & Restore"
-msgstr "Sao lưu & Khôi phục"
+#: settings-gui/cpp/settings_backend.cpp:2167
+msgid "Backup exported"
+msgstr "Đã xuất sao lưu"
 
-#: settings-gui/ui/pages/backup.py:167
-msgid "Backup exported to:\n"
-msgstr "Sao lưu được xuất thành công vào:\n"
+#: settings-gui/cpp/settings_backend.cpp:2338
+msgid "Backup restored"
+msgstr "Đã khôi phục sao lưu"
 
-#: settings-gui/ui/pages/about.py:179
-msgid ""
-"Based on upstream work originally licensed under <b>LGPL-2.1-or-later</b>."
-"<br>Includes third-party components licensed under the <b>MIT License</b>."
-msgstr ""
-"Dựa trên dự án thượng nguồn ban đầu được cấp phép dưới <b> LGPL-2.1-or-"
-"later</b>.<br>Bao gồm các thành phần của bên thứ ba được cấp phép theo "
-"<b>Giấy phép MIT</b>."
+#: settings-gui/cpp/settings_backend.cpp:1380
+msgid "Behavior"
+msgstr "Hành vi"
 
-#: settings-gui/ui/main_window.py:287
-msgid "Cannot Save"
-msgstr "Không thể lưu"
+#: settings-gui/cpp/settings_backend.cpp:1390
+msgid "Bindings"
+msgstr "Ánh xạ phím"
 
-#: settings-gui/ui/pages/dict_editor.py:252
+#: settings-gui/qml/pages/AboutPage.qml:252
+msgid "Blank Issue / Question"
+msgstr "Issue trống / Đặt câu hỏi"
+
+#: settings-gui/qml/pages/AboutPage.qml:250
+msgid "Bug Report"
+msgstr "Báo cáo lỗi"
+
+#: settings-gui/cpp/settings_backend.cpp:1570
+msgid "Built-in dictionary (%1 words)"
+msgstr "Từ điển tích hợp (%1 từ)"
+
+#: settings-gui/qml/pages/BackupPage.qml:181
+msgid "Bundle"
+msgstr "Gói cấu hình"
+
+#: settings-gui/qml/components/FloatingActionBar.qml:71
+#: settings-gui/qml/components/HotkeyCaptureDialog.qml:213
+#: settings-gui/qml/components/SectionResetDialog.qml:104
+#: settings-gui/qml/components/UnsavedCloseDialog.qml:54
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:106
+#: settings-gui/qml/dialogs/AddWordDialog.qml:60
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:152
+#: settings-gui/qml/pages/ApplicationsPage.qml:562
+#: settings-gui/qml/pages/BackupPage.qml:287
+#: settings-gui/qml/pages/KeymapPage.qml:345
+msgid "Cancel"
+msgstr "Huỷ"
+
+#: settings-gui/cpp/settings_backend.cpp:1015
 msgid ""
 "Cannot save dictionary because loading failed earlier. Please fix the file "
 "format first."
 msgstr ""
 "Không thể lưu từ điển vì tải thất bại trước đó. Hãy sửa định dạng tệp trước."
 
-#: src/lotus-engine.cpp:208 src/lotus-engine.cpp:373 src/lotus-config.h:186
+#: src/lotus-config.h:204 src/lotus-engine.cpp:212 src/lotus-engine.cpp:380
 msgid "Capitalize Macro"
 msgstr "Gõ tắt chữ hoa"
 
-#: src/lotus-engine.cpp:179
+#: settings-gui/qml/pages/TypingPage.qml:122
+msgid ""
+"Capitalize the next word after sentence-ending punctuation (. ! ? Enter)."
+msgstr "Tự động viết hoa từ tiếp theo sau dấu kết thúc câu (. ! ? Enter)."
+
+#: src/lotus-engine.cpp:183
 msgid "Charset"
 msgstr "Bảng mã"
 
-#: settings-gui/ui/pages/dynamic_settings.py:90
-msgid ""
-"Choose whether Lotus types replacements through the system keyboard "
-"injection instead of the uinput service."
-msgstr ""
-"Chọn xem Lotus liệu có gõ thông qua tính năng chèn phím hệ thống thay vì "
-"dịch vụ uinput."
+#: settings-gui/qml/DCommon/Widgets/DTextField.qml:596
+msgid "Clear"
+msgstr "Xoá"
 
-#: settings-gui/ui/components.py:257
-msgid "Clear hotkey"
-msgstr "Xoá phím tắt"
+#: settings-gui/qml/DCommon/Widgets/DWindowHeader.qml:120
+msgid "Close"
+msgstr "Đóng"
 
-#: src/lotus-config.h:162
+#: src/lotus-config.h:180
 msgid "Commit Interval"
 msgstr "Khoảng cách giữa 2 commit"
+
+#: settings-gui/qml/pages/BackupPage.qml:136
+msgid "Components"
+msgstr "Thành phần"
+
+#: settings-gui/cpp/settings_backend.cpp:1388
+msgid "Configuration"
+msgstr "Cấu hình"
 
 #: settings-gui/org.fcitx.Fcitx5.Addon.Lotus.Settings.desktop.in:3
 msgid "Configure Fcitx5 Lotus Input Method"
 msgstr "Tuỳ chỉnh bộ gõ Fcitx5 Lotus"
 
-#: settings-gui/ui/pages/dynamic_settings.py:80
-msgid "Configure basic input method settings and behaviors."
-msgstr "Thiết lập các cài đặt và hành vi cơ bản của bộ gõ."
+#: settings-gui/qml/pages/AboutPage.qml:213
+msgid "Contributors"
+msgstr "Những người đóng góp"
 
-#: settings-gui/ui/pages/keymap_editor.py:443
-msgid "Confirm"
-msgstr "Xác nhận"
-
-#: settings-gui/ui/pages/mode_manager.py:526
-msgid "Confirm Remove"
-msgstr "Xác nhận xoá"
-
-#: settings-gui/ui/main_window.py:238
-msgid "Confirm Reset"
-msgstr "Xác nhận cài đặt lại"
-
-#: settings-gui/ui/pages/backup.py:234
-msgid "Confirm Restore"
-msgstr "Xác nhận khôi phục"
-
-#: src/lotus-config.h:57
+#: src/lotus-config.h:56
 msgid "Ctrl"
 msgstr "Ctrl"
 
-#: src/lotus-engine.cpp:212 src/lotus-engine.cpp:375 src/lotus-config.h:198
+#: settings-gui/cpp/settings_backend.cpp:1504
+msgid "Custom"
+msgstr "Tuỳ chỉnh"
+
+#: settings-gui/cpp/settings_backend.cpp:1384
+#: settings-gui/cpp/settings_backend.cpp:2320 src/lotus-config.h:216
+#: src/lotus-engine.cpp:216 src/lotus-engine.cpp:382
 msgid "Custom Dictionary"
 msgstr "Từ điển tuỳ chỉnh"
 
-#: src/lotus-config.h:159 src/lotus-config.h:199 src/lotus-config.h:225
+#: settings-gui/cpp/settings_backend.cpp:1231
+#: settings-gui/cpp/settings_backend.cpp:2296 src/lotus-config.h:177
+#: src/lotus-config.h:217 src/lotus-config.h:243
 msgid "Custom Keymap"
 msgstr "Keymap tuỳ chỉnh"
 
-#: settings-gui/ui/pages/backup.py:73 settings-gui/ui/pages/backup.py:199
-#: settings-gui/ui/pages/backup.py:261
-msgid "Custom Keymaps"
-msgstr "Keymap tuỳ chỉnh"
+#: settings-gui/qml/pages/ApplicationsPage.qml:101
+msgid "Custom Timing"
+msgstr "Độ trễ tuỳ chỉnh"
 
-#: settings-gui/ui/pages/dynamic_settings.py:82
-msgid "Customize the look and feel of the Lotus status icons and theme."
-msgstr "Tùy chỉnh giao diện, biểu tượng trạng thái và chủ đề của Lotus."
+#: settings-gui/cpp/settings_backend.cpp:1575
+msgid "Custom Words"
+msgstr "Từ tuỳ chỉnh"
 
-#: src/lotus-config.h:179
+#: settings-gui/qml/pages/BackupPage.qml:48
+msgid "Custom excluded dictionary words"
+msgstr "Các từ loại trừ trong từ điển tuỳ chỉnh"
+
+#: settings-gui/qml/pages/BackupPage.qml:43
+msgid "Custom key-to-action mappings"
+msgstr "Các ánh xạ phím tuỳ chỉnh"
+
+#: src/lotus-config.h:197
 msgid "Cycle Mode Hotkey"
 msgstr "Phím tắt chuyển nhanh chế độ"
 
-#: src/lotus-config.h:68
+#: src/lotus-config.h:67
 msgid "Dark"
 msgstr "Tối"
 
-#: src/lotus-config.h:222
+#: src/lotus-config.h:240
 msgid "Date Format ($DATE in macro)"
 msgstr "Định dạng ngày ($DATE trong macro)"
 
-#: settings-gui/ui/pages/macro_editor.py:166
-msgid "Date Format:"
-msgstr "Định dạng ngày:"
+#: settings-gui/qml/pages/AboutPage.qml:115
+msgid "Debug Log (*.log *.txt)"
+msgstr "Nhật ký gỡ lỗi (*.log *.txt)"
 
-#: settings-gui/ui/pages/mode_manager.py:489
+#: settings-gui/cpp/settings_backend.cpp:2371
+msgid "Debug info exported"
+msgstr "Đã xuất thông tin gỡ lỗi"
+
+#: settings-gui/qml/components/TimingStepper.qml:76
+msgid "Decrease"
+msgstr "Giảm"
+
+#: settings-gui/cpp/settings_backend.cpp:1504
 msgid "Default"
 msgstr "Mặc định"
 
-#: src/lotus-config.h:218
+#: src/lotus-config.h:236
 msgid "Default Backspace Interval"
 msgstr "Khoảng cách giữa 2 phím xoá mặc định"
 
-#: src/lotus-config.h:217
+#: src/lotus-config.h:235
 msgid "Default Commit Interval"
 msgstr "Khoảng cách giữa 2 commit mặc định"
 
-#: src/lotus-config.h:219
+#: src/lotus-config.h:237
 msgid "Default Post Delay"
 msgstr "Độ trễ sau commit mặc định"
 
-#: src/lotus-mode-menu.cpp:54
+#: settings-gui/cpp/settings_backend.cpp:1376
+msgid "Default Timing"
+msgstr "Độ trễ mặc định"
+
+#: src/lotus-mode-menu.cpp:52
 msgid "Default Typing"
 msgstr "Chế độ gõ mặc định"
 
-#: settings-gui/ui/pages/about.py:137
-msgid "Developed by"
-msgstr "Được phát triển bởi"
+#: settings-gui/qml/pages/AboutPage.qml:276
+msgid "Diagnostics"
+msgstr "Chẩn đoán"
 
-#: settings-gui/ui/main_window.py:220
+#: settings-gui/qml/Main.qml:33
 msgid "Dictionary"
 msgstr "Từ điển"
 
-#: src/lotus-config.h:38 src/lotus-config.h:45 src/lotus-config.h:57
+#: settings-gui/qml/pages/DictionaryPage.qml:171
+msgid "Dictionary Empty"
+msgstr "Từ điển trống"
+
+#: settings-gui/cpp/settings_backend.cpp:1017
+msgid "Dictionary words should not contain spaces."
+msgstr "Từ trong từ điển không được chứa dấu cách."
+
+#: settings-gui/qml/components/HotkeyCaptureDialog.qml:199
+msgid "Disable"
+msgstr "Tắt"
+
+#: settings-gui/cpp/settings_backend.cpp:1462 src/lotus-config.h:37
+#: src/lotus-config.h:44 src/lotus-config.h:56
 msgid "Disabled"
 msgstr "Tắt"
 
-#: src/lotus-config.h:191
+#: settings-gui/qml/components/UnsavedCloseDialog.qml:62
+msgid "Discard"
+msgstr "Bỏ qua"
+
+#: settings-gui/qml/components/ToastBanner.qml:111
+msgid "Dismiss"
+msgstr "Đóng"
+
+#: src/lotus-config.h:209
 msgid "Double Hyphen to Em-Dash (--)"
 msgstr "Dấu gạch ngang 2 lần để thành dấu gạch dài"
 
-#: src/lotus-config.h:190
+#: src/lotus-config.h:208
 msgid "Double Space to Period"
 msgstr "Phím cách 2 lần để chấm câu (thử nghiệm)"
 
-#: settings-gui/ui/pages/dynamic_settings.py:254
-msgid ""
-"Drag the handle on the left to reorder modes in the menu. Use checkboxes to "
-"toggle visibility, and click the buttons to reassign shortcuts."
-msgstr ""
-"Kéo thả biểu tượng bên trái để sắp xếp thứ tự chế độ trong menu. Đánh dấu để "
-"bật/tắt hiển thị, và nhấn vào các nút để gán lại phím tắt."
+#: settings-gui/qml/DCommon/Widgets/DDragHandle.qml:22
+#: settings-gui/qml/DCommon/Widgets/DDragHandle.qml:24
+msgid "Drag to reorder"
+msgstr "Kéo để sắp xếp lại"
 
-#: settings-gui/ui/pages/dynamic_settings.py:567
-#, python-brace-format
+#: settings-gui/qml/pages/ShortcutsPage.qml:252
+msgid "Duplicate key '{}'"
+msgstr "Trùng phím '{}'"
+
+#: settings-gui/cpp/settings_backend.cpp:1001
+#, c++-format
 msgid "Duplicate shortcut '{}' used for multiple enabled modes."
 msgstr "Phím tắt '{}' được sử dụng bởi một chế độ gõ khác đang được bật."
+
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:18
+msgid "Edit Macro"
+msgstr "Sửa gõ tắt"
 
 #: src/lotus-config.h:31
 msgid "Emoji Picker"
 msgstr "Chọn Emoji"
 
-#: src/lotus-config.h:185
+#: settings-gui/cpp/settings_backend.cpp:1582
+msgid "Empty (0 bindings)"
+msgstr "Trống (0 ánh xạ phím)"
+
+#: settings-gui/cpp/settings_backend.cpp:1555
+msgid "Empty (0 macros)"
+msgstr "Trống (0 gõ tắt)"
+
+#: settings-gui/cpp/settings_backend.cpp:1573
+msgid "Empty (0 words)"
+msgstr "Trống (0 từ)"
+
+#: src/lotus-config.h:203
 msgid "Enable Macro"
 msgstr "Bật gõ tắt"
 
-#: src/lotus-config.h:185
+#: src/lotus-config.h:203
 msgid "Enable Spell Check Using Dictionary"
 msgstr "Bật kiểm tra chính tả bằng từ điển"
 
-#: settings-gui/ui/pages/backup.py:170 settings-gui/ui/pages/backup.py:220
-#: settings-gui/ui/pages/backup.py:280 settings-gui/ui/pages/backup.py:303
-#: settings-gui/ui/pages/dict_editor.py:250
-#: settings-gui/ui/pages/dict_editor.py:289 settings-gui/ui/main_window.py:298
-msgid "Error"
-msgstr "Lỗi"
+#: src/lotus-config.h:77
+msgid "English"
+msgstr "Tiếng Anh"
 
-#: src/lotus-config.h:38 src/lotus-config.h:45
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:17
+msgid "Enter a trigger key and select its action:"
+msgstr "Nhập phím kích hoạt và chọn hành động:"
+
+#: settings-gui/qml/dialogs/AddWordDialog.qml:15
+msgid "Enter a word without spaces:"
+msgstr "Nhập một từ không chứa dấu cách:"
+
+#: settings-gui/qml/pages/ApplicationsPage.qml:526
+msgid "Enter binary name or window class (e.g. discord, code):"
+msgstr "Nhập tên tệp thực thi hoặc window class (ví dụ: discord, code):"
+
+#: settings-gui/qml/components/HotkeyCaptureDialog.qml:190
+msgid "Escape to cancel · Backspace to disable"
+msgstr "Nhấn Escape để huỷ · Backspace để tắt"
+
+#: src/lotus-config.h:37 src/lotus-config.h:44
 msgid "Everywhere"
 msgstr "Mọi nơi"
 
-#: settings-gui/ui/pages/dict_editor.py:358
-msgid "Exists"
-msgstr "Đã tồn tại"
+#: settings-gui/qml/pages/MacrosPage.qml:130
+msgid "Expand shorthand abbreviations while typing"
+msgstr "Mở rộng từ viết tắt khi đang gõ"
 
-#: settings-gui/ui/pages/macro_editor.py:202
-msgid "Expanded Text"
-msgstr "Từ đầy đủ"
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:132
+msgid "Expanded text..."
+msgstr "Văn bản đầy đủ..."
 
-#: settings-gui/ui/pages/backup.py:126
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:97
+msgid "Expansion"
+msgstr "Nội dung mở rộng"
+
+#: settings-gui/qml/pages/BackupPage.qml:81
 msgid "Export Backup"
 msgstr "Xuất sao lưu"
 
-#: settings-gui/ui/pages/backup.py:85
-msgid "Export Backup..."
-msgstr "Xuất sao lưu..."
+#: settings-gui/qml/pages/AboutPage.qml:112
+#: settings-gui/qml/pages/AboutPage.qml:290
+msgid "Export Debug Information"
+msgstr "Xuất thông tin gỡ lỗi"
 
-#: settings-gui/ui/pages/backup.py:60
-msgid "Export/Import Settings"
-msgstr "Xuất/Nhập cài đặt"
+#: settings-gui/qml/pages/BackupPage.qml:90
+msgid "Export failed"
+msgstr "Xuất sao lưu thất bại"
 
-#: settings-gui/ui/pages/backup.py:170
-msgid "Failed to export backup:\n"
-msgstr "Xuất sao lưu thất bại\n"
+#: settings-gui/cpp/settings_backend.cpp:2143
+msgid "Export failed: cannot read custom dictionary."
+msgstr "Xuất thất bại: không thể đọc từ điển tuỳ chỉnh."
 
-#: settings-gui/ui/pages/dynamic_settings.py:213
-msgid "Failed to load configuration."
-msgstr "Tải cấu hình thất bại."
+#: settings-gui/qml/pages/AboutPage.qml:119
+msgid "Exporting debug information..."
+msgstr "Đang xuất thông tin gỡ lỗi..."
 
-#: settings-gui/ui/pages/dict_editor.py:188
-#, python-brace-format
-msgid ""
-"Failed to load dictionary completely: {}\n"
-"Saving is disabled to prevent data loss."
+#: settings-gui/qml/pages/AboutPage.qml:294
+#: settings-gui/qml/pages/BackupPage.qml:196
+msgid "Export…"
+msgstr "Xuất…"
+
+#: settings-gui/cpp/settings_backend.cpp:2163
+msgid "Failed to export backup."
+msgstr "Xuất sao lưu thất bại."
+
+#: settings-gui/cpp/settings_backend.cpp:2345
+#: settings-gui/cpp/settings_backend.cpp:2346
+#: settings-gui/cpp/settings_backend.cpp:2371
+msgid "Failed to export debug info"
+msgstr "Xuất thông tin gỡ lỗi thất bại"
+
+#: settings-gui/cpp/settings_backend.cpp:2187
+#: settings-gui/cpp/settings_backend.cpp:2243
+msgid "Failed to read backup: %1"
+msgstr "Đọc tệp sao lưu thất bại: %1"
+
+#: settings-gui/cpp/settings_backend.cpp:1639
+msgid "Failed to reset custom dictionary. Please check if Fcitx5 is running."
 msgstr ""
-"Tải từ điển thất bại: {}\n"
-"Lưu được vô hiệu hoá để chống mất dữ liệu."
+"Cài đặt lại từ điển thất bại. Hãy kiểm tra xem Fcitx5 có đang chạy hay không."
 
-#: settings-gui/ui/pages/backup.py:220
-msgid "Failed to open backup file:\n"
-msgstr "Mở tệp sao lưu thất bại:\n"
+#: settings-gui/cpp/settings_backend.cpp:2332
+msgid "Failed to restore: %1"
+msgstr "Khôi phục thất bại: %1"
 
-#: settings-gui/ui/pages/backup.py:303
-msgid "Failed to restore backup:\n"
-msgstr "Khôi phục sao lưu thất bại:\n"
+#: settings-gui/cpp/settings_backend.cpp:1188
+msgid "Failed to save Application Rules. Saved: %1"
+msgstr "Lưu quy tắc ứng dụng thất bại. Đã lưu: %1"
 
-#: settings-gui/ui/pages/backup.py:281
-msgid ""
-"Failed to restore the following components:\n"
-"- "
-msgstr ""
-"Khôi phục sao lưu thất bại:\n"
-"- "
+#: settings-gui/cpp/settings_backend.cpp:1260
+#: settings-gui/cpp/settings_backend.cpp:1265
+msgid "Failed to save Custom Dictionary. Saved: %1"
+msgstr "Lưu từ điển tuỳ chỉnh thất bại. Đã lưu: %1"
 
-#: settings-gui/ui/pages/dict_editor.py:289
-#, python-brace-format
-msgid "Failed to save dictionary: {}"
-msgstr "Lưu từ điển thất bại: {}"
+#: settings-gui/cpp/settings_backend.cpp:1228
+msgid "Failed to save Custom Keymap. Saved: %1"
+msgstr "Lưu keymap tuỳ chỉnh thất bại. Đã lưu: %1"
 
-#: settings-gui/ui/main_window.py:299
+#: settings-gui/cpp/settings_backend.cpp:1241
+#: settings-gui/cpp/settings_backend.cpp:1249
+msgid "Failed to save General & Typing. Saved: %1"
+msgstr "Lưu Tổng quan & Nhập liệu thất bại. Đã lưu: %1"
+
+#: settings-gui/cpp/settings_backend.cpp:1208
+msgid "Failed to save Macros. Saved: %1"
+msgstr "Lưu gõ tắt thất bại. Đã lưu: %1"
+
+#: settings-gui/cpp/settings_backend.cpp:1155
+#: settings-gui/cpp/settings_backend.cpp:2262
 msgid "Failed to save settings. Please check if Fcitx5 is running."
 msgstr "Lưu cài đặt thất bại. Hãy kiểm tra xem Fcitx5 có đang chạy hay không."
-
-#: settings-gui/ui/pages/about.py:144
-msgid "Fcitx5 Lotus Contributors"
-msgstr "Những người đóng góp cho Fcitx5 Lotus"
 
 #: settings-gui/org.fcitx.Fcitx5.Addon.Lotus.Settings.desktop.in:2
 msgid "Fcitx5 Lotus Settings"
 msgstr "Cài đặt Fcitx5 Lotus"
 
-#: settings-gui/ui/pages/dynamic_settings.py:84
-msgid "Fine-tune spelling corrections and advanced typing options."
-msgstr "Tinh chỉnh kiểm tra chính tả và các tùy chọn gõ nâng cao."
+#: settings-gui/cpp/settings_backend.cpp:2103
+#: settings-gui/cpp/settings_backend.cpp:2119
+msgid "Fcitx5 is not running. Cannot export settings."
+msgstr "Fcitx5 đang không chạy. Không thể xuất cài đặt."
 
-#: settings-gui/ui/pages/macro_editor.py:184
-msgid "Full text (e.g. khô gà)"
-msgstr "Từ đầy đủ (ví dụ: khô gà)"
+#: settings-gui/qml/components/OfflineBanner.qml:58
+msgid "Fcitx5 is not running. Settings cannot be loaded or saved."
+msgstr "Fcitx5 đang không chạy. Không thể tải hoặc lưu cài đặt."
 
-#: settings-gui/ui/main_window.py:216
+#: settings-gui/qml/pages/AboutPage.qml:251
+msgid "Feature Request"
+msgstr "Đề xuất tính năng"
+
+#: settings-gui/qml/pages/MacrosPage.qml:220
+msgid "Format used for the $DATE dynamic placeholder"
+msgstr "Định dạng cho biến động $DATE"
+
+#: settings-gui/qml/pages/MacrosPage.qml:196
+msgid "Format used for the $TIME dynamic placeholder"
+msgstr "Định dạng cho biến động $TIME"
+
+#: settings-gui/qml/Main.qml:28
 msgid "General"
 msgstr "Tổng quan"
 
-#: settings-gui/ui/pages/mode_manager.py:202
-msgid "Global Default Mode:"
-msgstr "Chế độ toàn cục mặc định:"
+#: settings-gui/cpp/settings_backend.cpp:2275
+msgid "General & Typing"
+msgstr "Tổng quan & Nhập liệu"
 
-#: src/lotus-config.h:226
+#: settings-gui/qml/pages/AboutPage.qml:212
+msgid "GitHub Repository"
+msgstr "Kho mã nguồn GitHub"
+
+#: settings-gui/cpp/settings_backend.cpp:1513
+msgid "Hidden"
+msgstr "Ẩn"
+
+#: settings-gui/qml/DCommon/Widgets/DTextField.qml:582
+msgid "Hide password"
+msgstr "Ẩn mật khẩu"
+
+#: src/lotus-config.h:244
 msgid "Icon Color"
 msgstr "Màu biểu tượng"
 
-#: settings-gui/ui/pages/backup.py:89
-msgid "Import Backup..."
-msgstr "Nhập sao lưu..."
+#: settings-gui/qml/pages/BackupPage.qml:96
+msgid "Import Backup"
+msgstr "Nhập sao lưu"
 
-#: src/lotus-config.h:176
+#: settings-gui/qml/pages/BackupPage.qml:281
+msgid "Import failed"
+msgstr "Nhập sao lưu thất bại"
+
+#: settings-gui/qml/pages/BackupPage.qml:217
+msgid "Import…"
+msgstr "Nhập…"
+
+#: settings-gui/qml/components/TimingStepper.qml:169
+msgid "Increase"
+msgstr "Tăng"
+
+#: settings-gui/cpp/settings_backend.cpp:1360
+msgid "Input"
+msgstr "Nhập liệu"
+
+#: src/lotus-config.h:194
 msgid "Input Method"
 msgstr "Kiểu gõ"
 
-#: settings-gui/ui/pages/backup.py:214
-msgid "Invalid backup file: No recognizable components found."
-msgstr "Tệp sao lưu không hợp lệ: không có thành phần được tìm thấy."
+#: settings-gui/qml/pages/ApplicationsPage.qml:405
+msgid "Input Mode"
+msgstr "Chế độ gõ"
 
-#: settings-gui/ui/pages/backup.py:98
-msgid "Items found in backup:"
-msgstr "Mục được phát hiện trong sao lưu:"
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:120
+msgid "Insert $DATE dynamic placeholder"
+msgstr "Chèn biến động $DATE"
 
-#: settings-gui/ui/pages/backup.py:128 settings-gui/ui/pages/backup.py:178
-msgid "JSON Backup (*.json);;All Files (*)"
-msgstr "Sao lưu JSON(*.json);;Tất cả tệp(*)"
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:108
+msgid "Insert $TIME dynamic placeholder"
+msgstr "Chèn biến động $TIME"
 
-#: src/lotus-config.h:151
+#: settings-gui/qml/pages/TypingPage.qml:134
+msgid "Insert a period followed by a space when pressing Space twice."
+msgstr "Chèn dấu chấm theo sau bởi dấu cách khi nhấn phím Space hai lần."
+
+#: settings-gui/cpp/settings_backend.cpp:1358
+msgid "Interface"
+msgstr "Giao diện"
+
+#: src/lotus-config.h:219
+msgid "Interface Language"
+msgstr "Ngôn ngữ giao diện"
+
+#: settings-gui/cpp/settings_backend.cpp:2181
+#: settings-gui/cpp/settings_backend.cpp:2194
+#: settings-gui/cpp/settings_backend.cpp:2237
+#: settings-gui/cpp/settings_backend.cpp:2250
+msgid "Invalid backup file"
+msgstr "Tệp sao lưu không hợp lệ"
+
+#: settings-gui/qml/pages/BackupPage.qml:84
+#: settings-gui/qml/pages/BackupPage.qml:98
+msgid "JSON Backup (*.json)"
+msgstr "Sao lưu JSON (*.json)"
+
+#: src/lotus-config.h:169
 msgid "Key"
 msgstr "Phím"
 
-#: settings-gui/ui/pages/keymap_editor.py:267
-msgid "Key (Example: s)"
-msgstr "Phím (Ví dụ: s)"
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:72
+msgid "Key (e.g. s)"
+msgstr "Phím (ví dụ: s)"
 
-#: settings-gui/ui/pages/macro_editor.py:193
-msgid "Key:"
-msgstr "Khoá:"
+#: settings-gui/cpp/settings_backend.cpp:1582
+msgid "Key Bindings"
+msgstr "Ánh xạ phím"
 
-#: settings-gui/ui/pages/keymap_editor.py:218
-#: settings-gui/ui/main_window.py:221
+#: settings-gui/qml/Main.qml:34
 msgid "Keymap"
 msgstr "Keymap"
 
-#: src/lotus-config.h:68
+#: settings-gui/qml/pages/GeneralPage.qml:61
+msgid "Language of the Lotus addon and this settings app."
+msgstr "Ngôn ngữ của addon Lotus và ứng dụng cài đặt."
+
+#: settings-gui/qml/pages/AboutPage.qml:322
+msgid "Licenses"
+msgstr "Giấy phép"
+
+#: src/lotus-config.h:67
 msgid "Light"
 msgstr "Sáng"
+
+#: settings-gui/qml/pages/KeymapPage.qml:143
+msgid "Load bindings from a built-in layout"
+msgstr "Tải ánh xạ phím từ bố cục có sẵn"
 
 #: org.fcitx.Fcitx5.Addon.Lotus.metainfo.xml.in.in:7
 msgid "Lotus"
 msgstr "Lotus"
 
-#: src/lotus-engine.cpp:1196
+#: src/lotus-engine.cpp:1183
 msgid "Lotus - Off"
 msgstr "Lotus - Tắt"
 
-#: settings-gui/ui/main_window.py:33
+#: settings-gui/qml/Main.qml:41 settings-gui/qml/Main.qml:117
 msgid "Lotus Settings"
 msgstr "Cài đặt Lotus"
 
@@ -535,108 +754,167 @@ msgstr "Lotus là bộ gõ tiếng Việt cho Fcitx5, hỗ trợ nhiều chế �
 msgid "Lotus: the uinput server is not running"
 msgstr "Lotus: máy chủ uinput đang không chạy"
 
-#: src/lotus-engine.cpp:207 src/lotus-engine.cpp:372 src/lotus-config.h:155
-#: src/lotus-config.h:224
+#: src/lotus-config.h:173 src/lotus-config.h:242 src/lotus-engine.cpp:211
+#: src/lotus-engine.cpp:379
 msgid "Macro"
 msgstr "Gõ tắt"
 
-#: settings-gui/ui/pages/macro_editor.py:61
-msgid "Macro in Off Mode"
-msgstr "Gõ tắt trong chế độ \"Tắt\""
+#: settings-gui/cpp/settings_backend.cpp:1555
+msgid "Macro Entries"
+msgstr "Mục gõ tắt"
 
-#: settings-gui/ui/pages/macro_editor.py:414
-#: settings-gui/ui/pages/macro_editor.py:459
+#: settings-gui/qml/pages/BackupPage.qml:38
+msgid "Macro behavior and shorthand expansions"
+msgstr "Hành vi gõ tắt và danh sách từ viết tắt"
+
+#: settings-gui/cpp/settings_backend.cpp:1010
 msgid "Macro keys cannot contain spaces or special characters."
 msgstr "Cảnh báo: từ gõ tắt không được chứa phím cách hoặc ký tự đặc biệt."
 
-#: settings-gui/ui/pages/backup.py:72 settings-gui/ui/pages/backup.py:198
-#: settings-gui/ui/pages/backup.py:255 settings-gui/ui/pages/macro_editor.py:52
-#: settings-gui/ui/main_window.py:219
+#: settings-gui/cpp/settings_backend.cpp:1211
+#: settings-gui/cpp/settings_backend.cpp:1382
+#: settings-gui/cpp/settings_backend.cpp:2289
 msgid "Macros"
 msgstr "Gõ tắt"
 
-#: settings-gui/ui/pages/macro_editor.py:113
-msgid "Macros support dynamic placeholders: $TIME and $DATE."
-msgstr ""
-"Gõ tắt có thể sử dụng giữ chỗ động: $TIME (thời gian hiện tại) và $DATE "
-"(ngày hiện tại)."
+#: settings-gui/cpp/settings_backend.cpp:1372
+msgid "Main Shortcuts"
+msgstr "Phím tắt chính"
 
-#: settings-gui/ui/pages/backup.py:71 settings-gui/ui/pages/backup.py:197
-#: settings-gui/ui/pages/backup.py:251
-msgid "Main Settings"
-msgstr "Cài đặt chính"
+#: settings-gui/qml/pages/BackupPage.qml:28
+msgid "Main input method, typing rules, shortcuts, and appearance"
+msgstr "Kiểu gõ chính, quy tắc gõ, phím tắt và giao diện"
 
-#: settings-gui/ui/pages/dynamic_settings.py:85
-msgid "Manage input mode shortcuts, display order, and fast cycling."
-msgstr "Quản lý phím tắt, thứ tự hiển thị và chuyển nhanh các chế độ gõ."
+#: settings-gui/qml/DCommon/Widgets/DWindowHeader.qml:110
+msgid "Maximize"
+msgstr "Phóng to"
 
-#: src/lotus-config.h:161 src/lotus-config.h:175
+#: settings-gui/qml/DCommon/Widgets/DWindowHeader.qml:102
+msgid "Minimize"
+msgstr "Thu nhỏ"
+
+#: src/lotus-config.h:179 src/lotus-config.h:193
 msgid "Mode"
 msgstr "Chế độ"
 
-#: src/lotus-config.h:178
+#: settings-gui/qml/pages/ShortcutsPage.qml:129
+msgid "Mode Menu"
+msgstr "Menu chế độ"
+
+#: src/lotus-config.h:196
 msgid "Mode Menu Hotkey"
 msgstr "Phím tắt menu chế độ gõ"
 
-#: src/lotus-config.h:220
+#: settings-gui/cpp/settings_backend.cpp:1374
+msgid "Mode Menu Switching"
+msgstr "Chuyển đổi qua Menu chế độ"
+
+#: src/lotus-config.h:238
 msgid "Mode Order"
 msgstr "Thứ tự chế độ"
 
-#: settings-gui/ui/pages/about.py:86
-msgid "Modern, fast, and stable Vietnamese input method for Linux."
-msgstr "Bộ gõ tiếng việt hiện đại, nhanh và ổn định cho Linux."
+#: settings-gui/qml/pages/AboutPage.qml:186
+msgid "Modern Vietnamese Input Method for Linux"
+msgstr "Bộ gõ tiếng Việt hiện đại cho Linux"
 
-#: src/lotus-config.h:188
+#: src/lotus-config.h:206
 msgid "Modifier to Skip Macro for Next Word"
 msgstr "Phím để bỏ qua gõ tắt cho từ hiện tại"
 
-#: settings-gui/ui/pages/macro_editor.py:84
-msgid "Modifier to Skip Macro for Next Word:"
-msgstr "Phím để bỏ qua gõ tắt cho từ tới:"
+#: settings-gui/qml/pages/ApplicationsPage.qml:232
+msgid "No Application Rules"
+msgstr "Chưa có quy tắc ứng dụng"
 
-#: settings-gui/ui/pages/macro_editor.py:220
-msgid "Move Down"
-msgstr "Chuyển xuống"
+#: settings-gui/qml/pages/KeymapPage.qml:232
+msgid "No Bindings"
+msgstr "Chưa có ánh xạ phím"
 
-#: settings-gui/ui/pages/macro_editor.py:218
-msgid "Move Up"
-msgstr "Chuyển lên"
+#: settings-gui/qml/pages/MacrosPage.qml:296
+msgid "No Macros Defined"
+msgstr "Chưa có từ gõ tắt"
 
-#: settings-gui/ui/pages/dynamic_settings.py:286
-msgid "No interface settings available yet."
-msgstr "Không có cài đặt nào hiện khả dụng."
+#: settings-gui/qml/pages/ApplicationsPage.qml:231
+msgid "No Matching Apps"
+msgstr "Không có ứng dụng khớp"
 
-#: src/lotus-config.h:38 src/lotus-config.h:45
+#: settings-gui/qml/pages/KeymapPage.qml:231
+msgid "No Matching Bindings"
+msgstr "Không có ánh xạ phím khớp"
+
+#: settings-gui/qml/pages/MacrosPage.qml:295
+msgid "No Matching Macros"
+msgstr "Không có từ gõ tắt khớp"
+
+#: settings-gui/qml/pages/DictionaryPage.qml:170
+msgid "No Matching Words"
+msgstr "Không có từ khớp"
+
+#: settings-gui/cpp/settings_backend.cpp:2109
+msgid "No custom dictionary file to export."
+msgstr "Không có tệp từ điển tuỳ chỉnh để xuất."
+
+#: settings-gui/cpp/settings_backend.cpp:2229
+msgid "No matching components found in backup"
+msgstr "Không tìm thấy thành phần phù hợp trong tệp sao lưu"
+
+#: src/lotus-config.h:37 src/lotus-config.h:44
 msgid "Non-Start"
 msgstr "Không phải đầu từ"
 
-#: settings-gui/ui/pages/macro_editor.py:135
-#: settings-gui/ui/pages/macro_editor.py:158 settings-gui/ui/components.py:341
-#: settings-gui/ui/components.py:459
+#: settings-gui/cpp/settings_backend.cpp:1088
+#: settings-gui/cpp/settings_backend.cpp:1095
+#: settings-gui/cpp/settings_backend.cpp:1188
+#: settings-gui/cpp/settings_backend.cpp:1208
+#: settings-gui/cpp/settings_backend.cpp:1228
+#: settings-gui/cpp/settings_backend.cpp:1241
+#: settings-gui/cpp/settings_backend.cpp:1249
+#: settings-gui/cpp/settings_backend.cpp:1260
+#: settings-gui/cpp/settings_backend.cpp:1265
+#: settings-gui/cpp/settings_backend.cpp:1489
 msgid "None"
 msgstr "Rỗng"
+
+#: settings-gui/cpp/settings_backend.cpp:1542
+msgid "None (0 rules)"
+msgstr "Không có (0 quy tắc)"
 
 #: src/lotus-config.h:31
 msgid "OFF"
 msgstr "Tắt"
 
-#: settings-gui/ui/pages/about.py:160
-msgid "Open Source Licenses"
-msgstr "Các giấy phép mã nguồn mở"
+#: settings-gui/cpp/settings_backend.cpp:1472
+msgid "Off"
+msgstr "Tắt"
 
-#: settings-gui/ui/pages/keymap_editor.py:244
-msgid "Original Input Method:"
-msgstr "Kiểu gõ gốc:"
+#: settings-gui/cpp/settings_backend.cpp:1472
+msgid "On"
+msgstr "Bật"
 
-#: src/lotus-config.h:177
+#: settings-gui/cpp/settings_backend.cpp:1504
+msgid "Order"
+msgstr "Thứ tự"
+
+#: src/lotus-config.h:195
 msgid "Output Charset"
 msgstr "Bảng mã"
 
-#: src/lotus-state.cpp:355
+#: settings-gui/qml/pages/BackupPage.qml:274
+msgid "Overwrite selected components: %1?"
+msgstr "Ghi đè các thành phần đã chọn: %1?"
+
+#: src/lotus-state.cpp:241
 msgid "Page "
 msgstr "Trang "
 
-#: src/lotus-config.h:164
+#: settings-gui/qml/pages/BackupPage.qml:33
+msgid "Per-application input modes and timing overrides"
+msgstr "Chế độ gõ và độ trễ riêng cho từng ứng dụng"
+
+#: settings-gui/qml/pages/TypingPage.qml:98
+msgid "Place tone marks on newer vowel positions (oà, uý instead of òa, úy)."
+msgstr "Đặt dấu thanh theo kiểu mới (oà, uý thay vì òa, úy)."
+
+#: src/lotus-config.h:182
 msgid "Post Delay"
 msgstr "Độ trễ sau commit"
 
@@ -644,7 +922,7 @@ msgstr "Độ trễ sau commit"
 msgid "Preedit"
 msgstr "Gạch chân"
 
-#: settings-gui/ui/helpers.py:38
+#: settings-gui/qml/pages/GeneralPage.qml:219
 msgid ""
 "Prefer injecting keys through the system instead of the uinput service: the "
 "wlroots virtual keyboard on Wayland and Xtest on X11.\n"
@@ -656,11 +934,19 @@ msgstr ""
 "Tắt tuỳ chọn này để luôn sử dụng dịch vụ uinput, khi không có backend nào "
 "khả dụng thì uinput sẽ luôn được sử dụng."
 
-#: src/lotus-config.h:200
+#: src/lotus-config.h:218
 msgid "Prefer system keyboard injection when available"
 msgstr "Ưu tiên bơm phím qua hệ thống khi khả dụng"
 
-#: settings-gui/ui/helpers.py:34
+#: settings-gui/qml/pages/KeymapPage.qml:142
+msgid "Preset"
+msgstr "Cài đặt sẵn"
+
+#: settings-gui/qml/components/HotkeyCaptureDialog.qml:144
+msgid "Press a single key…"
+msgstr "Nhấn một phím đơn…"
+
+#: settings-gui/qml/pages/MacrosPage.qml:172
 msgid ""
 "Press and release the selected modifier key before typing to skip macro "
 "expansion for the next word.\n"
@@ -671,225 +957,278 @@ msgstr ""
 "Nếu có phím được nhấn cùng phím này trước khi nhả phím, việc bỏ qua sẽ bị "
 "huỷ."
 
-#: settings-gui/ui/pages/dict_editor.py:144
-#: settings-gui/ui/pages/keymap_editor.py:301
-#: settings-gui/ui/pages/macro_editor.py:216
-#: settings-gui/ui/pages/mode_manager.py:176
+#: settings-gui/qml/components/HotkeyCaptureDialog.qml:144
+msgid "Press shortcut…"
+msgstr "Nhấn tổ hợp phím…"
+
+#: settings-gui/cpp/settings_backend.cpp:1362
+msgid "Quick Keys"
+msgstr "Phím nhanh"
+
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:139
+#: settings-gui/qml/pages/DictionaryPage.qml:197
+#: settings-gui/qml/pages/DictionaryPage.qml:225
+#: settings-gui/qml/pages/KeymapPage.qml:303
 msgid "Remove"
 msgstr "Xoá"
 
-#: settings-gui/ui/pages/mode_manager.py:527
-msgid "Remove rules for this application?"
-msgstr "Bạn có chắc chắn muốn xoá quy tắc cho ứng dụng này?"
+#: settings-gui/qml/pages/ApplicationsPage.qml:487
+msgid "Remove Rule"
+msgstr "Xoá quy tắc"
 
-#: settings-gui/ui/pages/keymap_editor.py:302
-msgid "Remove selected row"
-msgstr "Xoá dòng đang chọn"
+#: settings-gui/qml/pages/ApplicationsPage.qml:491
+msgid "Remove application rule"
+msgstr "Xoá quy tắc ứng dụng"
 
-#: settings-gui/ui/pages/about.py:105
-msgid "Report Bug"
-msgstr "Báo cáo lỗi"
+#: settings-gui/qml/pages/KeymapPage.qml:164
+msgid "Replace bindings with the selected preset"
+msgstr "Thay thế các ánh xạ phím bằng cài đặt sẵn đã chọn"
 
-#: settings-gui/ui/pages/about.py:116
-msgid "Request Feature"
-msgstr "Đề xuất tính năng"
+#: settings-gui/qml/pages/AboutPage.qml:236
+msgid "Report an Issue"
+msgstr "Báo cáo vấn đề"
 
-#: settings-gui/ui/pages/backup.py:103
-msgid "Restore Selected Now"
-msgstr "Khôi phục đang chọn hiện tại"
+#: settings-gui/qml/components/SectionResetDialog.qml:109
+msgid "Reset"
+msgstr "Đặt lại"
 
-#: settings-gui/ui/main_window.py:239
-msgid "Restore all settings to defaults?"
-msgstr "Bạn có chắc chắn muốn khôi phục tất cả cài đặt về giá trị mặc định?"
+#: settings-gui/qml/DCommon/Widgets/DWindowHeader.qml:110
+#: settings-gui/qml/pages/BackupPage.qml:292
+msgid "Restore"
+msgstr "Khôi phục"
 
-#: src/lotus-config.h:167
+#: settings-gui/qml/components/SectionResetDialog.qml:20
+msgid "Restore All Defaults"
+msgstr "Khôi phục tất cả mặc định"
+
+#: settings-gui/qml/pages/BackupPage.qml:273
+msgid "Restore Backup?"
+msgstr "Khôi phục sao lưu?"
+
+#: settings-gui/qml/components/SectionResetDialog.qml:19
+msgid "Restore Defaults — {}"
+msgstr "Khôi phục mặc định — {}"
+
+#: settings-gui/qml/components/SectionResetDialog.qml:23
+msgid "Restore all modified settings to their factory defaults?"
+msgstr "Khôi phục tất cả cài đặt đã thay đổi về mặc định ban đầu?"
+
+#: settings-gui/qml/components/SectionHeader.qml:67
+msgid "Restore section defaults"
+msgstr "Khôi phục mặc định mục này"
+
+#: settings-gui/qml/pages/BackupPage.qml:218
+msgid "Restore selected components from a JSON backup file"
+msgstr "Khôi phục các thành phần đã chọn từ tệp sao lưu JSON"
+
+#: settings-gui/cpp/settings_backend.cpp:1662
+msgid "Restored defaults for %1"
+msgstr "Đã khôi phục mặc định cho %1"
+
+#: settings-gui/qml/components/OfflineBanner.qml:66
+msgid "Retry"
+msgstr "Thử lại"
+
+#: settings-gui/qml/pages/ApplicationsPage.qml:556
+msgid "Rule already exists"
+msgstr "Quy tắc đã tồn tại"
+
+#: src/lotus-config.h:185
 msgid "Rules"
 msgstr "Quy tắc"
 
-#: settings-gui/ui/pages/backup.py:63
-msgid ""
-"Save or restore configuration via JSON files. Select components to include:"
-msgstr ""
-"Lưu hoặc khôi phục cấu hình của bạn vào một tệp JSON. Chọn cái bạn muốn:"
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:157
+msgid "Save"
+msgstr "Lưu"
 
-#: settings-gui/ui/pages/mode_manager.py:163
+#: settings-gui/qml/pages/BackupPage.qml:197
+msgid "Save selected components to a JSON backup file"
+msgstr "Lưu các thành phần đã chọn vào tệp sao lưu JSON"
+
+#: settings-gui/qml/pages/AboutPage.qml:291
+msgid ""
+"Save system details, Lotus config, uinput logs, and fcitx5-diagnose output"
+msgstr ""
+"Lưu thông tin hệ thống, cấu hình Lotus, nhật ký uinput và đầu ra fcitx5-"
+"diagnose"
+
+#: settings-gui/qml/pages/ApplicationsPage.qml:205
 msgid "Search applications..."
 msgstr "Tìm ứng dụng..."
 
-#: settings-gui/ui/pages/keymap_editor.py:234
+#: settings-gui/qml/pages/KeymapPage.qml:205
 msgid "Search keys..."
 msgstr "Tìm phím..."
 
-#: settings-gui/ui/pages/macro_editor.py:93
+#: settings-gui/qml/pages/MacrosPage.qml:269
 msgid "Search macros..."
 msgstr "Tìm từ gõ tắt..."
 
-#: settings-gui/ui/pages/dict_editor.py:95
+#: settings-gui/qml/pages/DictionaryPage.qml:141
 msgid "Search words..."
 msgstr "Tìm từ..."
 
-#: settings-gui/ui/pages/dict_editor.py:99
-#: settings-gui/ui/pages/keymap_editor.py:238
-#: settings-gui/ui/pages/macro_editor.py:230
-msgid "Search:"
-msgstr "Tìm:"
+#: settings-gui/qml/DCommon/Widgets/DDropdown.qml:599
+msgid "Search..."
+msgstr "Tìm kiếm..."
 
-#: settings-gui/ui/pages/backup.py:176
-msgid "Select Backup File"
-msgstr "Chọn tệp sao lưu"
+#: settings-gui/cpp/settings_backend.cpp:2097
+msgid "Select at least one component to export"
+msgstr "Chọn ít nhất một thành phần để xuất"
 
-#: settings-gui/ui/pages/mode_manager.py:235
-msgid "Select an application"
-msgstr "Tìm một ứng dụng"
+#: settings-gui/qml/pages/BackupPage.qml:223
+msgid "Select at least one component to import"
+msgstr "Chọn ít nhất một thành phần để nhập"
 
-#: settings-gui/ui/pages/backup.py:120
-msgid "Select at least one item to export."
-msgstr "Hãy chọn ít nhất một mục để xuất."
-
-#: settings-gui/ui/pages/backup.py:229
-msgid "Select at least one item to restore."
-msgstr "Chọn ít nhất một mục để khôi phục."
-
-#: settings-gui/ui/pages/backup.py:289
-msgid ""
-"Selected components restored. Fcitx5 restart may be required for some "
-"changes."
-msgstr ""
-"Các thành phần được chọn đã khôi phục thành công. Vài thay đổi cần khởi động "
-"lại fcitx5."
-
-#: src/lotus-engine.cpp:216
+#: src/lotus-engine.cpp:220
 msgid "Settings"
 msgstr "Cài đặt"
 
-#: settings-gui/ui/main_window.py:307
-msgid "Settings saved."
-msgstr "Cài đặt đã được lưu."
+#: settings-gui/cpp/settings_backend.cpp:1276
+msgid "Settings saved"
+msgstr "Đã lưu cài đặt"
 
-#: src/lotus-config.h:57
+#: src/lotus-config.h:56
 msgid "Shift"
 msgstr "Shift"
 
-#: src/lotus-config.h:215
+#: src/lotus-config.h:233
 msgid "Shortcut for Default Typing"
 msgstr "Phím tắt cho Chế độ gõ mặc định"
 
-#: src/lotus-config.h:213
+#: src/lotus-config.h:231
 msgid "Shortcut for Emoji Picker"
 msgstr "Phím tắt cho Chọn Emoji"
 
-#: src/lotus-config.h:214
+#: src/lotus-config.h:232
 msgid "Shortcut for OFF"
 msgstr "Phím tắt cho Tắt"
 
-#: src/lotus-config.h:211
+#: src/lotus-config.h:229
 msgid "Shortcut for Preedit"
 msgstr "Phím tắt cho Gạch chân"
 
-#: src/lotus-config.h:209
+#: src/lotus-config.h:227
 msgid "Shortcut for Surrounding Text"
 msgstr "Phím tắt cho Văn bản xung quanh"
 
-#: src/lotus-config.h:207
-msgid "Shortcut for Uinput (Select)"
-msgstr "Phím tắt cho Uinput (Chọn)"
-
-#: src/lotus-config.h:203
+#: src/lotus-config.h:223
 msgid "Shortcut for Uinput (Smooth)"
 msgstr "Phím tắt cho Uinput (Mượt)"
 
-#: src/lotus-config.h:205
+#: src/lotus-config.h:225
 msgid "Shortcut for Uinput (Super Smooth)"
 msgstr "Phím tắt cho Uinput (Siêu mượt)"
 
-#: settings-gui/ui/main_window.py:222
+#: settings-gui/qml/Main.qml:30
 msgid "Shortcuts"
 msgstr "Phím tắt"
 
-#: src/lotus-config.h:214
+#: src/lotus-config.h:232
 msgid "Show Default Typing"
 msgstr "Hiển thị chế độ gõ mặc định"
 
-#: src/lotus-config.h:212
+#: src/lotus-config.h:230
 msgid "Show Emoji Picker"
 msgstr "Hiển thị chế độ Chọn Emoji"
 
-#: src/lotus-config.h:213
+#: settings-gui/qml/pages/DictionaryPage.qml:236
+msgid "Show More (%1)"
+msgstr "Xem thêm (%1)"
+
+#: src/lotus-config.h:231
 msgid "Show OFF"
 msgstr "Hiển thị chế độ Tắt"
 
-#: src/lotus-config.h:210
+#: src/lotus-config.h:228
 msgid "Show Preedit"
 msgstr "Hiển thị chế độ Gạch chân"
 
-#: src/lotus-config.h:208
+#: src/lotus-config.h:226
 msgid "Show Surrounding Text"
 msgstr "Hiển thị chế độ Văn bản xung quanh"
 
-#: src/lotus-config.h:206
-msgid "Show Uinput (Select)"
-msgstr "Hiển thị chế độ Uinput (Chọn)"
-
-#: src/lotus-config.h:202
+#: src/lotus-config.h:222
 msgid "Show Uinput (Smooth)"
 msgstr "Hiển thị chế độ Uinput (Mượt)"
 
-#: src/lotus-config.h:204
+#: src/lotus-config.h:224
 msgid "Show Uinput (Super Smooth)"
 msgstr "Hiển thị chế độ Uinput (Siêu mượt)"
 
-#: src/lotus-engine.cpp:206 src/lotus-engine.cpp:371
+#: settings-gui/qml/DCommon/Widgets/DTextField.qml:582
+msgid "Show password"
+msgstr "Hiện mật khẩu"
+
+#: src/lotus-engine.cpp:210 src/lotus-engine.cpp:378
 msgid "Spell Check"
 msgstr "Kiểm tra chính tả"
 
-#: settings-gui/ui/pages/backup.py:167 settings-gui/ui/pages/backup.py:288
-#: settings-gui/ui/main_window.py:307
-msgid "Success"
-msgstr "Thành công"
+#: settings-gui/cpp/settings_backend.cpp:1368
+msgid "Spelling"
+msgstr "Chính tả"
 
 #: src/lotus-config.h:31
 msgid "Surrounding Text"
 msgstr "Văn bản xung quanh"
 
-#: settings-gui/ui/pages/keymap_editor.py:444
-msgid "This operation will replace all existing keys with "
-msgstr "Việc này sẽ thay thế mọi phím sẵn có với "
+#: settings-gui/qml/components/SectionResetDialog.qml:22
+msgid "The following settings will be reset to their factory defaults:"
+msgstr "Các cài đặt sau sẽ được đặt lại về giá trị mặc định:"
 
-#: settings-gui/ui/pages/about.py:167
-msgid ""
-"This project is licensed under the <b>GNU General Public License v3.0 or "
-"later (GPL-3.0-or-later)</b>."
+#: settings-gui/qml/pages/KeymapPage.qml:336
+msgid "This operation will replace all existing keys with %1. Are you sure?"
 msgstr ""
-"Dự án được cấp phép dưới <b>Giấy phép Công cộng GNU phiên bản 3.0 hoặc mới "
-"hơn (GPL-3.0-or-later)</b>."
+"Thao tác này sẽ thay thế toàn bộ phím hiện có bằng %1. Bạn có chắc chắn "
+"không?"
 
-#: src/lotus-config.h:221
+#: src/lotus-config.h:239
 msgid "Time Format ($TIME in macro)"
 msgstr "Định dạng giờ ($TIME trong gõ tắt)"
 
-#: settings-gui/ui/pages/macro_editor.py:143
-msgid "Time Format:"
-msgstr "Định dạng giờ:"
+#: settings-gui/qml/pages/ApplicationsPage.qml:440
+msgid "Timing Overrides (0 = inherit default)"
+msgstr "Độ trễ tuỳ chỉnh (0 = dùng mặc định)"
 
-#: src/lotus-engine.cpp:1086
+#: settings-gui/cpp/settings_backend.cpp:1370
+msgid "Tone & Punctuation"
+msgstr "Dấu thanh & Dấu câu"
+
+#: settings-gui/qml/pages/DictionaryPage.qml:122
+msgid "Total words"
+msgstr "Tổng số từ"
+
+#: settings-gui/qml/pages/TypingPage.qml:146
+msgid "Transform -- into an em-dash (—)."
+msgstr "Chuyển -- thành dấu gạch dài (—)."
+
+#: settings-gui/qml/pages/GeneralPage.qml:182
+msgid "Transform [ to ơ, ] to ư, { to Ơ, and } to Ư."
+msgstr "Chuyển [ thành ơ, ] thành ư, { thành Ơ và } thành Ư."
+
+#: settings-gui/cpp/settings_backend.cpp:1364
+msgid "Tray Icon"
+msgstr "Biểu tượng khay"
+
+#: settings-gui/qml/dialogs/AddKeymapDialog.qml:71
+msgid "Trigger Key"
+msgstr "Phím kích hoạt"
+
+#: src/lotus-engine.cpp:1073
 msgid "Type"
 msgstr "Gõ"
 
-#: src/lotus-config.h:182
+#: src/lotus-config.h:200
 msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 msgstr "Gõ [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 
-#: src/lotus-config.h:181
+#: src/lotus-config.h:199
 msgid "Type w to Produce ư"
 msgstr "Gõ w thành ư"
 
-#: settings-gui/ui/main_window.py:217
+#: settings-gui/qml/Main.qml:29
 msgid "Typing"
 msgstr "Nhập liệu"
-
-#: src/lotus-config.h:32
-msgid "Uinput (Select)"
-msgstr "Uinput (Chọn)"
 
 #: src/lotus-config.h:31
 msgid "Uinput (Smooth)"
@@ -907,76 +1246,76 @@ msgstr ""
 "Chế độ uinput cần máy chủ uinput Lotus. Bật dịch vụ máy chủ cho bản phân "
 "phối và hệ thống init của bạn."
 
-#: settings-gui/ui/pages/keymap_editor.py:435
-#: settings-gui/ui/pages/macro_editor.py:468
-msgid "Update"
-msgstr "Cập nhật"
+#: settings-gui/qml/components/UnsavedCloseDialog.qml:23
+msgid "Unsaved Changes"
+msgstr "Thay đổi chưa lưu"
 
-#: settings-gui/ui/pages/keymap_editor.py:435
-msgid "Update Keymap"
-msgstr "Cập Nhật Keymap"
-
-#: src/lotus-config.h:196
+#: src/lotus-config.h:214
 msgid "Use Lotus Status Icons"
 msgstr "Sử dụng biểu tượng trạng thái Lotus"
 
-#: src/lotus-config.h:193
+#: settings-gui/qml/pages/KeymapPage.qml:129
+msgid "Use custom key-to-action bindings when Input Method is Custom"
+msgstr "Sử dụng ánh xạ phím tuỳ chỉnh khi Kiểu gõ là Custom"
+
+#: src/lotus-config.h:211
 msgid "Use oà, uý (Instead Of òa, úy)"
 msgstr "Sử dụng oà, uý (Thay vì òa, úy)"
 
-#: src/lotus-config.h:151
+#: src/lotus-config.h:169
 msgid "Value"
 msgstr "Giá trị"
 
-#: settings-gui/ui/pages/macro_editor.py:195
-msgid "Value:"
-msgstr "Giá trị:"
-
-#: settings-gui/ui/pages/about.py:71
-#, python-brace-format
-msgid "Version {}"
-msgstr "Phiên bản {}"
+#: src/lotus-config.h:77
+msgid "Vietnamese"
+msgstr "Tiếng Việt"
 
 #: org.fcitx.Fcitx5.Addon.Lotus.metainfo.xml.in.in:8
 msgid "Vietnamese input method (Lotus)"
 msgstr "Bộ gõ tiếng Việt (Lotus)"
 
-#: settings-gui/ui/pages/backup.py:120 settings-gui/ui/pages/backup.py:229
-#: settings-gui/ui/pages/dict_editor.py:186
-msgid "Warning"
-msgstr "Cảnh báo"
+#: settings-gui/cpp/settings_backend.cpp:1513
+msgid "Visible"
+msgstr "Hiện"
 
-#: settings-gui/ui/pages/dict_editor.py:317
-#: settings-gui/ui/pages/dict_editor.py:349
-msgid "Warning: Dictionary words should not contain spaces."
-msgstr "Cảnh báo: Từ trong từ điển không chứa dấu cách."
+#: settings-gui/qml/dialogs/AddWordDialog.qml:28
+msgid "Word already exists"
+msgstr "Từ đã tồn tại"
 
-#: settings-gui/ui/pages/dict_editor.py:114
-msgid "Word (e.g. khongdau)"
-msgstr "Từ (ví dụ: khongdau)"
+#: settings-gui/cpp/settings_backend.cpp:1386
+msgid "Words"
+msgstr "Từ vựng"
 
-#: settings-gui/ui/pages/dict_editor.py:122
-msgid "Word:"
-msgstr "Từ:"
+#: settings-gui/qml/dialogs/AddWordDialog.qml:27
+msgid "Words cannot contain spaces"
+msgstr "Từ không được chứa dấu cách"
 
-#: settings-gui/ui/pages/dict_editor.py:79
+#: settings-gui/qml/pages/DictionaryPage.qml:95
 msgid ""
-"Words in the custom dictionary will be excluded from 'Auto Restore Invalid "
-"Words'. Use this for names, technical terms, or words not yet in the built-"
-"in dictionary."
+"Words in the custom dictionary are excluded from 'Auto Restore Invalid "
+"Words'. Use this for names, technical terms, or words missing from the built-"
+"in list."
 msgstr ""
-"Các từ trong từ điển tuỳ chỉnh sẽ được bảo vệ trong tuỳ chọn \"Tự động khôi "
-"phục với từ sai'. Sử dụng nó cho các tên, thuật ngữ kỹ thuật, hoặc các từ "
-"không có trong từ điển cơ bản."
+"Các từ trong từ điển tuỳ chỉnh được loại trừ khỏi 'Tự động khôi phục phím "
+"với từ sai'. Dùng cho tên riêng, thuật ngữ kỹ thuật hoặc từ chưa có trong "
+"danh sách mặc định."
 
-#: settings-gui/ui/helpers.py:17
+#: settings-gui/qml/pages/TypingPage.qml:110
 msgid "You can type tone marks at the end of the word or anywhere inside."
 msgstr "Bạn có thể gõ dấu câu ở cuối từ hoặc bất cứ đâu."
 
-#: settings-gui/ui/components.py:455
-msgid "[ Press Key... ]"
-msgstr "[ Nhấn phím... ]"
+#: settings-gui/qml/components/UnsavedCloseDialog.qml:24
+msgid "You have unsaved settings. Save before closing?"
+msgstr "Bạn có cài đặt chưa lưu. Lưu trước khi đóng?"
 
-#: settings-gui/ui/components.py:327
-msgid "[ Recording... ]"
-msgstr "[ Đang ghi lại... ]"
+#: settings-gui/qml/pages/ApplicationsPage.qml:554
+msgid "e.g. app-name"
+msgstr "ví dụ. app-name"
+
+#: settings-gui/qml/dialogs/AddWordDialog.qml:52
+msgid "e.g. khongdau"
+msgstr "ví dụ: khongdau"
+
+#: settings-gui/qml/dialogs/MacroEditDialog.qml:72
+msgid "e.g. vn, branch, cnow"
+msgstr "ví dụ: vn, branch, cnow"

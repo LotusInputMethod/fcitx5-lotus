@@ -1,43 +1,27 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Smoke checks of the ported engine core (step 9). The syllable level cases of bamboo_test.go are
-// ported with the golden differential in step 10; here only a handful of end to end paths are driven
-// by hand.
+/**
+ * @file lotus-engine-smoke.cpp
+ * @brief Hand-driven end-to-end paths of the ported engine core.
+ */
 #include "engine.h"
 
 #include "input_method.h"
+#include "test-utils.h"
 #include "types.h"
 
-#include <cstdio>
+#include <source_location>
 #include <string>
 
 namespace {
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the engine must expose the structure the ported Go tests rely on", location);
     }
 
-    void checkPreedit(const char* name, lotus::Engine& engine, std::u32string_view expected) {
+    void checkPreedit(const char* name, lotus::Engine& engine, std::u32string_view expected, const std::source_location& location = std::source_location::current()) {
         const std::u32string actual = engine.processedString(lotus::Mode::VietnameseMode | lotus::Mode::FullText);
-        if (actual != expected) {
-            std::printf("FAIL %s: got", name);
-            for (const char32_t codePoint : actual) {
-                std::printf(" U+%04X", static_cast<unsigned int>(codePoint));
-            }
-            std::printf(", expected");
-            for (const char32_t codePoint : expected) {
-                std::printf(" U+%04X", static_cast<unsigned int>(codePoint));
-            }
-            std::printf("\n");
-            ++failures;
-        }
+        ::check(actual == expected, name, hexOf(expected), hexOf(actual), "the engine must process the smoke strings into the expected preedit", location);
     }
 
     void type(lotus::Engine& engine, std::u32string_view text) {
@@ -100,10 +84,5 @@ int run_engine_smoke() {
         check("empty engine is valid like Go", engine.isValid(true));
     }
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus engine smoke: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus engine smoke: all checks passed");
 }

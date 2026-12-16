@@ -1,12 +1,13 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The engine stores the output charset and the input method as enums; the strings live in the
-// configuration (FCITX_CONFIG_ENUM_NAME in lotus-config.h). This test pins that the strings users
-// already have in lotus.conf keep resolving to the same enum values, that the configuration writes
-// those strings back, and that the names are not translated.
+/**
+ * @file config-enum-names.cpp
+ * @brief The enum strings users have in lotus.conf keep resolving, round-trip, and stay untranslated.
+ */
+#include "common-i18n.h"
 #include "lotus-config.h"
+#include "test-utils.h"
 
 #include <fcitx-config/iniparser.h>
 
@@ -16,17 +17,12 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <source_location>
 #include <string>
 
 namespace {
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "config enum names must keep resolving legacy user strings and stay untranslated", location);
     }
 
     /** @brief Reads a whole file as text. */
@@ -94,6 +90,26 @@ int runConfigEnumNames() {
         check("input method config name", fcitx::InputMethodIdToString(static_cast<fcitx::InputMethodId>(i)) == kExpectedInputMethods.at(i));
     }
 
+    check("interface language names",
+          fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::English) == "English" &&
+              fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::Vietnamese) == "Vietnamese");
+    lotus::i18n::setLanguage(true);
+    const fcitx::lotusAppRule rule;
+    check("app rule title joins two translations", rule.commitInterval.description() == "Khoảng cách giữa 2 commit (ms, 0 = mặc định)");
+    const fcitx::lotusConfig vietnameseConfig;
+    check("Vietnamese config title", vietnameseConfig.spellCheck.description() == "Bật kiểm tra chính tả bằng từ điển");
+
+    lotus::i18n::setLanguage(false);
+    const fcitx::lotusConfig englishConfig;
+    check("English config title", englishConfig.spellCheck.description() == "Enable Spell Check Using Dictionary");
+
+    fcitx::lotusConfig languageConfig;
+    languageConfig.interfaceLanguage.setValue(fcitx::InterfaceLanguage::Vietnamese);
+    std::string              languageSaved;
+    const fcitx::lotusConfig languageReloaded = roundTrip(languageConfig, languageSaved);
+    check("file keeps the interface language name", languageSaved.find("InterfaceLanguage=Vietnamese") != std::string::npos);
+    check("reloaded InterfaceLanguage value", *languageReloaded.interfaceLanguage == fcitx::InterfaceLanguage::Vietnamese);
+
     fcitx::RawConfig description;
     config.inputMethod.dumpDescription(description);
     const std::string* launchSubConfig = description.valueByPath("LaunchSubConfig");
@@ -102,19 +118,14 @@ int runConfigEnumNames() {
     check("input method list has Custom last", lastName != nullptr && *lastName == "Custom");
     check("enum names are not translated", description.valueByPath("EnumI18n/0") == nullptr);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("config enum names: all checks passed\n");
-    return 0;
+    return checkExitCode("config enum names: all checks passed");
 }
 
 int main() {
     try {
         return runConfigEnumNames();
     } catch (const std::exception& error) {
-        std::printf("FAIL unexpected exception: %s\n", error.what());
-        return 1;
+        reportFailure("unexpected exception", "no exception escapes the test", error.what(), "an escaped exception would crash fcitx5 instead of failing one check");
+        return checkExitCode();
     }
 }

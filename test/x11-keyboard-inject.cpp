@@ -5,10 +5,12 @@
  */
 
 #include "lotus-x11-keyboard.h"
+#include "test-utils.h"
 
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <source_location>
 #include <span>
 #include <thread>
 
@@ -17,13 +19,8 @@
 #include <xcb/xtest.h>
 
 namespace {
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the Xtest backend must inject ordered keys with the mandated interval and restore the keymap", location);
     }
 
     xcb_keycode_t keycodeFor(xcb_connection_t* conn, xcb_keysym_t keysym) {
@@ -43,7 +40,7 @@ namespace {
                 }
             }
         }
-        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
         return found;
     }
 
@@ -54,7 +51,7 @@ namespace {
         }
         const std::span<const xcb_keysym_t> keysyms(xcb_get_keyboard_mapping_keysyms(reply), static_cast<size_t>(xcb_get_keyboard_mapping_keysyms_length(reply)));
         const xcb_keysym_t                  keysym = keysyms.empty() ? XCB_NO_SYMBOL : keysyms.front();
-        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
         return keysym;
     }
 
@@ -69,13 +66,14 @@ namespace {
             if (static_cast<uint8_t>(event->response_type & 0x7fU) == XCB_KEY_PRESS) {
                 return reinterpret_cast<xcb_key_press_event_t*>(event);
             }
-            std::free(event); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+            std::free(event); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
         }
         return nullptr;
     }
 
     void sync(xcb_connection_t* conn) {
-        std::free(xcb_get_input_focus_reply(conn, xcb_get_input_focus(conn), nullptr)); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        xcb_get_input_focus_reply_t* reply = xcb_get_input_focus_reply(conn, xcb_get_input_focus(conn), nullptr);
+        std::free(reply); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
     }
 } // namespace
 
@@ -123,7 +121,7 @@ int main() {
     xcb_keycode_t textKeycode = XCB_NO_SYMBOL;
     if (xcb_key_press_event_t* first = waitKeyPress(conn, 3000); first != nullptr) {
         check("first injected key is a BackSpace", first->detail == backspaceKey);
-        std::free(first); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(first); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
     } else {
         check("first injected key is a BackSpace", false);
     }
@@ -133,7 +131,7 @@ int main() {
         check("the interval between the keys is honoured", elapsed >= kIntervalMs - 10);
         textKeycode = second->detail;
         check("the text key carries the Unicode keysym of ế", level0(conn, textKeycode) == (0x01000000U | 0x1EBFU));
-        std::free(second); // NOLINT(cppcoreguidelines-no-malloc, cppcoreguidelines-owning-memory)
+        std::free(second); // NOLINT(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory) xcb returns C-allocated memory
     } else {
         check("second injected key is the text key", false);
     }
@@ -146,27 +144,8 @@ int main() {
         check("the spare keycode is restored after the burst", level0(conn, textKeycode) == XCB_NO_SYMBOL);
     }
 
-    const xcb_keycode_t shiftKey = keycodeFor(conn, XK_Shift_L);
-    check("Shift is not held at first", !fcitx::LotusX11Keyboard::shiftHeld());
-    check("the keymap publishes a Shift keycode", shiftKey != XCB_NO_SYMBOL);
-    if (shiftKey != XCB_NO_SYMBOL) {
-        xcb_test_fake_input(conn, XCB_KEY_PRESS, shiftKey, 0, XCB_NONE, 0, 0, 0);
-        xcb_flush(conn);
-        sync(conn);
-        check("a held Shift is reported", fcitx::LotusX11Keyboard::shiftHeld());
-        xcb_test_fake_input(conn, XCB_KEY_RELEASE, shiftKey, 0, XCB_NONE, 0, 0, 0);
-        xcb_flush(conn);
-        sync(conn);
-        check("a released Shift is not reported", !fcitx::LotusX11Keyboard::shiftHeld());
-    }
-
     xcb_destroy_window(conn, window);
     xcb_disconnect(conn);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus x11 keyboard: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus x11 keyboard: all checks passed");
 }

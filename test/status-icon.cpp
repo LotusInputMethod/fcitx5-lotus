@@ -6,9 +6,9 @@
 
 #include "lotus-engine.h"
 #include "test-input-context.h"
+#include "test-utils.h"
 
 #include <array>
-#include <cstdio>
 #include <cstdlib>
 #include <span>
 #include <string>
@@ -31,7 +31,6 @@ int main(int argc, char** argv) {
     TestInputContext        context(&testInstance.instance);
     fcitx::InputMethodEntry entry("lotus", "Lotus", "vi", "lotus");
     context.focusIn();
-    bool                                            ok = true;
 
     const std::array<std::array<const char*, 2>, 3> modes{
         {
@@ -63,11 +62,11 @@ int main(int argc, char** argv) {
                 }
                 const auto actual = engine.subModeIcon(entry, context);
                 if (actual != expected) {
-                    std::fprintf(stderr, "FAIL %s/%s/%s: expected %s, got %s\n", mode, theme, lotusIcons ? "Lotus" : "text", expected.c_str(), actual.c_str());
-                    ok = false;
+                    reportFailure(std::string(mode) + "/" + theme + "/" + (lotusIcons ? "Lotus" : "text") + " tray icon", expected, actual,
+                                  "tray icon selection must follow the mode, theme and icon preference rules");
                 }
             }
         }
     }
-    return ok ? 0 : 1;
+    return checkExitCode("lotus status icon: all checks passed");
 }

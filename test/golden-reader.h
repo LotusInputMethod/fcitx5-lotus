@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Test-only reader for the golden corpus written by bamboo/golden_dump_test.go.
-// Regenerate the corpus with:
-//     cd bamboo && LOTUS_DUMP_GOLDEN=1 go test -run TestDumpGoldenCorpus -count=1
+/**
+ * @file golden-reader.h
+ * @brief Test-only reader for the golden corpus dumped by the Go engine.
+ *
+ * Regenerate with: cd bamboo && LOTUS_DUMP_GOLDEN=1 go test -run TestDumpGoldenCorpus -count=1
+ */
 #pragma once
 
 #include <cstdint>
+#include <cstdlib>
 #include <fstream>
 #include <string>
 #include <string_view>
@@ -68,4 +71,12 @@ inline std::vector<GoldenRow> readGolden(const std::string& path) {
 /** @brief Parses a hexadecimal number field. */
 inline uint32_t hexValue(const std::string& field) {
     return static_cast<uint32_t>(std::stoul(field, nullptr, 16));
+}
+
+/** @brief Golden corpus directory; LOTUS_GOLDEN_DIR redirects to a locally generated sweep. */
+inline const char* goldenDir() {
+    if (const char* redirect = std::getenv("LOTUS_GOLDEN_DIR")) {
+        return redirect;
+    }
+    return LOTUS_TEST_GOLDEN_DIR;
 }

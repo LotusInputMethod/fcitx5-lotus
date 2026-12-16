@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(fcitx5-lotus VERSION 6.1.1)
+project(fcitx5-lotus VERSION 7.1.0)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_TESTING "Build Lotus tests" OFF)
+option(BUILD_UINPUT "Build the Lotus uinput server, service files, and server tests" ON)
+option(BUILD_QML_SETTING "Build the Qt Quick settings GUI and its tests" ON)
 
 # The addon entry point is intentionally excluded: headless tests link the
 # production implementation through the lotus_test_core target, never the
@@ -29,11 +31,12 @@ set(fcitx_lotus_core_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-wlr-virtual-keyboard.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-delayed-task-runner.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-x11-keyboard.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-x11-mouse.cpp
 )
 
 set(REQUIRED_FCITX_VERSION 5.0.14)
 find_package(ECM 1.0.0 REQUIRED)
-set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} "${CMAKE_CURRENT_SOURCE_DIR}/cmake" ${CMAKE_MODULE_PATH})
+set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH} ${CMAKE_MODULE_PATH})
 include(FeatureSummary)
 include(GNUInstallDirs)
 include(ECMUninstallTarget)
@@ -41,13 +44,13 @@ include(ECMUninstallTarget)
 find_package(PkgConfig REQUIRED)
 find_package(Fcitx5Core ${REQUIRED_FCITX_VERSION} REQUIRED)
 find_package(Fcitx5ModuleEmoji REQUIRED)
-find_package(Pthread REQUIRED)
+set(THREADS_PREFER_PTHREAD_FLAG TRUE)
+find_package(Threads REQUIRED)
 find_package(Gettext REQUIRED)
-pkg_check_modules(LIBEVDEV REQUIRED IMPORTED_TARGET libevdev)
-pkg_check_modules(LIBINPUT REQUIRED IMPORTED_TARGET libinput)
 pkg_check_modules(LIBNOTIFY REQUIRED IMPORTED_TARGET libnotify)
 pkg_check_modules(DBUS REQUIRED IMPORTED_TARGET dbus-1)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb)
+pkg_check_modules(XCB_XINPUT REQUIRED IMPORTED_TARGET xcb-xinput)
 pkg_check_modules(XCB_XTEST REQUIRED IMPORTED_TARGET xcb-xtest)
 pkg_check_modules(WAYLAND_CLIENT REQUIRED IMPORTED_TARGET wayland-client)
 find_program(WAYLAND_SCANNER wayland-scanner REQUIRED)
@@ -69,6 +72,29 @@ else()
 endif()
 fcitx5_add_i18n_definition()
 
+file(GLOB LOTUS_TINYGETTEXT_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/tinygettext/src/*.cpp")
+add_library(lotus_i18n STATIC
+    ${LOTUS_TINYGETTEXT_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/common-i18n.cpp
+)
+set_target_properties(lotus_i18n PROPERTIES
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+target_include_directories(lotus_i18n PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/common
+    ${CMAKE_CURRENT_SOURCE_DIR}/tinygettext/include
+)
+target_compile_definitions(lotus_i18n PUBLIC TINYGETTEXT_UTF8_ONLY)
+target_compile_definitions(lotus_i18n PRIVATE
+    LOTUS_PO_INSTALL_DIR="${FCITX_INSTALL_PKGDATADIR}/lotus/po"
+    LOTUS_PO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/po"
+)
+target_link_libraries(lotus_i18n PUBLIC Fcitx5::Config)
+
 # Absolute paths that every packaging has to override.
 set(LOTUS_FCITX5_EXECUTABLE "/usr/bin/fcitx5" CACHE STRING
     "fcitx5 executable allowed to connect to the Lotus uinput/mouse sockets")
@@ -84,9 +110,13 @@ add_subdirectory(po)
 add_subdirectory(lotus)
 add_subdirectory(src)
 add_subdirectory(data)
-add_subdirectory(server)
-add_subdirectory(misc)
-add_subdirectory(settings-gui)
+if(BUILD_UINPUT)
+    add_subdirectory(server)
+    add_subdirectory(misc)
+endif()
+if(BUILD_QML_SETTING)
+    add_subdirectory(settings-gui)
+endif()
 
 if (BUILD_TESTING)
     include(CTest)

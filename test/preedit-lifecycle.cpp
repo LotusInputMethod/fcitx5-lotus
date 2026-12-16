@@ -1,53 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 /**
  * @file preedit-lifecycle.cpp
- * @brief Headless integration test for client-side preedit lifecycle & focus transitions.
- *
- * Architectural Contract:
- * In Fcitx5, client applications supporting inline preedit (`CapabilityFlag::Preedit`)
- * render uncommitted composition directly inside their text widgets (e.g. Qt, GTK, Electron).
- *
- * When an input context undergoes focus or lifecycle transitions:
- * 1. Active Composition: Typing keys (e.g. 'a', 's' in Telex) must update the client
- *    preedit text to "á" without prematurely committing text to the document.
- * 2. Focus Loss (`FocusOut` / Deactivate): When the user switches windows or clicks outside,
- *    the active preedit composition MUST be committed to the document exactly once,
- *    and the client preedit buffer must be cleared.
- * 3. Focus Regain (`FocusIn` / Activate): When returning focus to the application, the
- *    preedit buffer must remain clean. No stale ghost text or duplicate commits should occur.
- *
- * This test uses `TestInputContext` and `TestInstance` to deterministically verify these
- * state transitions without a running X11/Wayland desktop session.
+ * @brief Client-preedit lifecycle: compose, commit on focus-out, clean reactivation.
  */
 
 #include "lotus-engine.h"
 #include "test-input-context.h"
+#include "test-utils.h"
 
 #include <fcitx-utils/utf8.h>
-#include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 
-namespace {
-
-    // Helper to log explicit assertion failures with step, expected, actual, and business meaning.
-    void reportFailure(const std::string& step, const std::string& expected, const std::string& actual, const std::string& meaning) {
-        std::cerr << "Step: " << step << '\n';
-        std::cerr << "Expected: " << expected << '\n';
-        std::cerr << "Actual: " << actual << '\n';
-        std::cerr << "Meaning: " << meaning << '\n';
-    }
-
-} // namespace
-
 int main() {
-    // Step 0: Sandbox filesystem paths to /tmp/fcitx5-lotus-preedit-lifecycle
     configureTestPaths("fcitx5-lotus-preedit-lifecycle");
     TestInstance       testInstance;
     fcitx::LotusEngine engine(&testInstance.instance);
 
-    // Step 1: Configure Lotus in Preedit mode with Telex input method
-    fcitx::RawConfig config;
+    fcitx::RawConfig   config;
     config.setValueByPath("Mode", "Preedit");
     config.setValueByPath("InputMethod", "Telex");
     engine.setConfig(config);
@@ -57,7 +28,6 @@ int main() {
         return 1;
     }
 
-    // Step 2: Initialize mock InputContext with Preedit capability (emulating inline client app like GTK/Qt)
     auto context = std::make_unique<TestInputContext>(&testInstance.instance);
     context->setCapabilityFlags(fcitx::CapabilityFlag::Preedit);
     context->focusIn();
@@ -67,7 +37,6 @@ int main() {
     engine.activate(entry, in);
     context->resetPreeditUpdateCount();
 
-    // Step 3: Type Telex keys 'a' followed by 's' -> should compose Vietnamese character "á"
     for (auto sym : {FcitxKey_a, FcitxKey_s}) {
         fcitx::KeyEvent event(context.get(), fcitx::Key(sym), false);
         engine.keyEvent(entry, event);
@@ -77,11 +46,6 @@ int main() {
         }
     }
 
-    // Step 4: Verify client preedit state during active composition
-    // - Client preedit must hold "á" (valid UTF-8, 2 bytes, cursor at end).
-    // - Server preedit (candidate window) must be empty.
-    // - Commits must be 0 (composition is still active, not yet committed).
-    // - updatePreedit() must have been called twice (once for 'a', once for 's').
     const auto& clientPreedit = context->inputPanel().clientPreedit();
     const auto& serverPreedit = context->inputPanel().preedit();
     if (clientPreedit.toString() != "á" || !fcitx::utf8::validate(clientPreedit.toString()) || clientPreedit.cursor() != 2 || !context->commits().empty() ||
@@ -93,8 +57,6 @@ int main() {
         return 1;
     }
 
-    // Step 5: Emulate FocusOut (user switches windows or clicks outside)
-    // - Active preedit "á" must be committed to the client application exactly once.
     const std::vector<std::string> expectedCommits{"á"};
     context->focusOut();
     if (context->commits() != expectedCommits) {
@@ -104,8 +66,6 @@ int main() {
         return 1;
     }
 
-    // Step 6: Emulate deactivation on FocusOut
-    // - Engine must clear client preedit buffer with one additional update call (total updates = 3).
     fcitx::InputContextEvent out(context.get(), fcitx::EventType::InputContextFocusOut);
     engine.deactivate(entry, out);
     if (!context->inputPanel().clientPreedit().toString().empty() || context->preeditUpdates() != 3) {
@@ -115,9 +75,6 @@ int main() {
         return 1;
     }
 
-    // Step 7: Emulate FocusIn & reactivation (user refocuses the application)
-    // - Engine reactivation must keep the preedit buffer empty.
-    // - No duplicate commits or lingering ghost characters should be emitted.
     context->focusIn();
     fcitx::InputContextEvent reactivate(context.get(), fcitx::EventType::InputContextFocusIn);
     engine.activate(entry, reactivate);
@@ -128,5 +85,5 @@ int main() {
         return 1;
     }
 
-    return 0; // All lifecycle invariants verified successfully
+    return checkExitCode("lotus preedit lifecycle: all checks passed");
 }

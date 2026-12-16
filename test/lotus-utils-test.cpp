@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo-core/utils_test.go 1:1 (same cases, same expectations) plus the case map helpers.
+/**
+ * @file lotus-utils-test.cpp
+ * @brief Go-parity checks for bamboo-core/utils_test.go plus the case map helpers.
+ */
 #include "case_map.h"
+#include "test-utils.h"
 #include "utils.h"
 
-#include <cstdio>
+#include <source_location>
 
 namespace {
 
@@ -20,14 +23,8 @@ namespace {
     using lotus::utils::addToneToChar;
     using lotus::utils::findToneFromChar;
     using lotus::utils::isVowel;
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the C++ port must behave exactly like bamboo-core's utils", location);
     }
 
     constexpr std::u32string_view kAllVowels = U"aàáảãạăằắẳẵặâầấẩẫậeèéẻẽẹêềếểễệiìíỉĩịoòóỏõọôồốổỗộơờớởỡợuùúủũụưừứửữựyỳýỷỹỵ";
@@ -66,10 +63,5 @@ int run_utils() {
     check("toLower", toLower(U"ĐƯỜNG TiẾNG") == U"đường tiếng");
     check("toUpper", toUpper(U"đường") == U"ĐƯỜNG");
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus utils: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus utils: all checks passed");
 }

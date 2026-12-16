@@ -8,6 +8,7 @@
 #include "lotus-engine.h"
 #include "lotus-utils.h"
 #include "test-input-context.h"
+#include "test-utils.h"
 #include "window_focus_tracker.h"
 
 #include <atomic>
@@ -18,6 +19,7 @@
 #include <fstream>
 #include <functional>
 #include <memory>
+#include <source_location>
 #include <span>
 #include <string>
 #include <thread>
@@ -109,19 +111,12 @@ namespace {
         dbus_connection_flush(bus.get());
     }
 
-    void emitFocus(const DbusConnectionPtr& bus, const char* path, bool focused) {
-        emitEvent(bus, path, "org.a11y.atspi.Event.Object", "StateChanged", "focused", focused ? 1 : 0);
-    }
-
     void emitWindow(const DbusConnectionPtr& bus, const char* path, const char* event) {
         emitEvent(bus, path, "org.a11y.atspi.Event.Window", event, "", 0);
     }
 
-    bool check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-        }
-        return condition;
+    bool check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        return ::check(name, condition, "accessibility focus and window events must drive the app rules reliably", location);
     }
 } // namespace
 
@@ -140,7 +135,6 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     setenv("AT_SPI_BUS_ADDRESS", address, 1);
-    setenv("WAYLAND_DISPLAY", "lotus-focus-test", 1);
     configureTestPaths("fcitx5-lotus-window-focus-tracker");
     dbusEnsureThreadsInitialised();
     Registry registry;
@@ -152,6 +146,10 @@ int main(int argc, char* argv[]) {
     const auto        rulesFile = std::filesystem::temp_directory_path() / "fcitx5-lotus-window-focus-tracker/config/fcitx5/conf/lotus-app-rules.conf";
     {
         std::ofstream file(rulesFile);
+        if (!file.is_open()) {
+            reportFailure("write app rules file", "file open", rulesFile.string(), "the test needs the app rule on disk");
+            return 1;
+        }
         file << program << "=0\n";
     }
 
@@ -179,11 +177,9 @@ int main(int argc, char* argv[]) {
     }
     auto&      loop         = instance.instance.eventLoop();
     int        phase        = 0;
-    int        result       = 0;
     auto       phaseStarted = std::chrono::steady_clock::now();
     const auto expect       = [&](const char* name, bool condition) {
         if (!check(name, condition)) {
-            result = 1;
             loop.exit();
         }
         return condition;
@@ -200,7 +196,7 @@ int main(int argc, char* argv[]) {
         switch (phase) {
             case 0:
                 // Retry only while subscriptions are starting. Later cases emit a single event.
-                emitFocus(application, "/field/first", true);
+                emitWindow(application, "/window/first", "Activate");
                 if (tracker.focusedProgram() == program && g_realMode.load() == fcitx::LotusMode::Off) {
                     advance();
                 }
@@ -219,9 +215,7 @@ int main(int argc, char* argv[]) {
                 }
                 fcitx::KeyEvent escape(context.get(), fcitx::Key(FcitxKey_Escape), false);
                 engine.keyEvent(entry, escape);
-                emitFocus(application, "/field/second", true);
-                emitFocus(application, "/field/first", false);
-                emitFocus(unrelated, "/field/second", false);
+                emitWindow(unrelated, "/window/other", "Deactivate");
                 advance();
                 break;
             }
@@ -229,10 +223,10 @@ int main(int argc, char* argv[]) {
                 if (std::chrono::steady_clock::now() - phaseStarted < std::chrono::milliseconds(200)) {
                     break;
                 }
-                if (!expect("late and unrelated blur events preserve the current node", tracker.focusedProgram() == program)) {
+                if (!expect("an unrelated window deactivation preserves the active window", tracker.focusedProgram() == program)) {
                     return false;
                 }
-                emitFocus(application, "/field/second", false);
+                emitWindow(application, "/window/first", "Deactivate");
                 advance();
                 break;
             case 3: {
@@ -244,7 +238,7 @@ int main(int argc, char* argv[]) {
                 if (!expect("unknown shared context has an unfinished composition", !context->inputPanel().clientPreedit().empty())) {
                     return false;
                 }
-                emitFocus(application, "/field/first", true);
+                emitWindow(application, "/window/first", "Activate");
                 advance();
                 break;
             }
@@ -268,8 +262,6 @@ int main(int argc, char* argv[]) {
                 break;
             case 6:
                 if (tracker.focusedProgram() == program && g_realMode.load() == fcitx::LotusMode::Off) {
-                    emitFocus(windowApplication, "/window/active/field", true);
-                    emitFocus(windowApplication, "/window/active/field", false);
                     emitWindow(unrelated, "/window/old", "Deactivate");
                     advance();
                 }
@@ -302,10 +294,7 @@ int main(int argc, char* argv[]) {
                     return false;
                 }
                 break;
-            default:
-                result = 1;
-                loop.exit();
-                return false;
+            default: loop.exit(); return false;
         }
         source->setTime(fcitx::now(CLOCK_MONOTONIC) + (static_cast<uint64_t>(kPollInterval.count()) * 1000));
         source->setOneShot();
@@ -313,8 +302,5 @@ int main(int argc, char* argv[]) {
     });
     loop.exec();
     tracker.stop();
-    if (result == 0) {
-        std::printf("lotus window focus tracker: all checks passed\n");
-    }
-    return result;
+    return checkExitCode("lotus window focus tracker: all checks passed");
 }

@@ -1,40 +1,36 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Ports bamboo-core/encoder_test.go 1:1 and adds a byte-for-byte comparison against the golden
-// charset corpus produced by the Go engine.
+/**
+ * @file lotus-encoder-test.cpp
+ * @brief Go-parity encoder checks plus a byte-for-byte comparison against the golden charset corpus.
+ */
 #include "encoder.h"
 #include "golden-reader.h"
+#include "test-utils.h"
 #include "utf8.h"
 
 #include <algorithm>
-#include <cstdio>
+#include <array>
 #include <set>
+#include <source_location>
 #include <string>
 #include <vector>
 
 namespace {
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the encoder must produce the same bytes as the Go engine for every charset", location);
     }
 
 } // namespace
 
 int run_encoder() {
-    const std::vector<GoldenRow>                                 kCharsetGolden = readGolden(std::string(LOTUS_TEST_GOLDEN_DIR) + "/charset.tsv");
+    const std::vector<GoldenRow>                                 charsetGolden = readGolden(std::string(LOTUS_TEST_GOLDEN_DIR) + "/charset.tsv");
 
     constexpr std::array<std::string_view, lotus::kCharsetCount> kNames = {
         "Unicode",        "BKHCM 1", "BKHCM 2", "NCR Decimal", "NCR Hex", "TCVN3 (ABC)",   "UTF-8",      "Unicode C string Decimal", "Unicode C string Hex",
         "Unicode tổ hợp", "VIQR",    "VISCII",  "VNI Windows", "VPS",     "Vietware Full", "Vietware X", "Windows 1258 codepage",
     };
-    check("charset names count", kNames.size() == lotus::kCharsetCount);
     check("first charset is Unicode", kNames[0] == "Unicode");
 
     // TestEncode
@@ -52,7 +48,7 @@ int run_encoder() {
 
     // Golden corpus: every charset entry must match the bytes the Go engine produced.
     std::set<std::string> charsetsSeen;
-    for (const auto& row : kCharsetGolden) {
+    for (const auto& row : charsetGolden) {
         if (row.fields.size() != 3U) {
             check("golden row has three fields", false);
             continue;
@@ -67,17 +63,12 @@ int run_encoder() {
         const std::u32string single(1U, static_cast<char32_t>(hexValue(codepointHex)));
         const std::string    actual = lotus::encode(static_cast<lotus::Charset>(static_cast<std::size_t>(name - kNames.begin())), single);
         if (actual != fromHex(row.fields[2])) {
-            std::printf("FAIL golden %s U+%s: got %zu bytes, expected %zu\n", row.fields[0].c_str(), row.fields[1].c_str(), actual.size(), fromHex(row.fields[2]).size());
-            ++failures;
+            reportFailure("golden " + row.fields[0] + " " + row.fields[1], std::to_string(fromHex(row.fields[2]).size()) + " bytes", std::to_string(actual.size()) + " bytes",
+                          "every charset entry must match the bytes the Go engine produced");
         }
     }
-    check("golden covers every charset", charsetsSeen.size() == 17U);
-    check("golden has entries", kCharsetGolden.size() > 1000U);
+    check("golden covers every charset", charsetsSeen.size() == lotus::kCharsetCount);
+    check("golden has entries", charsetGolden.size() > 1000U);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus encoder: all checks passed (%zu golden rows, %zu charsets)\n", kCharsetGolden.size(), charsetsSeen.size());
-    return 0;
+    return checkExitCode("lotus encoder: all checks passed (" + std::to_string(charsetGolden.size()) + " golden rows, " + std::to_string(charsetsSeen.size()) + " charsets)");
 }

@@ -1,25 +1,20 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// The server injects keys through a libevdev-uinput keyboard. Describing that keyboard in memory
-// needs no privileges, so this test pins the identity and the exact key set the old raw UI_SET_*
-// setup produced, without opening /dev/uinput (it passes inside a user namespace as well).
+/**
+ * @file uinput-device.cpp
+ * @brief The libevdev uinput keyboard exposes exactly the identity and key set the server injects with.
+ */
 #include "lotus-uinput-device.h"
+#include "test-utils.h"
 
-#include <cstdio>
 #include <exception>
+#include <source_location>
 #include <string_view>
 
 namespace {
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "the uinput keyboard must expose exactly the key set the server injects with", location);
     }
 
 } // namespace
@@ -27,7 +22,7 @@ namespace {
 int runUinputDevice() {
     const LibevdevDevice device = buildLotusUinputDevice();
     if (device == nullptr) {
-        std::printf("FAIL libevdev_new\n");
+        reportFailure("build the uinput keyboard", "a libevdev device", "libevdev_new returned null", "without the keyboard the server cannot inject any key");
         return 1;
     }
 
@@ -44,19 +39,14 @@ int runUinputDevice() {
     check("anchor key enabled", libevdev_has_event_code(device.get(), EV_KEY, KEY_PAUSE) != 0);
     check("no unrelated event type", libevdev_has_event_type(device.get(), EV_REL) == 0);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus uinput device: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus uinput device: all checks passed");
 }
 
 int main() {
     try {
         return runUinputDevice();
     } catch (const std::exception& error) {
-        std::printf("FAIL unexpected exception: %s\n", error.what());
-        return 1;
+        reportFailure("unexpected exception", "no exception escapes the test", error.what(), "an escaped exception would crash the server instead of failing one check");
+        return checkExitCode();
     }
 }

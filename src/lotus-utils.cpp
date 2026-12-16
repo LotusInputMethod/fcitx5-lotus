@@ -29,8 +29,12 @@ std::atomic<fcitx::LotusMode> g_realMode{fcitx::LotusMode::Smooth};
 std::atomic<bool>             g_mouseClicked{false};
 std::atomic<bool>             g_isDeleting{false};
 std::atomic<bool>             g_stopFlagMonitor{false};
-std::atomic<unsigned int>     g_realTextLen{0};
 std::atomic<int>              g_mouseSocketFd{-1};
+std::atomic<int64_t>          g_lastInjectionMs{0};
+
+void                          noteBackendInjection() {
+    g_lastInjectionMs.store(nowMs(), std::memory_order_release);
+}
 
 namespace fcitx {
     FCITX_DEFINE_LOG_CATEGORY(lotusLog, "lotus", fcitx::LogLevel::NoLog);
@@ -105,7 +109,6 @@ bool isUinputMode(fcitx::LotusMode mode) {
     static const auto modes = std::to_array<fcitx::LotusMode>({
         fcitx::LotusMode::Smooth,
         fcitx::LotusMode::SuperSmooth,
-        fcitx::LotusMode::Select,
     });
     return std::ranges::find(modes, mode) != modes.end();
 }
@@ -115,23 +118,6 @@ MouseClickAction mouseClickAction(fcitx::LotusMode mode) {
         return MouseClickAction::DeferToClient;
     }
     return MouseClickAction::ClearBuffers;
-}
-
-bool isChromiumProgram(std::string_view program) {
-    static const auto names = std::to_array<std::string_view>({
-        "chrome",
-        "chromium",
-        "brave",
-        "edge",
-        "vivaldi",
-        "opera",
-        "cromite",
-        "helium",
-        "thorium",
-        "slimjet",
-        "yandex",
-    });
-    return std::ranges::any_of(names, [program](std::string_view name) { return program.find(name) != std::string_view::npos; });
 }
 
 std::string programForPid(int pid) {

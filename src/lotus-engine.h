@@ -3,7 +3,6 @@
  * SPDX-FileCopyrightText: 2025 Võ Ngô Hoàng Thành <thanhpy2009@gmail.com>
  * SPDX-FileCopyrightText: 2026 Nguyễn Hoàng Kỳ  <nhktmdzhg@gmail.com>
  * SPDX-FileCopyrightText: 2026 kimxuanhong <kimxuanhong@outlook.com>
- * SPDX-FileCopyrightText: 2026 Kazoku <k4zoku@disr.it>
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
@@ -46,6 +45,7 @@ namespace fcitx {
 
     class LotusState;
     class WindowFocusTracker;
+    class LotusX11MouseWatcher;
 
     /**
      * @brief Builds the macro table of the engine from the macro table configuration.
@@ -79,15 +79,17 @@ namespace fcitx {
         }
 
         /**
+         * @brief Whether a uinput server can currently receive keyboard requests.
+         * @return True when the mouse watcher is connected or the keyboard socket is open.
+         */
+        [[nodiscard]] bool uinputServerAvailable() const;
+
+        /**
          * @brief Returns the Lotus state of an input context.
          * @param ic Input context, may be null.
          * @return The state, or null when the context is gone.
          */
         LotusState* stateFor(InputContext* ic);
-        /** @brief Whether a different input context currently owns focus. */
-        bool otherContextActive(const InputContext* ic) const {
-            return (activeContext_.get() != nullptr) && activeContext_.get() != ic;
-        }
 
         /**
          * @brief Schedules a task on the fcitx event loop thread.
@@ -238,11 +240,11 @@ namespace fcitx {
          */
         EmojiLoader& emojiLoader();
 
-        /**
-         * @brief Reports whether the AT-SPI focus is a Chromium address bar.
-         * @return True when the focused accessibility node is the Omnibox of a Chromium browser.
-         */
-        [[nodiscard]] bool isLikeAddressBarChromium() const;
+        /** @brief Whether a different input context currently owns focus. */
+        bool otherContextActive(const InputContext* ic) const {
+            return (activeContext_.get() != nullptr) && activeContext_.get() != ic;
+        }
+
         /**
          * @brief Reports the PID of the focused application for injection.
          * @return Focused application process ID, or zero if unknown.
@@ -299,6 +301,7 @@ namespace fcitx {
         mutable std::mutex                     appRulesMutex_;
         std::unordered_map<KeySym, LotusMode>  modeMenuMapping_;
         std::unique_ptr<EventSourceIO>         mouseEventSource_;
+        std::unique_ptr<LotusX11MouseWatcher>  x11MouseWatcher_;
 
         /**
          * @brief (Re)loads the custom dictionary from disk into the Go engine handle.
@@ -331,7 +334,7 @@ namespace fcitx {
          * @param textLong The long text
          * @param textOnOff The text to display when on/off
          * @param uiManager The UI manager
-         *
+         * 
         */
         void initToggleAction(std::unique_ptr<SimpleAction>& action, Option<bool>& option, const std::string& actionId, const std::string& iconName, const std::string& textLong,
                               const std::string& textOnOff, UserInterfaceManager& uiManager);
@@ -402,12 +405,6 @@ namespace fcitx {
          * @return True when the event was consumed by the hotkey.
          */
         bool handleModeMenuHotkey(InputContext* ic, KeyEvent& keyEvent);
-
-        /**
-         * @brief Stores the surrounding text length when the cursor sits at the end of the text.
-         * @param ic Current input context.
-         */
-        static void syncRealtextLen(InputContext* ic);
 
         /**
          * @brief Collects the visible modes in Mode Order order, skipping duplicates.
@@ -491,6 +488,16 @@ namespace fcitx {
          * @brief Connects and sets up IO watcher on Fcitx EventLoop for mouse click events.
          */
         void setupMouseWatcher();
+
+        /**
+         * @brief Handles a raw XInput2 button press for the focused context.
+         */
+        void handleX11MouseClick();
+
+        /**
+         * @brief Stops the XInput2 mouse watcher.
+         */
+        void teardownX11MouseWatcher();
     };
 
 } // namespace fcitx

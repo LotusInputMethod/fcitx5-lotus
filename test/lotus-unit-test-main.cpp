@@ -3,8 +3,8 @@
  *
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * Runs every engine unit test group in one process each; ctest still owns
- * one entry per group, so labels, timeouts and crash isolation are unchanged.
+ * @file lotus-unit-test-main.cpp
+ * @brief Runs every engine unit test group in one process each, dispatched with --run <name>.
  */
 #include <array>
 #include <cstdio>

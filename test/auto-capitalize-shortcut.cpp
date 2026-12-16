@@ -1,15 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Regression (section-2): shortcut punctuation (e.g. Ctrl+.) is forwarded
-// without input, so it must never arm sentence state in
-// LotusState::applyAutoCapitalize (guard: key().hasModifier() over SimpleMask,
-// which includes Shift; normalize strips Shift only for unicode/letter syms).
-// Without the guard: Ctrl+. arms isPrevPunctuation_ (later Space mis-capitalizes),
-// and Ctrl+C clears a pending isPrevPunctuation_ before Space can arm it.
+/**
+ * @file auto-capitalize-shortcut.cpp
+ * @brief Modifier shortcuts (e.g. Ctrl+.) must never arm the sentence state.
+ */
 #include "lotus-engine.h"
 #include "test-input-context.h"
+#include "test-utils.h"
 
-#include <cstdio>
 #include <memory>
 #include <string>
 
@@ -44,10 +41,6 @@ namespace {
         fcitx::KeyEvent event(f.context.get(), fcitx::Key(sym, states), false);
         f.engine.keyEvent(f.entry, event);
         return event.key().sym();
-    }
-
-    void reportFailure(const char* step, const std::string& expected, const std::string& actual, const char* meaning) {
-        std::printf("FAIL %s\nExpected: %s\nActual: %s\nMeaning: %s\n", step, expected.c_str(), actual.c_str(), meaning);
     }
 
 } // namespace
@@ -151,6 +144,5 @@ int main() {
         }
     }
 
-    std::printf("lotus auto capitalize shortcut: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus auto capitalize shortcut: all checks passed");
 }

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-#include "lotus-engine.h"
+/**
+ * @file emoji-history-page-navigation.cpp
+ * @brief Emoji-mode candidate navigation wraps inside the single history page.
+ */
+#include "engine-fixture.h"
 #include "lotus-utils.h"
-#include "test-input-context.h"
 
 #include <fcitx/candidatelist.h>
 #include <fcitx/inputpanel.h>
@@ -9,35 +12,17 @@
 #include <array>
 #include <filesystem>
 #include <fstream>
-#include <iostream>
 #include <memory>
 #include <string>
-
-namespace {
-
-    void reportFailure(const std::string& step, const std::string& expected, const std::string& actual, const std::string& meaning) {
-        std::cerr << "Step: " << step << '\n';
-        std::cerr << "Expected: " << expected << '\n';
-        std::cerr << "Actual: " << actual << '\n';
-        std::cerr << "Meaning: " << meaning << '\n';
-    }
-
-    bool send(fcitx::LotusEngine& engine, const fcitx::InputMethodEntry& entry, TestInputContext& context, fcitx::KeySym symbol) {
-        fcitx::KeyEvent event(&context, fcitx::Key(symbol), false);
-        engine.keyEvent(entry, event);
-        if (!event.accepted()) {
-            reportFailure("send emoji navigation key", "key accepted", "key rejected", "the real Emoji-mode key handler did not handle the navigation key");
-            return false;
-        }
-        return true;
-    }
-
-} // namespace
 
 int main() {
     configureTestPaths("fcitx5-lotus-emoji-history-page-navigation");
     const auto    historyPath = std::filesystem::path(getEnv("XDG_CONFIG_HOME")) / "fcitx5/conf/lotus-emoji-history.conf";
     std::ofstream history(historyPath);
+    if (!history.is_open()) {
+        reportFailure("write emoji history fixture", "file open", historyPath.string(), "the test needs its history fixture on disk");
+        return 1;
+    }
     // History is capped at the newest 9 (EmojiLoader::kMaxEmojiHistory), so a
     // single page is the most this mode can show from history alone.
     const std::array<const char*, 9> emoji = {"😀", "😁", "😂", "😃", "😄", "😅", "😆", "😉", "😊"};
@@ -71,7 +56,7 @@ int main() {
 
     // Move Up from the first candidate. This must wrap to the last candidate
     // of the same page, rather than changing page.
-    if (!send(engine, entry, *context, FcitxKey_Up))
+    if (!sendKey(engine, entry, *context, FcitxKey_Up, true, "the real Emoji-mode key handler must handle the navigation key"))
         return 1;
 
     if (candidates->currentPage() != 0 || candidates->globalCursorIndex() != 8) {
@@ -83,7 +68,7 @@ int main() {
 
     // Move Down from the last candidate. This must wrap to the first
     // candidate of the same page.
-    if (!send(engine, entry, *context, FcitxKey_Down))
+    if (!sendKey(engine, entry, *context, FcitxKey_Down, true, "the real Emoji-mode key handler must handle the navigation key"))
         return 1;
 
     if (candidates->currentPage() != 0 || candidates->globalCursorIndex() != 0) {
@@ -92,5 +77,5 @@ int main() {
                       "emoji candidate navigation crossed pages instead of wrapping within the current page");
         return 1;
     }
-    return 0;
+    return checkExitCode("lotus emoji history page navigation: all checks passed");
 }

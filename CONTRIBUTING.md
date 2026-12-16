@@ -87,7 +87,7 @@ Mọi thành viên tham gia đóng góp cho dự án này đều phải tuân th
 Toàn bộ quy tắc nằm ở [CODE_STYLE.md](CODE_STYLE.md) — đó là nguồn duy nhất.
 
 - **C/C++**: `.clang-format` + `.clang-tidy`, chuẩn C++20.
-- **Python (`settings-gui`)**: `ruff check` và `ruff format` (cấu hình ở `pyproject.toml`).
+- **QML (`settings-gui`)**: `qmllint`, chuẩn Qt 6.2+.
 - Khuyến khích tạo git hook `pre-commit` để tự động format code trước khi commit bằng cách tạo file `.git/hooks/pre-commit` với nội dung:
 
 ```bash
@@ -100,16 +100,6 @@ if [ -n "$CPP_FILES" ]; then
         git add "$file" 
     done
 fi
-
-# Lint & Format Python
-PY_FILES=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^settings-gui/.*\.py$')
-if [ -n "$PY_FILES" ]; then
-    ruff check --fix settings-gui
-    ruff format settings-gui
-    for file in $PY_FILES; do
-        git add "$file"
-    done
-fi
 ```
 
 Sau đó chạy lệnh: `chmod +x .git/hooks/pre-commit`
@@ -118,15 +108,11 @@ Sau đó chạy lệnh: `chmod +x .git/hooks/pre-commit`
 
 **Mỗi PR chỉ giải quyết một vấn đề.** Nếu bạn sửa nhiều vấn đề, hãy tách thành nhiều PR.
 
-### 1. Đảm bảo code sạch bằng `clang-format` và `ruff`
+### 1. Đảm bảo code sạch bằng `clang-format`
 
 ```bash
 # C/C++
-clang-format -i src/*.cpp src/*.h
-
-# Python
-ruff check --fix settings-gui
-ruff format settings-gui
+clang-format -i src/*.cpp src/*.h settings-gui/cpp/*.cpp settings-gui/cpp/*.h
 ```
 
 ### 2. Chạy test
@@ -197,6 +183,16 @@ Khi báo cáo lỗi, vui lòng cung cấp:
 - Các bước để tái hiện lỗi
 - Log hoặc screenshot (nếu có) (Log bằng lệnh fcitx5-diagnose)
 - Môi trường (desktop environment, terminal, v.v.)
+
+Đối với các lỗi gõ phím không thường xuyên, hãy khởi động lại Fcitx với chế độ truy vết. Hãy sử dụng văn bản mẫu, vì dữ liệu theo vết có thể chứa cả những gì bạn đã gõ.
+
+```sh
+fcitx5 --verbose 'lotus=5,key_trace=5'
+```
+
+Tái hiện lại lỗi trong app bị ảnh hưởng, sau đó khởi động lại Fcitx bình thường để tắt truy vết.
+
+Trong chế độ Uinput, so sánh `backspaces_received` với `backspaces_expected` tại phím neo Pause hoặc khi hết giờ. Các chẩn đoán hàng đợi cho ta biết phím nào đã được lotus đưa vào buffer khi gõ nhanh hoặc bị loại bỏ, cũng như số phím được lấy ra khi replay phím
 
 ## Đề xuất tính năng
 

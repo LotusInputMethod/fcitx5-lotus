@@ -6,17 +6,13 @@
 
 #include "lotus-mode.h"
 #include "lotus-utils.h"
+#include "test-utils.h"
 
-#include <cstdio>
+#include <source_location>
 
 namespace {
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "mouse clicks must be routed per mode: only Preedit defers to the client", location);
     }
 } // namespace
 
@@ -24,13 +20,9 @@ int main() {
     check("preedit defers the click to the client", mouseClickAction(fcitx::LotusMode::Preedit) == MouseClickAction::DeferToClient);
     check("smooth clears the buffers", mouseClickAction(fcitx::LotusMode::Smooth) == MouseClickAction::ClearBuffers);
     check("super smooth clears the buffers", mouseClickAction(fcitx::LotusMode::SuperSmooth) == MouseClickAction::ClearBuffers);
-    check("select clears the buffers", mouseClickAction(fcitx::LotusMode::Select) == MouseClickAction::ClearBuffers);
     check("off clears the buffers", mouseClickAction(fcitx::LotusMode::Off) == MouseClickAction::ClearBuffers);
+    check("surrounding text clears the buffers", mouseClickAction(fcitx::LotusMode::SurroundingText) == MouseClickAction::ClearBuffers);
+    check("emoji clears the buffers", mouseClickAction(fcitx::LotusMode::Emoji) == MouseClickAction::ClearBuffers);
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus mouse click plan: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus mouse click plan: all checks passed");
 }

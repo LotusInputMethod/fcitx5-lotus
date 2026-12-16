@@ -1,22 +1,22 @@
 // SPDX-FileCopyrightText: 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com>
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
-//
-// Hand built compositions covering the helpers ported from bamboo-core/bamboo_utils.go: validation,
-// tone and mark targets, the transformation generators, the last syllable split and the two hand
-// written replacements for the Go regular expressions. Every expectation is derived from the Go code
-// with the data tables generated from it; the "uo" + "w" and the "uwow" states are the ones of
-// test/golden/engine_core.tsv (curated-10 and curated-48).
+/**
+ * @file lotus-engine-utils-test.cpp
+ * @brief Hand-built compositions covering the helpers ported from bamboo-core/bamboo_utils.go.
+ */
+#include "canvas-check.h"
 #include "composition.h"
 #include "engine_utils.h"
 #include "flattener.h"
 #include "input_method.h"
 #include "rule.h"
+#include "test-utils.h"
 #include "transformation.h"
 #include "types.h"
 
-#include <cstdio>
 #include <memory>
+#include <source_location>
 #include <string>
 #include <variant>
 #include <string_view>
@@ -33,22 +33,8 @@ namespace {
     using lotus::Tone;
     using lotus::Transformation;
     using lotus::TransformationPtr;
-
-    int  failures = 0;
-
-    void check(const char* name, bool condition) {
-        if (!condition) {
-            std::printf("FAIL %s\n", name);
-            ++failures;
-        }
-    }
-
-    void checkCanvas(const char* name, const Composition& composition, lotus::ModeSet mode, std::u32string_view expected) {
-        const std::u32string actual = lotus::flatten(composition, mode);
-        if (actual != expected) {
-            std::printf("FAIL %s: got %zu code points, expected %zu\n", name, actual.size(), expected.size());
-            ++failures;
-        }
+    void check(const char* name, bool condition, const std::source_location& location = std::source_location::current()) {
+        ::check(name, condition, "engine utils must behave exactly like the Go helpers they port", location);
     }
 
     TransformationPtr makeEffect(const TransformationPtr& target, EffectType type, std::variant<Mark, Tone> effect) {
@@ -117,7 +103,8 @@ namespace {
 } // namespace
 
 int run_engine_utils() {
-    const InputMethod       telex  = lotus::cachedInputMethod(lotus::InputMethodId::Telex);
+    // Bind the cached definition by reference: copying it would clone every rule vector.
+    const InputMethod&      telex  = lotus::cachedInputMethod(lotus::InputMethodId::Telex);
     const std::vector<Rule> wRules = rulesForKey(telex, U'w');
     const std::vector<Rule> oRules = rulesForKey(telex, U'o');
 
@@ -346,10 +333,5 @@ int run_engine_utils() {
         check("ưo pattern rejects empty", !lotus::matchesUhO(U""));
     }
 
-    if (failures != 0) {
-        std::printf("%d failure(s)\n", failures);
-        return 1;
-    }
-    std::printf("lotus engine utils: all checks passed\n");
-    return 0;
+    return checkExitCode("lotus engine utils: all checks passed");
 }

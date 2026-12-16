@@ -13,7 +13,7 @@ add_library(lotus-apphook SHARED
 set_target_properties(lotus-apphook PROPERTIES OUTPUT_NAME "lotus-apphook")
 target_compile_options(lotus-apphook PRIVATE -fvisibility=hidden)
 target_include_directories(lotus-apphook PRIVATE ${PROJECT_SOURCE_DIR}/common)
-target_link_libraries(lotus-apphook PRIVATE ${CMAKE_DL_LIBS} Pthread::Pthread)
+target_link_libraries(lotus-apphook PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
 target_link_options(lotus-apphook PRIVATE
     "-Wl,-Bsymbolic-functions"
     "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/apphook/lotus-apphook.map"
@@ -40,9 +40,11 @@ target_link_libraries(lotus_core_objects PRIVATE
     PkgConfig::LIBNOTIFY
     PkgConfig::DBUS
     PkgConfig::XCB
+    PkgConfig::XCB_XINPUT
     PkgConfig::XCB_XTEST
     PkgConfig::WAYLAND_CLIENT
-    Pthread::Pthread
+    Threads::Threads
+    lotus_i18n
 )
 
 set(LOTUS_VK_HEADER "${CMAKE_CURRENT_BINARY_DIR}/virtual-keyboard-unstable-v1-client-protocol.h")
@@ -132,9 +134,11 @@ target_link_libraries(lotus
         PkgConfig::LIBNOTIFY
         PkgConfig::DBUS
         PkgConfig::XCB
+        PkgConfig::XCB_XINPUT
         PkgConfig::XCB_XTEST
         PkgConfig::WAYLAND_CLIENT
-        Pthread::Pthread
+        Threads::Threads
+        lotus_i18n
 )
 
 target_include_directories(lotus PRIVATE
