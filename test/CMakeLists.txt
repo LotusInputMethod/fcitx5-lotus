@@ -51,11 +51,11 @@ string(MD5 LOTUS_CTEST_SOCKET_NAMESPACE "${PROJECT_BINARY_DIR}")
 # Lotus engine core.
 #
 # Usage:
-#   add_lotus_headless_test(TARGET <target_name> SOURCES <source_files...> LABELS "<labels>" [INCLUDE_DIRECTORIES <dirs...>] [LINK_LIBRARIES <libs...>] [USES_KB_SOCKET])
+#   add_lotus_headless_test(TARGET <target_name> SOURCES <source_files...> LABELS "<labels>" [INCLUDE_DIRECTORIES <dirs...>] [LINK_LIBRARIES <libs...>] [USE_KB_SOCKET])
 # Example:
 #   add_lotus_headless_test(TARGET my_test SOURCES my-test.cpp LABELS "integration;myfeature")
 function(add_lotus_headless_test)
-    set(options USES_KB_SOCKET)
+    set(options USE_KB_SOCKET)
     set(oneValueArgs TARGET)
     set(multiValueArgs SOURCES INCLUDE_DIRECTORIES LINK_LIBRARIES LABELS)
     cmake_parse_arguments(ARG "${options}" "${oneValueArgs}" "${multiValueArgs}" ${ARGN})
@@ -95,7 +95,7 @@ function(add_lotus_headless_test)
     endif()
     add_test(NAME ${ARG_TARGET} COMMAND ${ARG_TARGET})
     set_tests_properties(${ARG_TARGET} PROPERTIES LABELS "${ARG_LABELS}" TIMEOUT 20)
-    if(ARG_USES_KB_SOCKET)
+    if(ARG_USE_KB_SOCKET)
         set_tests_properties(${ARG_TARGET} PROPERTIES
             RESOURCE_LOCK lotus_kb_socket
             ENVIRONMENT "LOTUS_SOCKET_NAMESPACE=ctest-${LOTUS_CTEST_SOCKET_NAMESPACE}")
@@ -139,27 +139,27 @@ add_lotus_headless_test(TARGET preedit_lifecycle SOURCES preedit-lifecycle.cpp L
 add_lotus_headless_test(TARGET preedit_smoke_server SOURCES preedit-smoke-server.cpp LABELS "integration;preedit")
 add_lotus_headless_test(TARGET app_rule_reset SOURCES app-rule-reset.cpp LABELS "integration;apprule")
 add_lotus_headless_test(TARGET app_rule_delays SOURCES app-rule-delays.cpp LABELS "integration;apprule")
-add_lotus_headless_test(TARGET app_rule_delay_wire SOURCES app-rule-delay-wire.cpp LABELS "integration;apprule" USES_KB_SOCKET)
-add_lotus_headless_test(TARGET smooth_buffered_key_replay SOURCES smooth-buffered-key-replay.cpp LABELS "integration;smooth" USES_KB_SOCKET)
-add_lotus_headless_test(TARGET focus_bounce_word_survival SOURCES focus-bounce-word-survival.cpp LABELS "integration;smooth" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET app_rule_delay_wire SOURCES app-rule-delay-wire.cpp LABELS "integration;apprule" USE_KB_SOCKET)
+add_lotus_headless_test(TARGET smooth_buffered_key_replay SOURCES smooth-buffered-key-replay.cpp LABELS "integration;smooth" USE_KB_SOCKET)
+add_lotus_headless_test(TARGET focus_bounce_word_survival SOURCES focus-bounce-word-survival.cpp LABELS "integration;smooth" USE_KB_SOCKET)
 add_lotus_headless_test(
     TARGET focus_out_no_uinput_clears
     SOURCES focus-out-no-uinput-clears.cpp
     LABELS "integration;focus;uinput"
     USE_KB_SOCKET
 )
-add_lotus_headless_test(TARGET focus_out_mid_replacement SOURCES focus-out-mid-replacement.cpp LABELS "integration;smooth" USES_KB_SOCKET)
-add_lotus_headless_test(TARGET uinput_auto_restore SOURCES uinput-auto-restore.cpp LABELS "integration;uinput" USES_KB_SOCKET)
-add_lotus_headless_test(TARGET uinput_server_probe SOURCES uinput-server-probe.cpp LABELS "unit;server" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET focus_out_mid_replacement SOURCES focus-out-mid-replacement.cpp LABELS "integration;smooth" USE_KB_SOCKET)
+add_lotus_headless_test(TARGET uinput_auto_restore SOURCES uinput-auto-restore.cpp LABELS "integration;uinput" USE_KB_SOCKET)
+add_lotus_headless_test(TARGET uinput_server_probe SOURCES uinput-server-probe.cpp LABELS "unit;server" USE_KB_SOCKET)
 add_lotus_headless_test(TARGET preedit_backspace SOURCES preedit-backspace.cpp LABELS "integration;preedit")
-add_lotus_headless_test(TARGET mode_dot_anchor SOURCES mode-dot-anchor.cpp LABELS "integration;uinput" USES_KB_SOCKET)
-add_lotus_headless_test(TARGET replacement_delays SOURCES replacement-delays.cpp LABELS "integration;smooth" USES_KB_SOCKET)
-add_lotus_headless_test(TARGET merged_replacement_commit SOURCES merged-replacement-commit.cpp LABELS "integration;smooth" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET mode_dot_anchor SOURCES mode-dot-anchor.cpp LABELS "integration;uinput" USE_KB_SOCKET)
+add_lotus_headless_test(TARGET replacement_delays SOURCES replacement-delays.cpp LABELS "integration;smooth" USE_KB_SOCKET)
+add_lotus_headless_test(TARGET merged_replacement_commit SOURCES merged-replacement-commit.cpp LABELS "integration;smooth" USE_KB_SOCKET)
 add_lotus_headless_test(
     TARGET smooth_ibus_anchor_batch
     SOURCES smooth-ibus-anchor-batch.cpp
     LABELS "integration;smooth;ibus"
-    USES_KB_SOCKET
+    USE_KB_SOCKET
 )
 add_lotus_headless_test(TARGET dict_reload SOURCES dict-reload.cpp LABELS "integration;dictionary")
 add_lotus_headless_test(TARGET config_enum_names SOURCES config-enum-names.cpp LABELS "unit;config")
@@ -191,18 +191,18 @@ set_tests_properties(status_icon_gnome PROPERTIES LABELS "integration;icons" TIM
 add_lotus_headless_test(TARGET key_buffer SOURCES key-buffer.cpp LABELS "unit;buffer")
 add_lotus_headless_test(TARGET auto_capitalize_reset SOURCES auto-capitalize-reset.cpp LABELS "integration;capitalize")
 add_lotus_headless_test(TARGET auto_capitalize_shortcut SOURCES auto-capitalize-shortcut.cpp LABELS "integration;capitalize")
-add_lotus_headless_test(TARGET dbus_deferred_commit SOURCES dbus-deferred-commit.cpp LABELS "integration;dbus" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET dbus_deferred_commit SOURCES dbus-deferred-commit.cpp LABELS "integration;dbus" USE_KB_SOCKET)
 add_lotus_headless_test(TARGET modifier_key_bypasses_surrounding_text SOURCES modifier-key-bypasses-surrounding-text.cpp LABELS "integration;surrounding")
 add_lotus_headless_test(TARGET surrounding_text_typing SOURCES surrounding-text-typing.cpp LABELS "integration;surrounding")
-add_lotus_headless_test(TARGET runtime_safety SOURCES runtime-safety.cpp LABELS "integration;raii" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET runtime_safety SOURCES runtime-safety.cpp LABELS "integration;raii" USE_KB_SOCKET)
 add_lotus_headless_test(TARGET emoji_history_page_navigation SOURCES emoji-history-page-navigation.cpp LABELS "integration;emoji")
 add_lotus_headless_test(TARGET emoji_search_history SOURCES emoji-search-history.cpp LABELS "unit;emoji")
 add_lotus_headless_test(TARGET emoji_history_unit SOURCES emoji-history-unit.cpp LABELS "unit;emoji")
-add_lotus_headless_test(TARGET kb_sender SOURCES kb-sender.cpp LABELS "unit;socket" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET kb_sender SOURCES kb-sender.cpp LABELS "unit;socket" USE_KB_SOCKET)
 add_lotus_headless_test(TARGET program_name SOURCES program-name.cpp LABELS "unit;apprule")
 add_lotus_headless_test(TARGET mouse_click_plan SOURCES mouse-click-plan.cpp LABELS "unit;preedit")
 add_lotus_headless_test(TARGET unicode_cluster SOURCES unicode-cluster-test.cpp LABELS "unit;unicode")
-add_lotus_headless_test(TARGET nfd_terminal_commit SOURCES nfd-terminal-commit.cpp LABELS "integration;unicode" USES_KB_SOCKET)
+add_lotus_headless_test(TARGET nfd_terminal_commit SOURCES nfd-terminal-commit.cpp LABELS "integration;unicode" USE_KB_SOCKET)
 add_lotus_headless_test(TARGET x11_keyboard_inject SOURCES x11-keyboard-inject.cpp LABELS "integration;x11" LINK_LIBRARIES PkgConfig::XCB_XTEST PkgConfig::XCB)
 add_lotus_headless_test(TARGET x11_mouse_watcher SOURCES x11-mouse-watcher.cpp LABELS "unit;x11" LINK_LIBRARIES PkgConfig::XCB_XINPUT PkgConfig::XCB_XTEST PkgConfig::XCB)
 add_lotus_headless_test(
