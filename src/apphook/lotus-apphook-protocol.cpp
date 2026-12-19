@@ -12,8 +12,8 @@
 
 #include "lotus-apphook-protocol.h"
 
-#include <algorithm>
-#include <span>
+#include "common-abstract-socket.h"
+
 #include <string>
 #include <unistd.h>
 
@@ -21,16 +21,12 @@ namespace lotus::apphook {
 
     bool socketAddress(sockaddr_un& address, socklen_t& size) {
         const std::string name = "lotus-apphook-v1-" + std::to_string(getuid());
-        if (name.size() + 1 > sizeof(address.sun_path)) {
+        if (name.size() > sizeof(address.sun_path) - 2U) {
             return false;
         }
-        address            = {};
-        address.sun_family = AF_UNIX;
-        // Abstract namespace: a leading NUL followed by the unterminated name.
-        const std::span path(address.sun_path);
-        path[0] = '\0';
-        std::ranges::copy(name, path.subspan(1).begin());
-        size = static_cast<socklen_t>(offsetof(sockaddr_un, sun_path) + 1 + name.size());
+        const AbstractSocket socket = makeAbstractSocket(name);
+        address                     = socket.address;
+        size                        = socket.length;
         return true;
     }
 

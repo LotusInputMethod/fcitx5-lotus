@@ -6,7 +6,7 @@
  * @brief A server socket that fails bind()/listen() must be reported, never used deaf.
  */
 #include "common-fd-guard.h"
-#include "lotus-abstract-socket.h"
+#include "common-abstract-socket.h"
 #include "lotus-server-socket.h"
 #include "test-utils.h"
 

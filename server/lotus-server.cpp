@@ -7,7 +7,7 @@
  *
  */
 
-#include "lotus-abstract-socket.h"
+#include "common-abstract-socket.h"
 #include "lotus-server.h"
 #include "lotus-server-socket.h"
 #include "lotus-logger.h"

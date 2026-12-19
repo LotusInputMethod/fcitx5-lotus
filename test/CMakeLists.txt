@@ -180,7 +180,7 @@ if(BUILD_UINPUT)
             server-socket-init.cpp
             ${PROJECT_SOURCE_DIR}/server/lotus-server-socket.cpp
             ${PROJECT_SOURCE_DIR}/server/lotus-logger.cpp
-            ${PROJECT_SOURCE_DIR}/server/lotus-abstract-socket.cpp
+            ${PROJECT_SOURCE_DIR}/common/common-abstract-socket.cpp
         LABELS "unit;server"
         INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/server ${PROJECT_SOURCE_DIR}/common
     )

@@ -82,7 +82,7 @@ namespace lotus::apphook {
      * @brief Builds one UID-scoped abstract socket address in the current network namespace.
      * @param address Output Unix address, including an initial NUL byte.
      * @param size Output sockaddr length without a trailing NUL terminator.
-     * @return True when the name fits in sun_path.
+     * @return True when the name fits in sun_path without truncation.
      */
     bool socketAddress(sockaddr_un& address, socklen_t& size);
 
