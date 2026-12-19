@@ -1,8 +1,5 @@
-fcitx5-lotus (7.1.0-1) unstable; urgency=medium
+fcitx5-lotus (7.1.1-1) unstable; urgency=medium
 
-  * Fix batch commit for anchor character in ibus frontend
-  * Fix buffer don't clear when click mouse with system keyboard inject option
-  * Add dbus commit barrier
-  * Add new option for change language interface independent on system locale
+  * Use tinygettext instead of gettext
 
- -- Nguyen Hoang Ky <nhktmdzhg@gmail.com>  Sat, 05 Dec 2026 22:43:00 +0700
+ -- Nguyen Hoang Ky <nhktmdzhg@gmail.com>  Sat, 19 Dec 2026 19:18:00 +0700
