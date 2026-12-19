@@ -33,8 +33,6 @@ jobs:
             codename: jammy
           - distro: ubuntu:24.04
             codename: noble
-          - distro: ubuntu:25.10
-            codename: questing
           - distro: ubuntu:26.04
             codename: resolute
           - distro: ubuntu:26.10
@@ -122,8 +120,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - distro: fedora:43
-            releasever: 43
           - distro: fedora:44
             releasever: 44
           - distro: fedora:45
