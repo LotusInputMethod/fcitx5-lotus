@@ -143,8 +143,8 @@ std::string resolveProgramName(std::string_view icProgram, std::string_view focu
 }
 
 DiffPart compareAndSplitU32(std::u32string_view oldText, std::u32string_view newText) {
-    auto [itA, itB]     = std::ranges::mismatch(oldText, newText);
-    size_t     offset   = std::distance(oldText.begin(), itA);
+    auto [itA, itB] = std::ranges::mismatch(oldText, newText);
+    size_t offset   = std::distance(oldText.begin(), itA);
     return {.deletedPart = oldText.substr(offset), .addedPart = newText.substr(offset)};
 }
 
