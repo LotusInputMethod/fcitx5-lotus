@@ -28,7 +28,6 @@ namespace lotus::data {
         Utf8,                  ///< "UTF-8"
         UnicodeCStringDecimal, ///< "Unicode C string Decimal"
         UnicodeCStringHex,     ///< "Unicode C string Hex"
-        UnicodeCombining,      ///< "Unicode tổ hợp"
         Viqr,                  ///< "VIQR"
         Viscii,                ///< "VISCII"
         VniWindows,            ///< "VNI Windows"
@@ -39,7 +38,7 @@ namespace lotus::data {
     };
 
     /** @brief Number of Charset values, for loops over the enum. */
-    inline constexpr std::size_t kCharsetCount = 17U;
+    inline constexpr std::size_t kCharsetCount = 16U;
 
     /** @brief charset -> (code point -> encoded bytes), indexed by Charset; the Unicode entry is empty. */
     extern const std::array<std::unordered_map<char32_t, std::string_view>, kCharsetCount> kCharsetTables;

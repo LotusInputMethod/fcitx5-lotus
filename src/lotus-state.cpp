@@ -669,7 +669,7 @@ namespace fcitx {
             return;
         }
 
-        const size_t delSize   = graphemeClusterCount(diffPart.deletedPart);
+        const size_t delSize   = diffPart.deletedPart.size();
         const bool   dotAnchor = currentMode() == LotusMode::Smooth;
         if (!dotAnchor) {
             flushCommitBatch();
