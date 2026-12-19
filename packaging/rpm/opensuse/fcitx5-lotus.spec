@@ -1,7 +1,7 @@
 %bcond_without tests
 
 Name:           fcitx5-lotus
-Version:        7.0.4
+Version:        7.1.0
 Release:        1
 Summary:        Vietnamese input method for fcitx5
 License:        GPL-3.0-or-later
@@ -17,6 +17,7 @@ BuildRequires:  libinput-devel
 BuildRequires:  libevdev-devel
 BuildRequires:  libnotify-devel
 BuildRequires:  dbus-1-devel
+BuildRequires:  libX11-devel
 BuildRequires:  libxcb-devel
 BuildRequires:  systemd-devel
 BuildRequires:  wayland-devel
@@ -53,14 +54,13 @@ cd %{_builddir}/%{name}-%{version}
 
 %install
 %cmake_install
-%find_lang %{name}
 
 %check
 %if %{with tests}
 %ctest
 %endif
 
-%files -f %{name}.lang
+%files
 %{_datadir}/licenses/%{name}/LICENSE
 
 %dir %{_datadir}/licenses/%{name}
@@ -69,6 +69,7 @@ cd %{_builddir}/%{name}-%{version}
 %{_bindir}/fcitx5-lotus-settings
 
 %{_libdir}/fcitx5/liblotus.so
+%{_libdir}/liblotus-apphook.so
 
 %{_modulesloaddir}/fcitx5-lotus.conf
 %{_unitdir}/fcitx5-lotus-server@.service
@@ -132,8 +133,5 @@ fi
 %service_del_postun fcitx5-lotus-server@.service
 
 %changelog
-* Sat Dec 05 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.1.0-1
-- Fix batch commit for anchor character in ibus frontend
-- Fix buffer don't clear when click mouse with system keyboard inject option
-- Add dbus commit barrier
-- Add new option for change language interface independent on system locale
+* Sat Dec 19 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.1.1-1
+- Use tinygettext instead of gettext

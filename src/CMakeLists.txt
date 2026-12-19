@@ -1,5 +1,24 @@
 # Core sources are compiled once here and consumed by both the module and
 # lotus_test_core; LOTUS_EXPORT keeps the test-facing API linkable.
+# The preloaded application hook is a separate library; the Fcitx addon owns its IPC server.
+add_library(lotus-apphook SHARED
+    apphook/lotus-apphook-shim.c
+    apphook/lotus-apphook-elf-reloc.c
+    apphook/lotus-apphook-target.cpp
+    apphook/lotus-apphook-protocol.cpp
+    apphook/lotus-apphook-x11.cpp
+    apphook/lotus-apphook-xcb.cpp
+    apphook/lotus-apphook-wayland.cpp
+)
+set_target_properties(lotus-apphook PROPERTIES OUTPUT_NAME "lotus-apphook")
+target_compile_options(lotus-apphook PRIVATE -fvisibility=hidden)
+target_include_directories(lotus-apphook PRIVATE ${PROJECT_SOURCE_DIR}/common)
+target_link_libraries(lotus-apphook PRIVATE ${CMAKE_DL_LIBS} Threads::Threads)
+target_link_options(lotus-apphook PRIVATE
+    "-Wl,-Bsymbolic-functions"
+    "-Wl,--version-script=${CMAKE_CURRENT_SOURCE_DIR}/apphook/lotus-apphook.map"
+)
+install(TARGETS lotus-apphook LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}")
 add_library(lotus_core_objects OBJECT ${fcitx_lotus_core_sources})
 set_target_properties(lotus_core_objects PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(lotus_core_objects PRIVATE
@@ -25,6 +44,7 @@ target_link_libraries(lotus_core_objects PRIVATE
     PkgConfig::XCB_XTEST
     PkgConfig::WAYLAND_CLIENT
     Threads::Threads
+    lotus_i18n
 )
 
 set(LOTUS_VK_HEADER "${CMAKE_CURRENT_BINARY_DIR}/virtual-keyboard-unstable-v1-client-protocol.h")
@@ -118,6 +138,7 @@ target_link_libraries(lotus
         PkgConfig::XCB_XTEST
         PkgConfig::WAYLAND_CLIENT
         Threads::Threads
+        lotus_i18n
 )
 
 target_include_directories(lotus PRIVATE

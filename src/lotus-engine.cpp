@@ -59,13 +59,7 @@ namespace fcitx {
     constexpr const char* MacroTableFile            = "conf/lotus-macro-table.conf";
     constexpr int         kNoUinputClickKeyWindowMs = 100;
 
-    namespace {
-        void applyInterfaceLanguage(InterfaceLanguage language) {
-            setenv("LANGUAGE", interfaceLanguageLocale(language), 1);
-        }
-    } // namespace
-
-    EmojiLoader& LotusEngine::emojiLoader() {
+    EmojiLoader&          LotusEngine::emojiLoader() {
         if (!emojiLoader_) {
             emojiLoader_ = std::make_unique<EmojiLoader>(&instance_.addonManager());
         }
@@ -166,9 +160,12 @@ namespace fcitx {
         return dictionary_;
     }
 
+    pid_t LotusEngine::appHookPid() const {
+        return appHook_.focusedPid();
+    }
+
     LotusEngine::LotusEngine(Instance* instance) :
         instance_(*instance), kbSender_(buildSocketPath("kbSocket")), factory_([this](InputContext& ic) { return new LotusState(this, &ic); }) { //NOLINT
-        applyInterfaceLanguage(config_.interfaceLanguage.value());
         windowFocusTracker_ = std::make_unique<WindowFocusTracker>([this] { appRuleDispatcher_.schedule([this] { refreshFocusedAppRule(); }); });
         std::string desktop = getEnv("XDG_CURRENT_DESKTOP");
         isGnome_            = (!desktop.empty()) && desktop.find("GNOME") != std::string::npos;
@@ -267,6 +264,7 @@ namespace fcitx {
 
     LotusEngine::~LotusEngine() {
         windowFocusTracker_->stop();
+        appHook_.shutdown();
         LotusWlrVirtualKeyboard::instance().cancelPendingTasks();
         LotusX11Keyboard::instance().cancelPendingTasks();
         appRuleDispatcher_.detach();
@@ -293,7 +291,6 @@ namespace fcitx {
 
     void LotusEngine::reloadConfig() {
         readAsIni(config_, "conf/lotus.conf");
-        applyInterfaceLanguage(config_.interfaceLanguage.value());
         readAsIni(customKeymap_, CustomKeymapFile);
         readAsIni(macroTables_, MacroTableFile);
         macroTable_ = buildMacroTable(macroTables_);
@@ -364,7 +361,6 @@ namespace fcitx {
 
     void LotusEngine::setConfig(const RawConfig& config) {
         config_.load(config, true);
-        applyInterfaceLanguage(config_.interfaceLanguage.value());
         saveConfig();
         syncMouseWatcher();
         loadDictionary();
@@ -442,6 +438,19 @@ namespace fcitx {
         const LotusMode targetMode = getAppRule(appName);
         LOTUS_INFO("Target mode: " + LotusModeI18NAnnotation::toString(targetMode));
 
+        const pid_t hookPid = appHookPid();
+        std::string hookExe = "N/A";
+
+        if (hookPid > 0) {
+            std::error_code ec;
+            auto            path = std::filesystem::read_symlink("/proc/" + std::to_string(hookPid) + "/exe", ec);
+            if (!ec)
+                hookExe = path.string();
+        }
+
+        LOTUS_INFO("AppHook: pid=" + std::to_string(hookPid) + " exe=" + hookExe + " enabled=" + std::to_string(*config_.preferVirtualKeyboard) +
+                   " ready=" + std::to_string(appHook_.ready(hookPid)));
+
         updateCharsetAction(event.inputContext());
 
         state->isLibreoffice_ = (appName == "soffice");
@@ -455,8 +464,11 @@ namespace fcitx {
         state->deletionInterruptedAt_ = 0;
 
         if (!resumeReplacement) {
-            state->cancelPendingUinput();
-            g_isDeleting.store(false, std::memory_order_release);
+            // A pending AppHook burst belongs to this context, not to the
+            // global uinput echo flag (which another context may have reset).
+            if (!state->appHookPending_)
+                state->cancelPendingUinput();
+            g_isDeleting.store(state->appHookPending_, std::memory_order_release);
         } else {
             state->rearmReplacementDeadline();
         }
@@ -479,7 +491,7 @@ namespace fcitx {
             state->clearAllBuffers();
         }
         if (!resumeReplacement) {
-            g_isDeleting.store(false, std::memory_order_release);
+            g_isDeleting.store(state->appHookPending_, std::memory_order_release);
         }
         if (targetMode == LotusMode::Emoji) {
             state->updateEmojiPreedit();
@@ -770,7 +782,7 @@ namespace fcitx {
         auto*      state      = ic->propertyFor(&factory_);
         const bool uinputMode = isUinputMode(currentMode());
 
-        if (uinputMode && g_isDeleting.load(std::memory_order_acquire) && state->expectedBackspaces_ > 0) {
+        if ((g_isDeleting.load(std::memory_order_acquire) || state->appHookPending_) && ((uinputMode && state->expectedBackspaces_ > 0) || state->appHookPid_ > 0)) {
             state->lastDeactivateTime_    = nowMs();
             state->deletionInterruptedAt_ = state->lastDeactivateTime_;
             LOTUS_INFO("Replacement interrupted by focus out: " << state->replacementProgress());

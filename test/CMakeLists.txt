@@ -19,6 +19,7 @@ target_link_libraries(lotus_test_core PUBLIC
     PkgConfig::XCB_XTEST
     PkgConfig::WAYLAND_CLIENT
     Threads::Threads
+    lotus_i18n
 )
 
 # The headless tests compile without PIC while lotus_core_objects builds with
@@ -113,7 +114,7 @@ function(add_lotus_unit_test name fn source labels)
 endfunction()
 
 add_executable(lotus_unit_tests lotus-unit-test-main.cpp)
-target_link_libraries(lotus_unit_tests PRIVATE Lotus::Engine)
+target_link_libraries(lotus_unit_tests PRIVATE Lotus::Engine lotus_i18n)
 target_compile_definitions(lotus_unit_tests PRIVATE LOTUS_TEST_GOLDEN_DIR="${PROJECT_SOURCE_DIR}/test/golden")
 
 set_target_properties(lotus_unit_tests PROPERTIES UNITY_BUILD OFF)
@@ -145,6 +146,7 @@ add_lotus_headless_test(
     TARGET focus_out_no_uinput_clears
     SOURCES focus-out-no-uinput-clears.cpp
     LABELS "integration;focus;uinput"
+    USE_KB_SOCKET
 )
 add_lotus_headless_test(TARGET focus_out_mid_replacement SOURCES focus-out-mid-replacement.cpp LABELS "integration;smooth" USES_KB_SOCKET)
 add_lotus_headless_test(TARGET uinput_auto_restore SOURCES uinput-auto-restore.cpp LABELS "integration;uinput" USES_KB_SOCKET)
@@ -238,7 +240,6 @@ set_tests_properties(executable_path_match PROPERTIES
 
 if(BUILD_QML_SETTING)
     find_package(Qt6 6.2 REQUIRED COMPONENTS Quick QuickControls2 DBus Widgets)
-    find_package(Intl QUIET)
 
     add_executable(qml_settings_test
         qml-settings-test.cpp
@@ -257,7 +258,6 @@ if(BUILD_QML_SETTING)
     )
     target_compile_definitions(qml_settings_test PRIVATE
         LOTUS_VERSION="${PROJECT_VERSION}"
-        LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
         DICTIONARY_PATH="${PROJECT_SOURCE_DIR}/data/dictionaries/vietnamese.cm.dict"
         LOTUS_TEST_DBUS_CONFIG="${CMAKE_CURRENT_SOURCE_DIR}/dbus-session.conf"
     )
@@ -270,7 +270,7 @@ if(BUILD_QML_SETTING)
         Fcitx5::Config
         Lotus::Engine
         Threads::Threads
-        $<$<BOOL:${Intl_FOUND}>:Intl::Intl>
+        lotus_i18n
     )
     add_test(NAME qml_settings_test COMMAND qml_settings_test)
     set_tests_properties(qml_settings_test PROPERTIES

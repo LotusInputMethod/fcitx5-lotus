@@ -1,1 +1,2 @@
-fcitx5_install_translation(fcitx5-lotus)
+file(GLOB LOTUS_PO_FILES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.po")
+install(FILES ${LOTUS_PO_FILES} DESTINATION "${FCITX_INSTALL_PKGDATADIR}/lotus/po")

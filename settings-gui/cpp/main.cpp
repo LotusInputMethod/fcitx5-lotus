@@ -62,16 +62,15 @@ int main(int argc, char* argv[]) {
 
     QApplication app(argc, argv);
 
-    QString      interfaceLocale;
+    bool         interfaceVietnamese = true;
     {
         LotusDBusClient                   configClient;
         const LotusDBusClient::ConfigData config = configClient.getConfig();
-        interfaceLocale                          = interfaceLanguageLocale(config.values);
-        qputenv("LANGUAGE", interfaceLocale.toUtf8());
+        interfaceVietnamese                      = interfaceLanguageIsVietnamese(config.values);
     }
 
     I18nBridge i18nBridge;
-    i18nBridge.setLanguage(interfaceLocale);
+    i18nBridge.setLanguage(interfaceVietnamese);
 
     ThemeBridge     themeBridge;
     SettingsBackend settingsBackend(&i18nBridge);
@@ -117,10 +116,7 @@ int main(int argc, char* argv[]) {
         return -1;
     }
 
-    QObject::connect(&settingsBackend, &SettingsBackend::interfaceLanguageChanged, &app, [&](const QString& locale) {
-        qputenv("LANGUAGE", locale.toUtf8());
-        i18nBridge.setLanguage(locale);
-    });
+    QObject::connect(&settingsBackend, &SettingsBackend::interfaceLanguageChanged, &app, [&](bool vietnamese) { i18nBridge.setLanguage(vietnamese); });
 
     return QApplication::exec();
 }

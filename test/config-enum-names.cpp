@@ -5,6 +5,7 @@
  * @file config-enum-names.cpp
  * @brief The enum strings users have in lotus.conf keep resolving, round-trip, and stay untranslated.
  */
+#include "common-i18n.h"
 #include "lotus-config.h"
 #include "test-utils.h"
 
@@ -92,9 +93,15 @@ int runConfigEnumNames() {
     check("interface language names",
           fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::English) == "English" &&
               fcitx::InterfaceLanguageToString(fcitx::InterfaceLanguage::Vietnamese) == "Vietnamese");
-    check("interface language locale",
-          std::string(fcitx::interfaceLanguageLocale(fcitx::InterfaceLanguage::English)) == "en_US" &&
-              std::string(fcitx::interfaceLanguageLocale(fcitx::InterfaceLanguage::Vietnamese)) == "vi_VN");
+    lotus::i18n::setLanguage(true);
+    const fcitx::lotusAppRule rule;
+    check("app rule title joins two translations", rule.commitInterval.description() == "Khoảng cách giữa 2 commit (ms, 0 = mặc định)");
+    const fcitx::lotusConfig vietnameseConfig;
+    check("Vietnamese config title", vietnameseConfig.spellCheck.description() == "Bật kiểm tra chính tả bằng từ điển");
+
+    lotus::i18n::setLanguage(false);
+    const fcitx::lotusConfig englishConfig;
+    check("English config title", englishConfig.spellCheck.description() == "Enable Spell Check Using Dictionary");
 
     fcitx::lotusConfig languageConfig;
     languageConfig.interfaceLanguage.setValue(fcitx::InterfaceLanguage::Vietnamese);

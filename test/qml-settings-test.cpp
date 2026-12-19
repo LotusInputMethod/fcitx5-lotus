@@ -857,32 +857,32 @@ Window {
         const int revisionBefore  = i18n.revision();
         int       revisionSignals = 0;
         QObject::connect(&i18n, &I18nBridge::revisionChanged, [&revisionSignals] { ++revisionSignals; });
-        i18n.setLanguage(QStringLiteral("vi_VN"));
+        i18n.setLanguage(true);
         check("setLanguage bumps revision", i18n.revision() == revisionBefore + 1);
         check("setLanguage emits revisionChanged", revisionSignals == 1);
-        i18n.setLanguage(QStringLiteral("en_US"));
-        check("English interface returns the msgid", i18n.tr(QStringLiteral("General")) == QStringLiteral("General"));
+        check("Vietnamese translation", i18n.tr(QStringLiteral("General")) == QString::fromUtf8("Tổng quan"));
+        i18n.setLanguage(false);
+        check("English translation", i18n.tr(QStringLiteral("General")) == QStringLiteral("General"));
     }
 
     void testInterfaceLanguageLocale(SettingsBackend& backend) {
-        check("Vietnamese config value maps to vi_VN",
-              interfaceLanguageLocale(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese")}}) == QStringLiteral("vi_VN"));
-        check("numeric Vietnamese config value maps to vi_VN", interfaceLanguageLocale(QVariantMap{{QStringLiteral("InterfaceLanguage"), 1}}) == QStringLiteral("vi_VN"));
-        check("English config value maps to en_US",
-              interfaceLanguageLocale(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("English")}}) == QStringLiteral("en_US"));
-        check("missing InterfaceLanguage maps to en_US", interfaceLanguageLocale({}) == QStringLiteral("en_US"));
+        check("missing InterfaceLanguage defaults to Vietnamese", interfaceLanguageIsVietnamese({}));
+        check("Vietnamese config value", interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese")}}));
+        check("numeric Vietnamese config value", interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), 1}}));
+        check("English config value", !interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("English")}}));
+        check("numeric English config value", !interfaceLanguageIsVietnamese(QVariantMap{{QStringLiteral("InterfaceLanguage"), 0}}));
 
         LotusDBusClient client;
         check("config client connected to mock fcitx5", client.isConnected());
         check("InterfaceLanguage saved through standard config client", client.saveValues(QVariantMap{{QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese")}}));
         const LotusDBusClient::ConfigData config = client.getConfig();
-        check("InterfaceLanguage read back through standard config client", config.ok && interfaceLanguageLocale(config.values) == QStringLiteral("vi_VN"));
+        check("InterfaceLanguage read back through standard config client", config.ok && interfaceLanguageIsVietnamese(config.values));
 
-        QString emittedLocale;
-        QObject::connect(&backend, &SettingsBackend::interfaceLanguageChanged, [&emittedLocale](const QString& locale) { emittedLocale = locale; });
+        bool emittedVietnamese = false;
+        QObject::connect(&backend, &SettingsBackend::interfaceLanguageChanged, [&emittedVietnamese](bool vietnamese) { emittedVietnamese = vietnamese; });
         backend.setValue(QStringLiteral("InterfaceLanguage"), QStringLiteral("Vietnamese"));
         check("applyAll saves the interface language", backend.applyAll());
-        check("interfaceLanguageChanged emitted for Vietnamese", emittedLocale == QStringLiteral("vi_VN"));
+        check("interfaceLanguageChanged emitted for Vietnamese", emittedVietnamese);
     }
 
     void testQmlLoadsFromQrc(I18nBridge& i18n, ThemeBridge& theme, SettingsBackend& backend) {
@@ -928,7 +928,8 @@ int main(int argc, char* argv[]) {
 
         testThemeAndI18nBridges();
 
-        I18nBridge      i18n;
+        I18nBridge i18n;
+        i18n.setLanguage(false);
         SettingsBackend backend(&i18n);
         check("SettingsBackend starts offline when org.fcitx.Fcitx5 is absent", backend.fcitxOffline());
 

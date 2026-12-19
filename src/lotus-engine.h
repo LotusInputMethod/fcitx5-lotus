@@ -32,6 +32,7 @@
 #include <fcitx-utils/keysym.h>
 #include "common-export.h"
 #include "lotus-kb-sender.h"
+#include "apphook/lotus-apphook-server.h"
 
 // Owned through shared/unique pointers, so the full types stay in the .cpp files.
 namespace lotus {
@@ -239,6 +240,24 @@ namespace fcitx {
          */
         EmojiLoader& emojiLoader();
 
+        /** @brief Whether a different input context currently owns focus. */
+        bool otherContextActive(const InputContext* ic) const {
+            return (activeContext_.get() != nullptr) && activeContext_.get() != ic;
+        }
+
+        /**
+         * @brief Reports the PID of the focused application for injection.
+         * @return Focused application process ID, or zero if unknown.
+         */
+        [[nodiscard]] pid_t appHookPid() const;
+        /**
+         * @brief Provides the application-hook loader owned by the Lotus engine.
+         * @return Reference to the loader.
+         */
+        LotusAppHook& appHook() {
+            return appHook_;
+        }
+
       private:
         Instance&                                            instance_;
         lotusConfig                                          config_;
@@ -274,6 +293,7 @@ namespace fcitx {
         FCITX_ADDON_DEPENDENCY_LOADER(emoji, instance_.addonManager());
         std::unique_ptr<EmojiLoader>           emojiLoader_;
         std::unique_ptr<WindowFocusTracker>    windowFocusTracker_;
+        LotusAppHook                           appHook_;
         EventDispatcher                        appRuleDispatcher_;
         TrackableObjectReference<InputContext> activeContext_;
         std::string                            activeProgram_;

@@ -49,26 +49,23 @@ class I18nBridge : public QObject {
 
     /**
      * @brief Selects the interface language and refreshes every QML string binding.
-     * @param locale "vi_VN" for Vietnamese; any other value means English (msgid passthrough).
+     * @param vietnamese True for Vietnamese, false for English.
      */
-    void setLanguage(const QString& locale);
+    void setLanguage(bool vietnamese);
 
   signals:
     void revisionChanged();
 
   private:
-    [[nodiscard]] QString translate(const QString& text) const;
-
-    bool                  isRtl_    = false;
-    int                   revision_ = 0;
-    QString               language_ = QStringLiteral("en_US");
+    bool isRtl_    = false;
+    int  revision_ = 0;
 };
 
 /**
- * @brief Maps the addon InterfaceLanguage config value to a LANGUAGE locale.
+ * @brief Reads the InterfaceLanguage value, defaulting to Vietnamese when the key is absent.
  * @param values Addon config values returned by LotusDBusClient::getConfig().
- * @return "vi_VN" when InterfaceLanguage is Vietnamese, "en_US" otherwise.
+ * @return True when the interface language is Vietnamese.
  */
-[[nodiscard]] QString interfaceLanguageLocale(const QVariantMap& values);
+[[nodiscard]] bool interfaceLanguageIsVietnamese(const QVariantMap& values);
 
 #endif // LOTUS_SETTINGS_I18N_BRIDGE_H

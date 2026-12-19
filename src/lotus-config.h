@@ -20,6 +20,8 @@
 #include <fcitx-config/enum.h>
 #include <fcitx-utils/i18n.h>
 
+#include "lotus-i18n.h"
+
 #include "lotus-mode.h"
 #include "encoder.h"
 #include "input_method.h"

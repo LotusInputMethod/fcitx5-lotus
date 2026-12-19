@@ -1,7 +1,6 @@
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 find_package(Qt6 6.2 REQUIRED COMPONENTS Quick QuickControls2 DBus Widgets)
-find_package(Intl QUIET)
 
 set(LOTUS_SETTINGS_SOURCES
     cpp/main.cpp
@@ -36,7 +35,6 @@ target_include_directories(fcitx5-lotus-settings PRIVATE ${CMAKE_SOURCE_DIR}/src
 
 target_compile_definitions(fcitx5-lotus-settings PRIVATE
     LOTUS_VERSION="${PROJECT_VERSION}"
-    LOCALE_DIR="${CMAKE_INSTALL_FULL_LOCALEDIR}"
     DICTIONARY_PATH="${FCITX_INSTALL_PKGDATADIR}/lotus/vietnamese.cm.dict"
 )
 
@@ -47,7 +45,7 @@ target_link_libraries(fcitx5-lotus-settings PRIVATE
     Qt6::DBus
     Qt6::Widgets
     Threads::Threads
-    $<$<BOOL:${Intl_FOUND}>:Intl::Intl>
+    lotus_i18n
 )
 
 install(TARGETS fcitx5-lotus-settings

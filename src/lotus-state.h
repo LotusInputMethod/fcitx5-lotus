@@ -167,6 +167,9 @@ namespace fcitx {
         size_t                                currentBackspaceCount_ = 0;
         bool                                  echoTriggerPending_    = false;                  ///< the injected burst commits on its last echo
         InjectionBackend                      injectionBackend_      = InjectionBackend::None; ///< backend delivering the in-flight burst
+        pid_t                                 appHookPid_            = 0;
+        uint64_t                              appHookRequestId_      = 0;
+        bool                                  appHookPending_        = false; ///< Context-local AppHook replacement, including completion processing
         std::u32string                        pendingCommitString_;
         std::u32string                        commitBatch_;                                       ///< Text of the replacement batch, sent as one commitString
         std::unique_ptr<EventSourceTime>      deferredCommitTimer_;                               ///< Pending dbus commit timer
@@ -224,6 +227,12 @@ namespace fcitx {
          * @return True on an X11 session whose server provides the Xtest extension.
          */
         [[nodiscard]] bool x11Usable() const;
+
+        /**
+         * @brief Whether the apphook can take the injected keys through hook.
+         * @return True on an application that have apphook loaded and usable.
+         */
+        [[nodiscard]] bool ahUsable() const;
 
         /**
          * @brief Whether any backend other than the uinput server can deliver a replacement.
@@ -400,6 +409,8 @@ namespace fcitx {
          * @brief Commits the pending replacement without touching the key event.
          */
         void finishReplacementNow();
+        /** @brief Aborts an apphook replacement whose delivery cannot be determined. */
+        void abortUncertainAppHookReplacement();
 
         /**
          * @brief Computes the pre-delay needed before virtual keyboard injection to let pending commits land.
@@ -426,7 +437,7 @@ namespace fcitx {
          * the compositor supports it, otherwise via uinput.
          * @param diffPart pairs of deleted part and added part
          */
-        void performReplacement(DiffPart diffPart);
+        void performReplacement(DiffPart diffPart, bool allowAppHook = true);
 
         /**
          * @brief Replaces the last character, either through surrounding text or through uinput.

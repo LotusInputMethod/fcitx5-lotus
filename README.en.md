@@ -104,6 +104,8 @@ This project is distributed under the terms of the **GNU General Public License 
 
 Third-party libraries (including MIT-licensed components) retain their original licenses and copyrights. Full attributions are available in the application's **About** page.
 
+- **[tinygettext](https://github.com/tinygettext/tinygettext)** — direct `.po` translation library, zlib license, © 2006-2020 Ingo Ruhnke and contributors. The copy under [`tinygettext/`](tinygettext/) is **modified** for this project's needs, not the original upstream source; the original copyright and zlib terms are kept in [`tinygettext/LICENSE.md`](tinygettext/LICENSE.md).
+
 ---
 
 ## Contributors ✨

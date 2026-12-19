@@ -20,7 +20,9 @@
 #include "input_method.h"
 #include "utf8.h"
 
+#include <cerrno>
 #include <cstddef>
+#include <cstdint>
 #include <fcitx-utils/dbus/objectvtable.h>
 #include <fcitx-utils/keysym.h>
 #include <fcitx-utils/utf8.h>
@@ -29,6 +31,7 @@
 #include <fcitx/userinterface.h>
 
 #include <algorithm>
+#include <linux/input-event-codes.h>
 #include <string>
 #include <sys/socket.h>
 #include <sys/un.h>
@@ -56,6 +59,12 @@ namespace fcitx {
 
     bool isEchoFrontend(std::string_view frontend) {
         return frontend == "dbus" || frontend == "fcitx4" || frontend == "x11" || frontend == "xim";
+    }
+
+    // Wayland clients receive synthetic keys directly in their keyboard
+    // callback, so those keys do not echo through the Fcitx frontend.
+    bool supportsAppHook(std::string_view frontend) {
+        return frontend == "wayland" || isEchoFrontend(frontend);
     }
 
     LotusState::LotusState(LotusEngine* engine, InputContext* ic) : engine_(*engine), ic_(*ic) {
@@ -110,8 +119,12 @@ namespace fcitx {
         return *engine_.config().preferVirtualKeyboard && getEnv("WAYLAND_DISPLAY").empty() && LotusX11Keyboard::instance().available();
     }
 
+    bool LotusState::ahUsable() const {
+        return *engine_.config().preferVirtualKeyboard && supportsAppHook(getFrontendName(&ic_)) && engine_.appHook().ready(engine_.appHookPid());
+    }
+
     bool LotusState::injectionUsable() const {
-        return vkUsable() || x11Usable();
+        return vkUsable() || x11Usable() || ahUsable();
     }
 
     dbus::Bus* LotusState::dbusBus() const {
@@ -137,7 +150,13 @@ namespace fcitx {
     }
 
     void LotusState::cancelPendingUinput() {
-        if (!g_isDeleting.load(std::memory_order_acquire)) {
+        if (!g_isDeleting.load(std::memory_order_acquire) && !appHookPending_) {
+            return;
+        }
+        if (appHookPid_ > 0) {
+            engine_.appHook().cancel(appHookPid_, appHookRequestId_);
+            appHookPid_       = 0;
+            appHookRequestId_ = 0;
             return;
         }
         sendKbMsg(KbOp::Cancel, 0, 0, 0, 0);
@@ -146,6 +165,8 @@ namespace fcitx {
 
     void LotusState::discardForAppChange() {
         cancelPendingUinput();
+        ++replacementToken_;
+        appHookPending_ = false;
         g_isDeleting.store(false, std::memory_order_release);
         deferredCommitTimer_.reset();
         deferredCommitPending_ = false;
@@ -185,6 +206,10 @@ namespace fcitx {
 
     void LotusState::rearmReplacementDeadline() {
         if (!g_isDeleting.load(std::memory_order_acquire)) {
+            return;
+        }
+        if (appHookPid_ > 0) {
+            replacementDeadlineMs_ = nowMs() + 5000;
             return;
         }
         const auto remaining   = static_cast<int64_t>(expectedBackspaces_ - std::min(expectedBackspaces_, currentBackspaceCount_));
@@ -441,6 +466,9 @@ namespace fcitx {
 
     void LotusState::finishReplacementNow() {
         ++replacementToken_;
+        appHookPid_            = 0;
+        appHookRequestId_      = 0;
+        appHookPending_        = false;
         pendingEchoBurstCount_ = 0;
         dbusAckPending_        = false;
         dbusAckSlot_.reset();
@@ -467,8 +495,35 @@ namespace fcitx {
         }
     }
 
+    void LotusState::abortUncertainAppHookReplacement() {
+        ++replacementToken_;
+        appHookPid_       = 0;
+        appHookRequestId_ = 0;
+        appHookPending_   = false;
+        pendingCommitString_.clear();
+        expectedBackspaces_    = 0;
+        currentBackspaceCount_ = 0;
+        replacementDeadlineMs_ = 0;
+        pendingEchoBurstCount_ = 0;
+        dbusAckPending_        = false;
+        dbusAckSlot_.reset();
+        commitPipelineKick_.reset();
+        commitPipeline_    = CommitPipelineState::Idle;
+        burstInjectedAtMs_ = 0;
+        lastEchoAtMs_      = 0;
+        echoGapMs_         = 0;
+        if (!engine_.otherContextActive(&ic_))
+            g_isDeleting.store(false, std::memory_order_release);
+        (*lotusEngine_).reset();
+        oldPreBuffer_.clear();
+        hasHistory_ = false;
+        // Unknown partial deletion invalidates the replay context. Do not
+        // trigger another replacement from keys buffered during this burst.
+        bufferedKeys_.clear();
+    }
+
     void LotusState::finishScheduledReplacement(uint64_t token) {
-        if (token != replacementToken_ || !g_isDeleting.load(std::memory_order_acquire)) {
+        if (token != replacementToken_ || (!appHookPending_ && !g_isDeleting.load(std::memory_order_acquire))) {
             return;
         }
         LOTUS_DEBUG("Finishing after the last backspace echo: " << replacementProgress());
@@ -592,10 +647,16 @@ namespace fcitx {
         }
         lotus::fcitx_text::commit(&ic_, text, lastCommitTime_);
     }
-    void LotusState::performReplacement(DiffPart diffPart) {
+    void LotusState::performReplacement(DiffPart diffPart, bool allowAppHook) {
         LOTUS_INFO("Perform replacement: " + lotus::utf8::encode(diffPart.deletedPart) + " -> " + lotus::utf8::encode(diffPart.addedPart)); //NOLINT
         echoTriggerPending_ = false;
+        if (appHookPid_ > 0) {
+            engine_.appHook().cancel(appHookPid_, appHookRequestId_);
+            appHookPid_       = 0;
+            appHookRequestId_ = 0;
+        }
         ++replacementToken_;
+        appHookPending_ = false;
         // WA for libreoffice (issue #162)
         // force use deleteSurroundingText func
         if (isLibreoffice_) {
@@ -629,6 +690,91 @@ namespace fcitx {
         const bool        dbusEchoPipeline = frontend == "dbus" && injectionUsable();
         bool              echoDriven       = false;
         injectionBackend_                  = InjectionBackend::None;
+
+        const pid_t hookPid        = engine_.appHookPid();
+        const bool  hookEnabled    = *engine_.config().preferVirtualKeyboard;
+        const bool  hookRegistered = engine_.appHook().ready(hookPid);
+        const bool  hookReady      = allowAppHook && hookEnabled && supportsAppHook(frontend) && hookRegistered;
+        LOTUS_DEBUG("AppHook selection: allowed=" + std::to_string(allowAppHook) + " enabled=" + std::to_string(hookEnabled) + " pid=" + std::to_string(hookPid) +
+                    " frontend=" + frontend + " registered=" + std::to_string(hookRegistered) + " echo=" + std::to_string(echoFrontend) + " ready=" + std::to_string(hookReady) +
+                    " selected=" + std::to_string(allowAppHook && hookReady));
+        if (hookReady) {
+            using lotus::apphook::KeyOperation;
+            std::vector<KeyOperation> keys;
+            if (burstCount > 0) {
+                keys.push_back({.keycode = static_cast<uint32_t>(KEY_BACKSPACE), .modifiers = 0U, .count = static_cast<uint32_t>(burstCount)});
+            }
+            if (keys.empty()) {
+                lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
+                return;
+            }
+            // Echoing frontends use the anchor as an ordering barrier. Wayland
+            // receives local key callbacks directly and cannot echo it to Fcitx.
+            if (echoFrontend)
+                keys.push_back({.keycode = static_cast<uint32_t>(KEY_PAUSE), .modifiers = 0U, .count = 1U});
+            if (dotAnchor) {
+                if (!dbusEchoPipeline)
+                    preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(commitMs));
+                appendCommit(kDotAnchorText);
+                flushCommitBatchNow();
+            }
+            const uint64_t token     = replacementToken_;
+            const uint64_t requestId = engine_.appHook().nextRequestId();
+            auto           icRef     = ic_.watch();
+            LotusEngine*   engine    = &engine_;
+            pendingCommitString_     = diffPart.addedPart;
+            currentBackspaceCount_   = 0;
+            expectedBackspaces_      = 0;
+            appHookPid_              = hookPid;
+            appHookRequestId_        = requestId;
+            appHookPending_          = true;
+            g_isDeleting.store(true, std::memory_order_release);
+            replacementDeadlineMs_ = nowMs() + 5000;
+            replacementEchoGrace_  = 5000; // AppHook bursts are not paced by the uinput interval.
+            if (engine_.appHook().emit(hookPid, std::move(keys), requestId, preDelay, postDelay,
+                                       [engine, icRef, token, hookPid, requestId, echoFrontend, deletedText = std::u32string(diffPart.deletedPart),
+                                        addedText = std::u32string(diffPart.addedPart)](int result) {
+                                           engine->scheduleOnMainThread([engine, icRef, token, hookPid, requestId, echoFrontend, deletedText, addedText, result] {
+                                               auto* state = engine->stateFor(icRef.get());
+                                               if (!state || state->replacementToken_ != token || state->appHookPid_ != hookPid || state->appHookRequestId_ != requestId) {
+                                                   LOTUS_DEBUG("apphook: stale completion ignored request=" + std::to_string(requestId));
+                                                   return;
+                                               }
+                                               state->appHookPid_       = 0;
+                                               state->appHookRequestId_ = 0;
+                                               // Wayland has no key echo. Its completion is sent after the
+                                               // callbacks return and the configured post-delay elapses, but
+                                               // cannot prove widget mutation.
+                                               if (result == 0) {
+                                                   if (!echoFrontend)
+                                                       state->finishScheduledReplacement(token);
+                                               } else if (result == -EINPROGRESS) {
+                                                   // The target may have applied some keys. Replaying the full
+                                                   // burst via uinput would delete text twice.
+                                                   LOTUS_WARN("apphook: uncertain partial delivery, aborting replacement without replay");
+                                                   state->abortUncertainAppHookReplacement();
+                                               } else {
+                                                   LOTUS_DEBUG("apphook: failed request=" + std::to_string(requestId) + ", using standard backend fallback");
+                                                   // No keys were applied: discard the AppHook burst state before
+                                                   // retrying the existing display-server backend selection.
+                                                   state->pendingCommitString_.clear();
+                                                   state->appHookPending_        = false;
+                                                   state->replacementDeadlineMs_ = 0;
+                                                   g_isDeleting.store(false, std::memory_order_release);
+                                                   state->performReplacement({.deletedPart = deletedText, .addedPart = addedText}, false);
+                                               }
+                                           });
+                                       })) {
+                return;
+            }
+            LOTUS_DEBUG("apphook: queue rejected pid=" + std::to_string(hookPid) + ", using fallback");
+            appHookPid_       = 0;
+            appHookRequestId_ = 0;
+            appHookPending_   = false;
+            g_isDeleting.store(false, std::memory_order_release);
+            pendingCommitString_.clear();
+            replacementDeadlineMs_ = 0;
+        }
 
         if (vkUsable()) {
             echoDriven = echoFrontend;
@@ -1321,11 +1467,22 @@ namespace fcitx {
             return;
         }
         replacementDeadlineMs_ = 0;
-        if (!g_isDeleting.load(std::memory_order_acquire)) {
+        if (!g_isDeleting.load(std::memory_order_acquire) && !appHookPending_) {
             return;
         }
 
-        cancelPendingUinput();
+        if (appHookPid_ > 0) {
+            cancelPendingUinput();
+            LOTUS_WARN("apphook: replacement deadline elapsed; aborting without replay");
+            abortUncertainAppHookReplacement();
+            return;
+        }
+        if (appHookPending_) {
+            // Complete(0) arrived, but the anchor echo did not.
+            appHookPending_ = false;
+        } else {
+            cancelPendingUinput();
+        }
         LOTUS_WARN("Replacement ack timed out: " << replacementProgress());
         appendCommit(pendingCommitString_);
         pendingCommitString_.clear();
@@ -1509,7 +1666,7 @@ namespace fcitx {
 
     void LotusState::resetNow(bool isFocusOut) {
         cancelMouseClickWatchdog();
-        if (g_isDeleting.load(std::memory_order_acquire)) {
+        if (g_isDeleting.load(std::memory_order_acquire) || appHookPending_) {
             return;
         }
         deliverPendingCommits();
@@ -1602,7 +1759,7 @@ namespace fcitx {
     void LotusState::clearAllBuffers(bool keepSentenceState) {
         cancelMouseClickWatchdog();
         deliverPendingCommits();
-        if (g_isDeleting.load(std::memory_order_acquire)) {
+        if (g_isDeleting.load(std::memory_order_acquire) || appHookPending_) {
             return;
         }
         LOTUS_DEBUG("Clearing all buffers: queued=" << bufferedKeys_.size());

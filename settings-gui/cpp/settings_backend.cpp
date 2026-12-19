@@ -1156,7 +1156,7 @@ bool SettingsBackend::applyAll() {
         return false;
     }
 
-    const bool  languageWillChange = interfaceLanguageLocale(values_) != interfaceLanguageLocale(initialValues_);
+    const bool  languageWillChange = interfaceLanguageIsVietnamese(values_) != interfaceLanguageIsVietnamese(initialValues_);
     const bool  dictChanged        = isDictionaryModifiedFromInitial();
 
     QStringList changedConfigKeys;
@@ -1271,7 +1271,7 @@ bool SettingsBackend::applyAll() {
     recomputeDerivedState();
     emit stateChanged();
     if (languageWillChange) {
-        emit interfaceLanguageChanged(interfaceLanguageLocale(values_));
+        emit interfaceLanguageChanged(interfaceLanguageIsVietnamese(values_));
     }
     emit toastRequested(translate("Settings saved"));
     return true;

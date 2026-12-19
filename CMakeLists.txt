@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(fcitx5-lotus VERSION 7.1.0)
+project(fcitx5-lotus VERSION 7.1.1)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_TESTING "Build Lotus tests" OFF)
 option(BUILD_UINPUT "Build the Lotus uinput server, service files, and server tests" ON)
@@ -12,6 +12,8 @@ option(BUILD_QML_SETTING "Build the Qt Quick settings GUI and its tests" ON)
 set(fcitx_lotus_core_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-engine.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-kb-sender.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/apphook/lotus-apphook-server.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/apphook/lotus-apphook-protocol.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-dbus.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-x11.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-fcitx-text.cpp
@@ -69,6 +71,29 @@ else()
     message(STATUS "Fcitx5 version ${Fcitx5Utils_VERSION} detected: Using legacy API")
 endif()
 fcitx5_add_i18n_definition()
+
+file(GLOB LOTUS_TINYGETTEXT_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/tinygettext/src/*.cpp")
+add_library(lotus_i18n STATIC
+    ${LOTUS_TINYGETTEXT_SOURCES}
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/common-i18n.cpp
+)
+set_target_properties(lotus_i18n PROPERTIES
+    CXX_STANDARD 20
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+    POSITION_INDEPENDENT_CODE ON
+)
+target_include_directories(lotus_i18n PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/common
+    ${CMAKE_CURRENT_SOURCE_DIR}/tinygettext/include
+)
+target_compile_definitions(lotus_i18n PUBLIC TINYGETTEXT_UTF8_ONLY)
+target_compile_definitions(lotus_i18n PRIVATE
+    LOTUS_PO_INSTALL_DIR="${FCITX_INSTALL_PKGDATADIR}/lotus/po"
+    LOTUS_PO_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/po"
+)
+target_link_libraries(lotus_i18n PUBLIC Fcitx5::Config)
 
 # Absolute paths that every packaging has to override.
 set(LOTUS_FCITX5_EXECUTABLE "/usr/bin/fcitx5" CACHE STRING
