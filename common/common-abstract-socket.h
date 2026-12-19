@@ -6,12 +6,12 @@
  */
 
 /**
- * @file lotus-abstract-socket.h
- * @brief Abstract-namespace AF_UNIX address helper for fcitx5-lotus-server sockets.
+ * @file common-abstract-socket.h
+ * @brief Abstract-namespace AF_UNIX address helper shared by the addon, the application hook and the server.
  */
 
-#ifndef _LOTUS_ABSTRACT_SOCKET_H_
-#define _LOTUS_ABSTRACT_SOCKET_H_
+#ifndef _COMMON_ABSTRACT_SOCKET_H_
+#define _COMMON_ABSTRACT_SOCKET_H_
 
 #include <string>
 #include <sys/socket.h>
@@ -40,4 +40,4 @@ struct AbstractSocket {
  */
 AbstractSocket makeAbstractSocket(const std::string& path);
 
-#endif // _LOTUS_ABSTRACT_SOCKET_H_
+#endif // _COMMON_ABSTRACT_SOCKET_H_
