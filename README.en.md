@@ -155,14 +155,14 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/e
     </tr>
     <tr>
       <td align="center" valign="top" width="25%"><a href="https://github.com/K4zoku"><img src="https://avatars.githubusercontent.com/u/34259386?v=4&size=100" width="100px" height="100px" alt="Kazoku"/><br /><sub><b>Kazoku</b></sub></a><br /><a href="#ideas-K4zoku" title="Ideas, Planning, & Feedback">🤔</a></td>
+      <td align="center" valign="top" width="25%"><a href="https://github.com/daichunghy/contribkit"><img src="https://avatars.githubusercontent.com/u/112932824?v=4&size=100" width="100px" height="100px" alt="Đái Chung Hy"/><br /><sub><b>Đái Chung Hy</b></sub></a><br /><a href="https://github.com/LotusInputMethod/fcitx5-lotus/commits?author=daichunghy" title="Code">💻</a></td>
     </tr>
   </tbody>
   <tfoot>
     <tr>
       <td align="center" size="13px" colspan="4">
-        <img src="https://raw.githubusercontent.com/all-contributors/all-contributors-cli/1b8533af435da9854653492b1327a23a4dbd0a10/assets/logo-small.svg">
-          <a href="https://all-contributors.js.org/docs/en/bot/usage">Add your contributions</a>
-        </img>
+        <img src="https://raw.githubusercontent.com/all-contributors/cli/1b8533af435da9854653492b1327a23a4dbd0a10/assets/logo-small.svg" alt="All Contributors logo: a purple laurel wreath around a star" />
+        <a href="https://all-contributors.js.org/docs/en/bot/usage">Add your contributions</a>
       </td>
     </tr>
   </tfoot>
