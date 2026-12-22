@@ -239,6 +239,29 @@ namespace lotus {
                 engine_.processKey(keyRune, toMask(Mode::EnglishMode));
                 return {std::move(newText), true};
             }
+            // A repeated tone key can leave only ASCII on screen, even though
+            // the raw sequence still contains both letters. Restore only a
+            // single lost ASCII tone key at Space on an invalid word.
+            if (keyVal == kFcitxSpace && options_.autoNonVnRestore && !oldText.empty() &&
+                std::ranges::all_of(oldText, [](char32_t ch) {
+                    const char32_t lower = case_map::toLower(ch);
+                    return lower >= U'a' && lower <= U'z';
+                }) &&
+                !engine_.isValid(true) && mustFallbackToEnglish()) {
+                std::u32string raw = getProcessedString(toMask(Mode::EnglishMode) | toMask(Mode::FullText));
+                if (raw.size() == oldText.size() + 1U) {
+                    const std::u32string_view rawView(raw);
+                    for (std::size_t i = 1; i < raw.size(); ++i) {
+                        if (raw[i] == raw[i - 1U] &&
+                            inKeyList(engine_.inputMethod().toneKeys, case_map::toLower(raw[i])) &&
+                            rawView.substr(0U, i) == oldText.substr(0U, i) &&
+                            rawView.substr(i + 1U) == oldText.substr(i)) {
+                            raw.push_back(keyRune);
+                            return {std::move(raw), true};
+                        }
+                    }
+                }
+            }
             engine_.processKey(keyRune, toMask(Mode::EnglishMode));
             std::u32string text(oldText);
             text.push_back(keyRune);

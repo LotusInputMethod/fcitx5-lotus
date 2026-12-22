@@ -309,6 +309,25 @@ namespace {
         checkU32("rules-valid commit got [boặm ] expected [boặm ]", engine.takeCommit(), U"boặm ");
     }
 
+    // Issue #774: an invalid English word must restore the keys typed before Space.
+    void case_auto_restore_preserves_doubled_tone_keys() {
+        const std::array<std::string_view, 6> words = {"pass", "office", "messenger", "coffee", "class", "google"};
+        for (const bool spellCheckWithDicts : {false, true}) {
+            for (const auto keys : words) {
+                auto engine = newTestEngine({"chào"}, spellCheckWithDicts);
+                typeKeys(engine, keys);
+                checkBool("Space commits the word", engine.processKey(lotus::kFcitxSpace, {}), true);
+                checkU32("restore preserves all keys plus Space", engine.takeCommit(), lotus::utf8::decode(keys) + U" ");
+                checkBool("preedit after Space is empty", engine.preedit().empty(), true);
+            }
+
+            auto vietnamese = newTestEngine({"chào"}, spellCheckWithDicts);
+            typeKeys(vietnamese, "chaof");
+            checkBool("Space commits a valid Vietnamese word", vietnamese.processKey(lotus::kFcitxSpace, {}), true);
+            checkU32("valid Vietnamese composition remains intact", vietnamese.takeCommit(), U"chào ");
+        }
+    }
+
     // TestDDFreeStyle.
     void case_dd_free_style() {
         KeyProcessor engine = newTestEngine({}, true);
@@ -860,6 +879,7 @@ int run_key_processor() {
     case_word_break_commit();
     case_auto_restore_dict_mode();
     case_auto_restore_rules_mode();
+    case_auto_restore_preserves_doubled_tone_keys();
     case_dd_free_style();
     case_auto_non_vn_restore_disabled();
     case_to_upper();
