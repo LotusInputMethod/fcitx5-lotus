@@ -13,6 +13,7 @@
 #ifndef _SRC_LOTUS_APPHOOK_PROTOCOL_H_
 #define _SRC_LOTUS_APPHOOK_PROTOCOL_H_
 
+#include "common-export.h"
 #include "lotus-apphook-keys.h"
 
 #include <array>
@@ -82,9 +83,10 @@ namespace lotus::apphook {
      * @brief Builds one UID-scoped abstract socket address in the current network namespace.
      * @param address Output Unix address, including an initial NUL byte.
      * @param size Output sockaddr length without a trailing NUL terminator.
-     * @return True when the name fits in sun_path.
+     * @return True when the name fits in sun_path without truncation.
      */
-    bool socketAddress(sockaddr_un& address, socklen_t& size);
+    // LOTUS_EXPORT: also read by the headless tests through lotus_test_core.
+    bool LOTUS_EXPORT socketAddress(sockaddr_un& address, socklen_t& size);
 
 } // namespace lotus::apphook
 

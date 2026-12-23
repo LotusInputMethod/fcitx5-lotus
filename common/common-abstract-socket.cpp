@@ -5,7 +5,12 @@
  *
  */
 
-#include "lotus-abstract-socket.h"
+/**
+ * @file common-abstract-socket.cpp
+ * @brief Builds abstract-namespace AF_UNIX addresses.
+ */
+
+#include "common-abstract-socket.h"
 
 #include <algorithm>
 #include <cstddef>

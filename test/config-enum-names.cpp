@@ -71,14 +71,14 @@ int runConfigEnumNames() {
 
     check("charset names",
           fcitx::CharsetToString(fcitx::Charset::Unicode) == "Unicode" && fcitx::CharsetToString(fcitx::Charset::Tcvn3Abc) == "TCVN3 (ABC)" &&
-              fcitx::CharsetToString(fcitx::Charset::Windows1258) == "Windows 1258 codepage" && fcitx::CharsetToString(fcitx::Charset::UnicodeCombining) == "Unicode tổ hợp");
+              fcitx::CharsetToString(fcitx::Charset::Windows1258) == "Windows 1258 codepage");
     check("input method names",
           fcitx::InputMethodIdToString(fcitx::InputMethodId::Telex) == "Telex" && fcitx::InputMethodIdToString(fcitx::InputMethodId::VniFrench) == "VNI Bàn phím tiếng Pháp" &&
               fcitx::InputMethodIdToString(fcitx::InputMethodId::Custom) == "Custom");
 
     constexpr std::array<std::string_view, lotus::kCharsetCount> kExpectedCharsets = {
-        "Unicode",        "BKHCM 1", "BKHCM 2", "NCR Decimal", "NCR Hex", "TCVN3 (ABC)",   "UTF-8",      "Unicode C string Decimal", "Unicode C string Hex",
-        "Unicode tổ hợp", "VIQR",    "VISCII",  "VNI Windows", "VPS",     "Vietware Full", "Vietware X", "Windows 1258 codepage",
+        "Unicode", "BKHCM 1",     "BKHCM 2", "NCR Decimal",   "NCR Hex",    "TCVN3 (ABC)",           "UTF-8", "Unicode C string Decimal", "Unicode C string Hex", "VIQR",
+        "VISCII",  "VNI Windows", "VPS",     "Vietware Full", "Vietware X", "Windows 1258 codepage",
     };
     constexpr std::array<std::string_view, lotus::kInputMethodCount> kExpectedInputMethods = {
         "Telex", "VNI", "Telex + VNI", "Telex + VNI + VIQR", "VIQR", "Microsoft layout", "VNI Bàn phím tiếng Pháp", "Custom",

@@ -38,7 +38,6 @@
 
 namespace fcitx {
     constexpr int      kMaxScanLength              = 15;
-    constexpr int64_t  kReplacementAckSlackMs      = 200;
     constexpr int64_t  kMouseClickWatchdogMs       = 200; ///< Time a client gets to reset itself after a click
     constexpr int64_t  kMinEchoCommitOrderWindowMs = 50;  ///< Keep printable keys on D-Bus right after commitString so forward() cannot overtake it
 
@@ -181,6 +180,7 @@ namespace fcitx {
         lastEchoAtMs_      = 0;
         echoGapMs_         = 0;
         deferredFocusOut_  = false;
+        injectionScheduler_.reset();
         clearAllBuffers();
     }
 
@@ -213,7 +213,15 @@ namespace fcitx {
             return;
         }
         const auto remaining   = static_cast<int64_t>(expectedBackspaces_ - std::min(expectedBackspaces_, currentBackspaceCount_));
-        replacementDeadlineMs_ = nowMs() + (remaining * static_cast<int64_t>(burstIntervalMs_)) + replacementEchoGrace_;
+        const auto interval    = static_cast<int64_t>(burstIntervalMs_);
+        replacementEchoGrace_  = std::max(replacementEchoGrace_, interval + injectionScheduler_.ackSlackMs());
+        replacementDeadlineMs_ = nowMs() + (remaining * interval) + replacementEchoGrace_;
+    }
+
+    void LotusState::recordInjectionSend(size_t count, int64_t delayMs) {
+        if (count > 0 && injectionScheduler_.transactionInFlight()) {
+            injectionScheduler_.noteSend(nowMs() + delayMs, count);
+        }
     }
 
     std::string LotusState::replacementProgress() const {
@@ -487,6 +495,7 @@ namespace fcitx {
         if (clickClearPending_) {
             clearWordHistoryForClick();
         }
+        injectionScheduler_.endTransaction();
         if (deferCommits_) {
             flushCommitBatch();
         } else {
@@ -496,6 +505,7 @@ namespace fcitx {
     }
 
     void LotusState::abortUncertainAppHookReplacement() {
+        injectionScheduler_.endTransaction();
         ++replacementToken_;
         appHookPid_       = 0;
         appHookRequestId_ = 0;
@@ -540,9 +550,10 @@ namespace fcitx {
         if (currentSym != FcitxKey_Pause) {
             if (currentBackspaceCount_ < expectedBackspaces_) {
                 currentBackspaceCount_ += 1;
+                const int64_t echoNow = nowMs();
+                injectionScheduler_.noteAck(echoNow, 1);
                 if (commitPipeline_ == CommitPipelineState::SendKeyEvents) {
-                    const int64_t echoNow = nowMs();
-                    int64_t       gap     = 0;
+                    int64_t gap = 0;
                     if (lastEchoAtMs_ > 0) {
                         gap = echoNow - lastEchoAtMs_;
                     } else if (burstInjectedAtMs_ > 0) {
@@ -553,6 +564,7 @@ namespace fcitx {
                 }
             }
             // Re-arm the deadline so a slow burst is never abandoned.
+            replacementEchoGrace_  = std::max(replacementEchoGrace_, static_cast<int64_t>(burstIntervalMs_) + injectionScheduler_.ackSlackMs());
             replacementDeadlineMs_ = nowMs() + replacementEchoGrace_;
             // Injected backend: the last echoed backspace is the trigger, commit on it.
             const bool injectedEcho = echoTriggerPending_ && isBackspace(currentSym);
@@ -669,8 +681,10 @@ namespace fcitx {
             return;
         }
 
-        const size_t delSize   = graphemeClusterCount(diffPart.deletedPart);
-        const bool   dotAnchor = currentMode() == LotusMode::Smooth;
+        const std::string frontend     = getFrontendName(&ic_);
+        const bool        echoFrontend = isEchoFrontend(frontend);
+        const size_t      delSize      = diffPart.deletedPart.size();
+        const bool        dotAnchor    = currentMode() == LotusMode::Smooth;
         if (!dotAnchor) {
             flushCommitBatch();
         }
@@ -683,8 +697,6 @@ namespace fcitx {
         const auto        postDelay = static_cast<uint32_t>(clampDelay(appRuleSetting_.postDelay > 0 ? appRuleSetting_.postDelay : *engine_.config().defaultPostDelay));
 
         uint32_t          preDelay         = computeCommitPreDelay(commitMs);
-        const std::string frontend         = getFrontendName(&ic_);
-        const bool        echoFrontend     = isEchoFrontend(frontend);
         const std::string addedUtf8        = lotus::utf8::encode(diffPart.addedPart);
         const bool        x11Backend       = !vkUsable() && x11Usable();
         const bool        dbusEchoPipeline = frontend == "dbus" && injectionUsable();
@@ -776,6 +788,12 @@ namespace fcitx {
             replacementDeadlineMs_ = 0;
         }
 
+        if (echoFrontend) {
+            const int64_t schedulerDelay = injectionScheduler_.pacingDelayMs(nowMs()) + injectionScheduler_.backoffRemainingMs(nowMs());
+            if (schedulerDelay > 0) {
+                preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(std::min<int64_t>(schedulerDelay, kMaxDelayMs)));
+            }
+        }
         if (vkUsable()) {
             echoDriven = echoFrontend;
             if (!echoDriven) {
@@ -818,6 +836,12 @@ namespace fcitx {
             }
         }
 
+        // Replacements that reach this point have a completion signal (echo-driven backends or
+        // the uinput fallback's Pause anchor). Non-echo wlr/X11 bursts already returned above and
+        // are serialized by their worker queue, so they must never open a transaction here.
+        injectionScheduler_.endTransaction();
+        injectionScheduler_.beginTransaction(replacementToken_, nowMs());
+
         if (dotAnchor) {
             if (!dbusEchoPipeline) {
                 preDelay = std::max<uint32_t>(preDelay, static_cast<uint32_t>(commitMs));
@@ -837,9 +861,10 @@ namespace fcitx {
         g_isDeleting.store(true, std::memory_order_release);
 
         const int64_t injectMs   = static_cast<int64_t>(expectedBackspaces_) * static_cast<int64_t>(interval);
-        const int64_t ackSlackMs = dbusEchoPipeline ? static_cast<int64_t>(kDbusAckTimeoutUsec / 1000) : 0;
-        replacementDeadlineMs_   = nowMs() + static_cast<int64_t>(preDelay) + injectMs + static_cast<int64_t>(postDelay) + kReplacementAckSlackMs + ackSlackMs;
-        replacementEchoGrace_    = static_cast<int64_t>(interval) + static_cast<int64_t>(postDelay) + kReplacementAckSlackMs;
+        const int64_t dbusAckMs  = dbusEchoPipeline ? static_cast<int64_t>(kDbusAckTimeoutUsec / 1000) : 0;
+        const int64_t ackSlackMs = injectionScheduler_.ackSlackMs();
+        replacementDeadlineMs_   = nowMs() + static_cast<int64_t>(preDelay) + injectMs + static_cast<int64_t>(postDelay) + ackSlackMs + dbusAckMs;
+        replacementEchoGrace_    = static_cast<int64_t>(interval) + static_cast<int64_t>(postDelay) + ackSlackMs;
         burstIntervalMs_         = interval;
         LOTUS_DEBUG("Waiting for replacement echoes: " << replacementProgress() << " pre_delay_ms=" << preDelay << " interval_ms=" << interval << " post_delay_ms=" << postDelay);
 
@@ -878,11 +903,13 @@ namespace fcitx {
             injectionBackend_   = InjectionBackend::None;
             expectedBackspaces_ = deleteCount;
         }
+        recordInjectionSend(expectedBackspaces_, static_cast<int64_t>(preDelay));
         sendBackspaceUinput(expectedBackspaces_, preDelay, interval, postDelay);
         LOTUS_INFO("Requested uinput backspaces: " << replacementProgress());
     }
 
     bool LotusState::injectEchoBurst(size_t count) {
+        recordInjectionSend(count);
         switch (injectionBackend_) {
             case InjectionBackend::WlrVirtualKeyboard: return LotusWlrVirtualKeyboard::instance().emit(static_cast<int>(count), "", false);
             case InjectionBackend::X11Test: return LotusX11Keyboard::instance().emit(static_cast<int>(count), "", static_cast<int>(burstIntervalMs_), false);
@@ -892,16 +919,18 @@ namespace fcitx {
     }
 
     void LotusState::scheduleAfterInjection(int delayMs, std::function<void()> task) {
+        const int priority = static_cast<int>(InjectionPriority::Replacement);
         if (injectionBackend_ == InjectionBackend::X11Test) {
-            LotusX11Keyboard::instance().runAfter(delayMs, std::move(task));
+            LotusX11Keyboard::instance().runAfter(delayMs, std::move(task), priority);
         } else {
-            LotusWlrVirtualKeyboard::instance().runAfter(delayMs, std::move(task));
+            LotusWlrVirtualKeyboard::instance().runAfter(delayMs, std::move(task), priority);
         }
     }
 
     bool LotusState::checkForwardSpecialKey(KeyEvent& keyEvent, KeySym& currentSym) {
         if (keyEvent.key().isCursorMove() || currentSym == FcitxKey_Tab || currentSym == FcitxKey_KP_Tab || currentSym == FcitxKey_ISO_Left_Tab || currentSym == FcitxKey_Escape ||
             keyEvent.key().hasModifier()) {
+            injectionScheduler_.endTransaction();
             g_isDeleting.store(false, std::memory_order_release);
             expectedBackspaces_    = 0;
             currentBackspaceCount_ = 0;
@@ -983,6 +1012,7 @@ namespace fcitx {
         if (currentMode() == LotusMode::SurroundingText) {
             ic_.deleteSurroundingText(-1, 1);
             lotus::fcitx_text::commit(&ic_, diffPart.addedPart, lastCommitTime_);
+            syncSurroundingEdit(diffPart.addedPart, diffPart.deletedPart.size());
         } else { // Uinput, Smooth, Preedit, etc.
             performReplacement(diffPart);
         }
@@ -1118,17 +1148,56 @@ namespace fcitx {
         oldPreBuffer_ = preeditStr;
     }
 
-    void LotusState::handleSurroundingText(KeyEvent& keyEvent, KeySym currentSym) {
-        if (forwardSpecialKey(keyEvent, currentSym))
+    void LotusState::syncSurroundingEdit(std::u32string_view added, size_t deletedChars) {
+        auto& surrounding = ic_.surroundingText();
+        if (!surrounding.isValid()) {
             return;
+        }
+        // A selection means the client owns the replacement; never guess its offsets.
+        if (surrounding.anchor() != surrounding.cursor()) {
+            surrounding.invalidate();
+            return;
+        }
+        const std::string& text    = surrounding.text();
+        const size_t       textLen = lotus::utf8::length(text);
+        const size_t       cursor  = surrounding.cursor();
+        if (cursor > textLen) {
+            surrounding.invalidate();
+            return;
+        }
+        const size_t      delChars    = std::min(deletedChars, cursor);
+        const size_t      startChars  = cursor - delChars;
+        const size_t      startBytes  = utf8::ncharByteLength(text.begin(), startChars);
+        const size_t      cursorBytes = utf8::ncharByteLength(text.begin(), cursor);
+        const std::string inserted    = lotus::utf8::encode(added);
+        std::string       newText;
+        newText.reserve(text.size() - (cursorBytes - startBytes) + inserted.size());
+        newText.append(text, 0, startBytes);
+        newText += inserted;
+        newText.append(text, cursorBytes, text.size() - cursorBytes);
+        const auto newCursor = static_cast<unsigned int>(startChars + added.size());
+        surrounding.setText(newText, newCursor, newCursor);
+    }
+
+    void LotusState::handleSurroundingText(KeyEvent& keyEvent, KeySym currentSym) {
+        if (forwardSpecialKey(keyEvent, currentSym)) {
+            // Cursor moves/Tab/Escape/Delete desync the cached text; let the client refresh it.
+            if (!keyEvent.rawKey().isModifier() && keyEvent.inputContext() != nullptr) {
+                keyEvent.inputContext()->surroundingText().invalidate();
+            }
+            return;
+        }
         auto* ic = keyEvent.inputContext();
-        if ((ic == nullptr) || !ic->capabilityFlags().test(CapabilityFlag::SurroundingText)) {
-            LOTUS_WARN("Surrounding text not supported");
-            keyEvent.forward();
+        if (ic == nullptr) {
             return;
         }
 
-        const auto& surrounding = ic->surroundingText();
+        // CapabilityFlag::SurroundingText is not stable during typing: fcitx5-gtk sends a new
+        // SetCapability before every key based on the toolkit's retrieve-surrounding answer, so
+        // Firefox/GTK flip it off between keys in the same word. Gating here dropped that key to
+        // a raw forward and split the word. The surrounding text cache
+        // (kept fresh by syncSurroundingEdit) is the actual source of truth.
+        auto& surrounding = ic->surroundingText();
         if (!surrounding.isValid()) {
             LOTUS_WARN("Surrounding text is invalid");
             keyEvent.forward();
@@ -1138,6 +1207,15 @@ namespace fcitx {
         if (isBackspace(keyEvent.rawKey().sym())) {
             (*lotusEngine_).reset();
             keyEvent.forward();
+            syncSurroundingEdit({}, 1);
+            return;
+        }
+
+        // Apps report the capability before the real selection/cursor is trustworthy.
+        if (surrounding.anchor() != surrounding.cursor()) {
+            (*lotusEngine_).reset();
+            keyEvent.forward();
+            surrounding.invalidate();
             return;
         }
 
@@ -1191,6 +1269,8 @@ namespace fcitx {
 
             if (!processed) {
                 keyEvent.forward();
+                // The client inserts the forwarded key; keep the cache in step.
+                syncSurroundingEdit(lotus::fcitx_text::fromKeySym(currentSym), 0);
                 (*lotusEngine_).reset();
                 return;
             }
@@ -1204,6 +1284,7 @@ namespace fcitx {
             if (diffPart.deletedPart.empty() && diffPart.addedPart == lotus::utf8::decode(keyEvent.key().toString())) {
                 (*lotusEngine_).reset();
                 keyEvent.forward();
+                syncSurroundingEdit(diffPart.addedPart, 0);
                 return;
             }
 
@@ -1217,6 +1298,9 @@ namespace fcitx {
                 if (!diffPart.addedPart.empty()) {
                     lotus::fcitx_text::commit(ic, diffPart.addedPart, lastCommitTime_);
                 }
+                // Mirror the edit so the next key works against fresh text even when the
+                // client (Chromium/Firefox under CPU load) has not reported it yet.
+                syncSurroundingEdit(diffPart.addedPart, charsToDelete);
 
                 (*lotusEngine_).reset();
                 keyEvent.filterAndAccept();
@@ -1239,12 +1323,19 @@ namespace fcitx {
 
             if (!out.empty()) {
                 lotus::fcitx_text::commit(ic, out, lastCommitTime_);
+                if (currentMode() == LotusMode::SurroundingText) {
+                    syncSurroundingEdit(out, 0);
+                }
             }
 
             (*lotusEngine_).reset();
             keyEvent.filterAndAccept();
         } else {
             keyEvent.forward();
+            if (currentMode() == LotusMode::SurroundingText) {
+                // The client inserts the forwarded key; keep the cache in step.
+                syncSurroundingEdit(lotus::fcitx_text::fromKeySym(currentSym), 0);
+            }
         }
     }
 
@@ -1304,17 +1395,12 @@ namespace fcitx {
                 // Try uinput replacement first, fallback to deleteSurroundingText, then plain commit
                 if ((injectionUsable() || engine_.kbSender().connected()) && !oldPreBuffer_.empty()) {
                     performReplacement({.deletedPart = oldPreBuffer_, .addedPart = commitStr});
-                } else if (ic_.capabilityFlags().test(CapabilityFlag::SurroundingText)) {
-                    const auto& surrounding = ic_.surroundingText();
-                    if (surrounding.isValid()) {
-                        const size_t oldLen = oldPreBuffer_.size();
-                        if (oldLen > 0) {
-                            ic_.deleteSurroundingText(-static_cast<int>(oldLen), static_cast<int>(oldLen));
-                        }
-                        lotus::fcitx_text::commit(&ic_, commitStr, lastCommitTime_);
-                    } else {
-                        lotus::fcitx_text::commit(&ic_, commitStr, lastCommitTime_);
+                } else if (ic_.surroundingText().isValid()) {
+                    const size_t oldLen = oldPreBuffer_.size();
+                    if (oldLen > 0) {
+                        ic_.deleteSurroundingText(-static_cast<int>(oldLen), static_cast<int>(oldLen));
                     }
+                    lotus::fcitx_text::commit(&ic_, commitStr, lastCommitTime_);
                 } else {
                     lotus::fcitx_text::commit(&ic_, commitStr, lastCommitTime_);
                 }
@@ -1364,6 +1450,7 @@ namespace fcitx {
                 return true;
             }
             if (vk.consumeEcho(static_cast<uint32_t>(keyEvent.rawKey().code()), static_cast<uint32_t>(keyEvent.time()))) {
+                injectionScheduler_.noteAck(nowMs(), 1);
                 keyEvent.forward();
                 return true;
             }
@@ -1442,6 +1529,7 @@ namespace fcitx {
 
     void LotusState::completePendingReplacement() {
         if (currentBackspaceCount_ > expectedBackspaces_ && g_isDeleting.load(std::memory_order_acquire)) {
+            injectionScheduler_.endTransaction();
             g_isDeleting.store(false, std::memory_order_release);
             pendingEchoBurstCount_ = 0;
             dbusAckPending_        = false;
@@ -1477,11 +1565,16 @@ namespace fcitx {
             abortUncertainAppHookReplacement();
             return;
         }
+        const bool appHookTimedOut = appHookPending_;
         if (appHookPending_) {
             // Complete(0) arrived, but the anchor echo did not.
             appHookPending_ = false;
         } else {
             cancelPendingUinput();
+        }
+        if (!appHookTimedOut) {
+            injectionScheduler_.noteTimeout(nowMs());
+            injectionScheduler_.endTransaction();
         }
         LOTUS_WARN("Replacement ack timed out: " << replacementProgress());
         appendCommit(pendingCommitString_);
@@ -1567,6 +1660,15 @@ namespace fcitx {
                 handleUInputKeyPress(keyEvent, currentSym);
                 return true;
             } else if (!keyEvent.rawKey().isModifier()) {
+                // Shortcut chords (Ctrl/Alt/Super + key) are not text: buffering them would
+                // later replay the bare character and swallow the shortcut. Leave them
+                // unaccepted so the frontend forwards the original chord while the
+                // replacement keeps running.
+                const KeyStates states        = keyEvent.rawKey().states();
+                const bool      shortcutChord = states.testAny(KeyStates{KeyState::Ctrl, KeyState::Alt, KeyState::Super, KeyState::Super2});
+                if (shortcutChord) {
+                    return true;
+                }
                 // Buffer incoming keys during the short uinput replacement
                 // burst to prevent them from interfering with backspaces
                 // and the pending commit. Some non-text keys may be consumed
@@ -1574,7 +1676,7 @@ namespace fcitx {
                 // the cursor before replacement completes. This is a known
                 // limitation of the fast-typing buffer.
                 KeySym      symToBuffer   = currentSym;
-                KeyStates   stateToBuffer = keyEvent.rawKey().states();
+                KeyStates   stateToBuffer = states;
                 std::string keyUtf8Check  = Key::keySymToUTF8(symToBuffer);
                 if (!keyUtf8Check.empty()) {
                     bufferKey({.sym = symToBuffer, .state = stateToBuffer}, "replacement");
@@ -1669,6 +1771,7 @@ namespace fcitx {
         if (g_isDeleting.load(std::memory_order_acquire) || appHookPending_) {
             return;
         }
+        injectionScheduler_.endTransaction();
         deliverPendingCommits();
         resetMacroSkip();
 
@@ -1775,6 +1878,10 @@ namespace fcitx {
         emojiBuffer_.clear();
         emojiCandidates_.clear();
         bufferedKeys_.clear();
+        if (!g_isDeleting.load(std::memory_order_acquire)) {
+            injectionScheduler_.endTransaction();
+            injectionScheduler_.clearQueue();
+        }
         if (!keepSentenceState) {
             shouldCapitalize_ = false;
         }
@@ -1974,6 +2081,7 @@ namespace fcitx {
         const auto interval =
             static_cast<uint32_t>(clampDelay(appRuleSetting_.backspaceInterval > 0 ? appRuleSetting_.backspaceInterval : *engine_.config().defaultBackspaceInterval));
         const auto postDelay = static_cast<uint32_t>(clampDelay(appRuleSetting_.postDelay > 0 ? appRuleSetting_.postDelay : *engine_.config().defaultPostDelay));
+        recordInjectionSend(deleteCount);
         sendBackspaceUinput(deleteCount, 0, interval, postDelay);
         LOTUS_INFO("Requested uinput backspaces: " << replacementProgress());
     }

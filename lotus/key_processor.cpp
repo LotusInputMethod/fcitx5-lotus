@@ -239,6 +239,28 @@ namespace lotus {
                 engine_.processKey(keyRune, toMask(Mode::EnglishMode));
                 return {std::move(newText), true};
             }
+            // A repeated tone key can leave only ASCII on screen, even though
+            // the raw sequence still contains both letters. Restore only a
+            // single lost ASCII tone key at Space on an invalid word.
+            if (keyVal == kFcitxSpace && options_.autoNonVnRestore && !oldText.empty() &&
+                std::ranges::all_of(oldText,
+                                    [](char32_t ch) {
+                                        const char32_t lower = case_map::toLower(ch);
+                                        return lower >= U'a' && lower <= U'z';
+                                    }) &&
+                !engine_.isValid(true) && mustFallbackToEnglish()) {
+                std::u32string raw = getProcessedString(toMask(Mode::EnglishMode) | toMask(Mode::FullText));
+                if (raw.size() == oldText.size() + 1U) {
+                    const std::u32string_view rawView(raw);
+                    for (std::size_t i = 1; i < raw.size(); ++i) {
+                        if (raw[i] == raw[i - 1U] && inKeyList(engine_.inputMethod().toneKeys, case_map::toLower(raw[i])) && rawView.substr(0U, i) == oldText.substr(0U, i) &&
+                            rawView.substr(i + 1U) == oldText.substr(i)) {
+                            raw.push_back(keyRune);
+                            return {std::move(raw), true};
+                        }
+                    }
+                }
+            }
             engine_.processKey(keyRune, toMask(Mode::EnglishMode));
             std::u32string text(oldText);
             text.push_back(keyRune);
@@ -533,6 +555,24 @@ namespace lotus {
         return false;
     }
 
+    namespace {
+        bool hasInvalidOoCoda(std::u32string_view vnSeq, bool isComplete) {
+            for (std::size_t i = 0; i + 1 < vnSeq.size(); ++i) {
+                if (utils::addToneToChar(vnSeq[i], Tone::None) == U'o' && utils::addToneToChar(vnSeq[i + 1], Tone::None) == U'o') {
+                    const std::u32string_view coda = vnSeq.substr(i + 2U);
+                    if (coda.empty()) {
+                        return isComplete;
+                    }
+                    if (isComplete) {
+                        return coda != U"c" && coda != U"ng";
+                    }
+                    return coda != U"c" && coda != U"n" && coda != U"ng";
+                }
+            }
+            return false;
+        }
+    } // namespace
+
     bool KeyProcessor::mustFallbackToEnglish() const {
         if (!options_.autoNonVnRestore) {
             return false;
@@ -550,6 +590,9 @@ namespace lotus {
         }
         if (options_.spellCheckWithDicts) {
             return dictionary_ == nullptr || !dictionary_->hasWord(vnSeq);
+        }
+        if (hasInvalidOoCoda(vnSeq, true)) {
+            return true;
         }
         return !engine_.isValid(true);
     }
@@ -582,6 +625,9 @@ namespace lotus {
         // mustFallbackToEnglish.
         if (options_.spellCheckWithDicts && dictionary_ != nullptr && dictionary_->hasWordOrPrefix(vnSeq)) {
             return false;
+        }
+        if (hasInvalidOoCoda(vnSeq, false)) {
+            return true;
         }
         return !engine_.isValid(false);
     }

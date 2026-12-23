@@ -17,6 +17,7 @@
 
 #include "emoji-entry.h"
 #include "key_processor.h"
+#include "lotus-injection-scheduler.h"
 #include "lotus-key-buffer.h"
 #include "common-protocol.h"
 #include "lotus-utils.h"
@@ -190,7 +191,8 @@ namespace fcitx {
         LotusAppRuleSetting                   appRuleSetting_;                                    ///< Per-app rule (mode + delay overrides) pushed by the engine
         std::u32string                        emojiBuffer_;
         std::vector<EmojiEntry>               emojiCandidates_;
-        KeyBuffer                             bufferedKeys_; ///< Keystrokes buffered during replacement
+        KeyBuffer                             bufferedKeys_;       ///< Keystrokes buffered during replacement
+        LotusInjectionScheduler               injectionScheduler_; ///< Echo-clocked pacing, deadlines, backoff and coalescing
         bool                                  isPrevSpace_           = false;
         bool                                  isPrevHyphen_          = false;
         bool                                  shouldCapitalize_      = false;
@@ -319,6 +321,13 @@ namespace fcitx {
          * @brief Reconnects to the uinput server when the client socket is not open.
          */
         void ensureUinputConnection();
+
+        /**
+         * @brief Records the size of an injected burst for the echo clock.
+         * @param count Number of key events sent.
+         * @param delayMs Configured delay before the backend actually sends the burst.
+         */
+        void recordInjectionSend(size_t count, int64_t delayMs = 0);
 
         /**
          * @brief Finishes an in-flight replacement once every echoed backspace arrived.
@@ -491,6 +500,16 @@ namespace fcitx {
          * @param currentSym Current key symbol.
          */
         void handleUinputMode(KeyEvent& keyEvent, KeySym currentSym);
+
+        /**
+         * @brief Mirrors an edit this addon just made into fcitx's surrounding text cache.
+         *
+         * Clients refresh surrounding text asynchronously. Until that update arrives the cached
+         * text is stale, so the next key would compute the wrong word and corrupt the field.
+         * @param added Text inserted at the cursor.
+         * @param deletedChars Code points deleted before the cursor.
+         */
+        void syncSurroundingEdit(std::u32string_view added, size_t deletedChars);
 
         /**
          * @brief Handles surrounding text mode.

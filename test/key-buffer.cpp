@@ -36,23 +36,24 @@ int main() {
         check(buf.empty(), "drained", "empty", "not empty", "replaying every entry must drain the queue so no stale key is replayed later");
     }
 
-    // Cap: pushes past 50 are dropped, the first 50 stay intact and ordered.
+    // Cap: pushes past 256 are dropped, the first 256 stay intact and ordered.
+    constexpr uint32_t kCap = 256;
     {
         KeyBuffer buf;
-        for (uint32_t i = 0; i < 60; ++i) {
+        for (uint32_t i = 0; i < kCap + 10; ++i) {
             const bool queued = buf.push({.sym = i, .state = i * 2});
-            check(queued == (i < 50), "push at index " + std::to_string(i), i < 50 ? "queued" : "dropped", queued ? "queued" : "dropped",
+            check(queued == (i < kCap), "push at index " + std::to_string(i), i < kCap ? "queued" : "dropped", queued ? "queued" : "dropped",
                   "diagnostics must distinguish admitted keys from overflow");
         }
-        check(buf.size() == 50, "queue depth at capacity", "50", std::to_string(buf.size()), "dropped keys must not increase the reported replay backlog");
+        check(buf.size() == kCap, "queue depth at capacity", std::to_string(kCap), std::to_string(buf.size()), "dropped keys must not increase the reported replay backlog");
         bool inOrder = true;
-        for (uint32_t i = 0; i < 50; ++i) {
+        for (uint32_t i = 0; i < kCap; ++i) {
             const KeyEntry e = buf.pop();
             inOrder          = inOrder && e.sym == i && e.state == i * 2;
         }
-        check(inOrder, "cap keeps first 50", "sym 0..49 in order", inOrder ? "ok" : "corrupted",
-              "the cap must preserve the oldest 50 keys because they are the burst's real input");
-        check(buf.empty(), "cap dropped overflow", "empty after 50 pops", "not empty", "keys beyond the cap must be dropped so the replay stays bounded");
+        check(inOrder, "cap keeps first 256", "sym 0..255 in order", inOrder ? "ok" : "corrupted",
+              "the cap must preserve the oldest 256 keys because they are the burst's real input");
+        check(buf.empty(), "cap dropped overflow", "empty after 256 pops", "not empty", "keys beyond the cap must be dropped so the replay stays bounded");
     }
 
     // clear() discards everything.

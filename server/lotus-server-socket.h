@@ -16,7 +16,7 @@
 #ifndef _SERVER_LOTUS_SERVER_SOCKET_H_
 #define _SERVER_LOTUS_SERVER_SOCKET_H_
 
-#include "lotus-abstract-socket.h"
+#include "common-abstract-socket.h"
 
 #include <string_view>
 

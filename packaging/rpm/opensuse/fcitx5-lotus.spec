@@ -1,7 +1,7 @@
 %bcond_without tests
 
 Name:           fcitx5-lotus
-Version:        7.1.0
+Version:        7.1.2
 Release:        1
 Summary:        Vietnamese input method for fcitx5
 License:        GPL-3.0-or-later
@@ -133,5 +133,8 @@ fi
 %service_del_postun fcitx5-lotus-server@.service
 
 %changelog
-* Sat Dec 19 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.1.1-1
-- Use tinygettext instead of gettext
+* Wed Dec 23 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.1.2-1
+- Remove charset "Unicode tổ hợp"
+- Restore doubled Telex tone keys in English words
+- Restrict oo vowel cluster to c/ng codas
+- Fix delay surrounding text report in some app

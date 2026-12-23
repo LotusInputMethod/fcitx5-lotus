@@ -91,8 +91,8 @@ namespace fcitx {
      * @brief Output charsets, shared with the engine (lotus::data::Charset).
      */
     using lotus::Charset;
-    FCITX_CONFIG_ENUM_NAME(Charset, "Unicode", "BKHCM 1", "BKHCM 2", "NCR Decimal", "NCR Hex", "TCVN3 (ABC)", "UTF-8", "Unicode C string Decimal", "Unicode C string Hex",
-                           "Unicode tổ hợp", "VIQR", "VISCII", "VNI Windows", "VPS", "Vietware Full", "Vietware X", "Windows 1258 codepage");
+    FCITX_CONFIG_ENUM_NAME(Charset, "Unicode", "BKHCM 1", "BKHCM 2", "NCR Decimal", "NCR Hex", "TCVN3 (ABC)", "UTF-8", "Unicode C string Decimal", "Unicode C string Hex", "VIQR",
+                           "VISCII", "VNI Windows", "VPS", "Vietware Full", "Vietware X", "Windows 1258 codepage");
 
     /**
      * @brief Input methods, shared with the engine (lotus::data::InputMethodId).

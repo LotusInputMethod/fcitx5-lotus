@@ -28,8 +28,8 @@ int run_encoder() {
     const std::vector<GoldenRow>                                 charsetGolden = readGolden(std::string(LOTUS_TEST_GOLDEN_DIR) + "/charset.tsv");
 
     constexpr std::array<std::string_view, lotus::kCharsetCount> kNames = {
-        "Unicode",        "BKHCM 1", "BKHCM 2", "NCR Decimal", "NCR Hex", "TCVN3 (ABC)",   "UTF-8",      "Unicode C string Decimal", "Unicode C string Hex",
-        "Unicode tổ hợp", "VIQR",    "VISCII",  "VNI Windows", "VPS",     "Vietware Full", "Vietware X", "Windows 1258 codepage",
+        "Unicode", "BKHCM 1",     "BKHCM 2", "NCR Decimal",   "NCR Hex",    "TCVN3 (ABC)",           "UTF-8", "Unicode C string Decimal", "Unicode C string Hex", "VIQR",
+        "VISCII",  "VNI Windows", "VPS",     "Vietware Full", "Vietware X", "Windows 1258 codepage",
     };
     check("first charset is Unicode", kNames[0] == "Unicode");
 

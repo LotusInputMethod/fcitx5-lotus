@@ -36,13 +36,13 @@ namespace {
 } // namespace
 
 int run_data() {
-    // Charsets: the table is indexed by Charset, 16 entries for the 17 charsets (Unicode is empty),
-    // 2112 entries total, values byte identical to Go.
+    // Charsets: the table is indexed by Charset, 15 entries for the 15 charsets (Unicode is empty),
+    // 1978 entries total, values byte identical to Go.
     std::size_t totalEntries = 0;
     for (const auto& table : kCharsetTables) {
         totalEntries += table.size();
     }
-    check("charset entry count", totalEntries == 2112);
+    check("charset entry count", totalEntries == 1978);
     check("Unicode has no table", kCharsetTables.at(static_cast<std::size_t>(Charset::Unicode)).empty());
     check("TCVN3 'đ'", kCharsetTables.at(static_cast<std::size_t>(Charset::Tcvn3Abc)).at(U'đ') == "\xC2\xAE");
     check("C string hex 'đ'", kCharsetTables.at(static_cast<std::size_t>(Charset::UnicodeCStringHex)).at(U'đ') == "\\x111");

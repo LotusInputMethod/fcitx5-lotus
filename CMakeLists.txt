@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(fcitx5-lotus VERSION 7.1.1)
+project(fcitx5-lotus VERSION 7.1.2)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(BUILD_TESTING "Build Lotus tests" OFF)
 option(BUILD_UINPUT "Build the Lotus uinput server, service files, and server tests" ON)
@@ -14,6 +14,7 @@ set(fcitx_lotus_core_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-kb-sender.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/apphook/lotus-apphook-server.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/apphook/lotus-apphook-protocol.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/common/common-abstract-socket.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-dbus.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-x11.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-fcitx-text.cpp
@@ -26,6 +27,7 @@ set(fcitx_lotus_core_sources
     ${CMAKE_CURRENT_SOURCE_DIR}/src/window_focus_tracker.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-plasma-theme.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-key-buffer.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-injection-scheduler.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-notify.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/emoji.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/src/lotus-wlr-virtual-keyboard.cpp

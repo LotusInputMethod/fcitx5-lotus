@@ -58,8 +58,8 @@ namespace fcitx {
          * @param delayMs Delay in milliseconds.
          * @param task Task to run on the worker thread.
          */
-        void runAfter(int delayMs, std::function<void()> task) {
-            runner_.runAfter(delayMs, std::move(task));
+        void runAfter(int delayMs, std::function<void()> task, int priority = 0, std::uint64_t coalesceKey = 0) {
+            runner_.runAfter(delayMs, std::move(task), priority, coalesceKey);
         }
 
         /**

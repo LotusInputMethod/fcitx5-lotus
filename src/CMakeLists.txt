@@ -6,6 +6,7 @@ add_library(lotus-apphook SHARED
     apphook/lotus-apphook-elf-reloc.c
     apphook/lotus-apphook-target.cpp
     apphook/lotus-apphook-protocol.cpp
+    ${PROJECT_SOURCE_DIR}/common/common-abstract-socket.cpp
     apphook/lotus-apphook-x11.cpp
     apphook/lotus-apphook-xcb.cpp
     apphook/lotus-apphook-wayland.cpp

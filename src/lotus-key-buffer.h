@@ -60,7 +60,7 @@ class LOTUS_EXPORT KeyBuffer {
     void clear();
 
   private:
-    static constexpr size_t kMaxEntries = 50; ///< Same cap as the old inline checks.
+    static constexpr size_t kMaxEntries = 256; ///< Deep enough for a lagging CPU/long replacement burst.
     std::deque<KeyEntry>    deque_;
 };
 

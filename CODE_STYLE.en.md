@@ -60,7 +60,7 @@ This document is the single source of truth for the code rules of fcitx5-lotus. 
 ## 10. Tests
 
 - New behaviour or bug fixes need a test in `test/`, registered through the CMake helpers (`add_lotus_headless_test` / `add_lotus_unit_test`).
-- Common pattern: `check(name, condition)` / `reportFailure(step, expected, actual, meaning)`, print `FAIL`, and return a non-zero exit code on failure.
+- Common pattern: `check(name, condition)` / `reportFailure(step, expected, actual, meaning, location)`, print `FAILED`, and return a non-zero exit code on failure (use `checkExitCode`).
 - Tests must be deterministic and independent of network/display; tests that bind sockets run in their own namespace (`LOTUS_SOCKET_NAMESPACE`).
 
 ## 11. PR scope (one PR, one problem)

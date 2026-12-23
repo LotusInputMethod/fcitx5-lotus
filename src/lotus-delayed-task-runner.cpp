@@ -16,6 +16,10 @@ namespace fcitx {
     }
 
     void LotusDelayedTaskRunner::runAfter(int delayMs, std::function<void()> task) {
+        runAfter(delayMs, std::move(task), 0, 0);
+    }
+
+    void LotusDelayedTaskRunner::runAfter(int delayMs, std::function<void()> task, int priority, std::uint64_t coalesceKey) {
         if (!task) {
             return;
         }
@@ -26,7 +30,17 @@ namespace fcitx {
                 workerStop_ = false;
                 worker_     = std::thread(&LotusDelayedTaskRunner::workerLoop, this);
             }
-            delayedTasks_.push_back({.due = std::chrono::steady_clock::now() + std::chrono::milliseconds(delayMs), .generation = taskGeneration_, .task = std::move(task)});
+            if (coalesceKey != 0) {
+                std::erase_if(delayedTasks_, [coalesceKey](const DelayedTask& queued) { return queued.coalesceKey == coalesceKey; });
+            }
+            delayedTasks_.push_back({
+                .due         = std::chrono::steady_clock::now() + std::chrono::milliseconds(delayMs),
+                .generation  = taskGeneration_,
+                .sequence    = nextSequence_++,
+                .priority    = priority,
+                .coalesceKey = coalesceKey,
+                .task        = std::move(task),
+            });
         }
         workerCv_.notify_one();
     }
@@ -51,9 +65,23 @@ namespace fcitx {
                 workerCv_.wait(lock);
                 continue;
             }
-            auto next = std::ranges::min_element(delayedTasks_, [](const DelayedTask& a, const DelayedTask& b) { return a.due < b.due; });
-            if (std::chrono::steady_clock::now() < next->due) {
-                workerCv_.wait_until(lock, next->due);
+            const auto now      = std::chrono::steady_clock::now();
+            auto       earliest = std::ranges::min_element(delayedTasks_, [](const DelayedTask& a, const DelayedTask& b) { return a.due < b.due; });
+            auto       next     = delayedTasks_.end();
+            // Tasks queued for the same deadline differ by a few microseconds; treat the next
+            // millisecond as one ready batch so priority decides their order.
+            const auto readyHorizon = now + std::chrono::milliseconds(1);
+            for (auto it = delayedTasks_.begin(); it != delayedTasks_.end(); ++it) {
+                if (it->due > readyHorizon) {
+                    continue;
+                }
+                if (next == delayedTasks_.end() || it->priority < next->priority ||
+                    (it->priority == next->priority && (it->due < next->due || (it->due == next->due && it->sequence < next->sequence)))) {
+                    next = it;
+                }
+            }
+            if (next == delayedTasks_.end()) {
+                workerCv_.wait_until(lock, earliest->due);
                 continue;
             }
             DelayedTask task = std::move(*next);
