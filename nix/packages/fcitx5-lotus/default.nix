@@ -23,13 +23,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "fcitx5-lotus";
-  version = "7.1.1";
+  version = "7.1.2";
 
   src = fetchFromGitHub {
     owner = "LotusInputMethod";
     repo = "fcitx5-lotus";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-ZcYekuV8+PjO7vKRSN0RSg3/zc4bFsC2x1+1rnqrc3k=";
+    hash = "sha256-7+a9Z9/a9Ywia1UAHwZpghh8PYhI3Tu8G8+3XnxYGeg=";
   };
 
   passthru = {
