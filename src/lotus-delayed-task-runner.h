@@ -14,6 +14,7 @@
 
 #include <chrono>
 #include <condition_variable>
+#include <cstdint>
 #include <functional>
 #include <mutex>
 #include <thread>
@@ -47,6 +48,15 @@ namespace fcitx {
         void runAfter(int delayMs, std::function<void()> task);
 
         /**
+         * @brief Queues a task with a priority and optional coalescing key.
+         * @param delayMs Delay in milliseconds; a negative value runs as soon as possible.
+         * @param task Task to run; an empty task is ignored.
+         * @param priority Lower values run first when due times tie.
+         * @param coalesceKey Non-zero replaces an already queued task with the same key.
+         */
+        void runAfter(int delayMs, std::function<void()> task, int priority, std::uint64_t coalesceKey = 0);
+
+        /**
          * @brief Drops queued tasks and joins the worker.
          */
         void cancelPendingTasks();
@@ -55,6 +65,9 @@ namespace fcitx {
         struct DelayedTask {
             std::chrono::steady_clock::time_point due;
             uint64_t                              generation;
+            uint64_t                              sequence;
+            int                                   priority;
+            std::uint64_t                         coalesceKey;
             std::function<void()>                 task;
         };
 
@@ -65,6 +78,7 @@ namespace fcitx {
         std::condition_variable  workerCv_;
         std::vector<DelayedTask> delayedTasks_;
         uint64_t                 taskGeneration_ = 0;
+        uint64_t                 nextSequence_   = 0;
         bool                     workerStop_     = false;
     };
 
