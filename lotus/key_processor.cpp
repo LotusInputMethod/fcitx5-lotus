@@ -555,6 +555,24 @@ namespace lotus {
         return false;
     }
 
+    namespace {
+        bool hasInvalidOoCoda(std::u32string_view vnSeq, bool isComplete) {
+            for (std::size_t i = 0; i + 1 < vnSeq.size(); ++i) {
+                if (utils::addToneToChar(vnSeq[i], Tone::None) == U'o' && utils::addToneToChar(vnSeq[i + 1], Tone::None) == U'o') {
+                    const std::u32string_view coda = vnSeq.substr(i + 2U);
+                    if (coda.empty()) {
+                        return isComplete;
+                    }
+                    if (isComplete) {
+                        return coda != U"c" && coda != U"ng";
+                    }
+                    return coda != U"c" && coda != U"n" && coda != U"ng";
+                }
+            }
+            return false;
+        }
+    } // namespace
+
     bool KeyProcessor::mustFallbackToEnglish() const {
         if (!options_.autoNonVnRestore) {
             return false;
@@ -572,6 +590,9 @@ namespace lotus {
         }
         if (options_.spellCheckWithDicts) {
             return dictionary_ == nullptr || !dictionary_->hasWord(vnSeq);
+        }
+        if (hasInvalidOoCoda(vnSeq, true)) {
+            return true;
         }
         return !engine_.isValid(true);
     }
@@ -604,6 +625,9 @@ namespace lotus {
         // mustFallbackToEnglish.
         if (options_.spellCheckWithDicts && dictionary_ != nullptr && dictionary_->hasWordOrPrefix(vnSeq)) {
             return false;
+        }
+        if (hasInvalidOoCoda(vnSeq, false)) {
+            return true;
         }
         return !engine_.isValid(false);
     }
