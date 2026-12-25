@@ -1,8 +1,5 @@
-fcitx5-lotus (7.1.2-1) unstable; urgency=medium
+fcitx5-lotus (7.2.0-1) unstable; urgency=medium
 
-  * Remove charset "Unicode tổ hợp"
-  * Restore doubled Telex tone keys in English words
-  * Restrict oo vowel cluster to c/ng codas
-  * Fix delay surrounding text report in some app
+  * Add option to restore doubled tone keys in English words
 
- -- Nguyen Hoang Ky <nhktmdzhg@gmail.com>  Wed, 23 Dec 2026 23:10:00 +0700
+ -- Nguyen Hoang Ky <nhktmdzhg@gmail.com>  Fri, 25 Dec 2026 20:23:00 +0700

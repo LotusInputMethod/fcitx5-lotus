@@ -1316,7 +1316,7 @@ QStringList SettingsBackend::sectionConfigKeys(const QString& sectionId) const {
         return {QStringLiteral("PreferVirtualKeyboard")};
     }
     if (sectionId == QLatin1String("spelling")) {
-        return {QStringLiteral("SpellCheck"), QStringLiteral("AutoNonVnRestore"), QStringLiteral("DdFreeStyle")};
+        return {QStringLiteral("SpellCheck"), QStringLiteral("AutoNonVnRestore"), QStringLiteral("DdFreeStyle"), QStringLiteral("RestoreDoubledToneKeys")};
     }
     if (sectionId == QLatin1String("tone_punctuation")) {
         return {
@@ -1595,6 +1595,7 @@ QVariantList SettingsBackend::getSectionResetChanges(const QString& sectionId) c
         {QStringLiteral("PreferVirtualKeyboard"), "System Keyboard Injection"},
         {QStringLiteral("SpellCheck"), "Spell Check"},
         {QStringLiteral("AutoNonVnRestore"), "Auto Restore"},
+        {QStringLiteral("RestoreDoubledToneKeys"), "Restore Doubled Tone Keys"},
         {QStringLiteral("DdFreeStyle"), "Free dd to đ"},
         {QStringLiteral("ModernStyle"), "Modern Tone Style"},
         {QStringLiteral("FreeMarking"), "Free Tone Marking"},

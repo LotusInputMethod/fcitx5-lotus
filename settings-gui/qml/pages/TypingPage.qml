@@ -62,6 +62,18 @@ SettingsPage {
                 }
 
                 SettingRow {
+                    title: Backend.optionTitle("RestoreDoubledToneKeys")
+                    tooltipText: I18n.tr("Restore doubled Telex tone keys when committing an invalid English word with Space (e.g: p + a + s + s -> \"pass\" instead of \"pas\").")
+                    showSeparator: true
+
+                    DToggle {
+                        hideText: true
+                        checked: root.boolVal("RestoreDoubledToneKeys", Boolean(Backend.optionDefault("RestoreDoubledToneKeys")))
+                        onToggled: val => Backend.setValue("RestoreDoubledToneKeys", val)
+                    }
+                }
+
+                SettingRow {
                     title: Backend.optionTitle("DdFreeStyle")
                     tooltipText: I18n.tr("Allow dd to produce đ when Auto Restore Invalid Words is enabled.")
 

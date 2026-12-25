@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 22:31+0700\n"
+"POT-Creation-Date: 2026-12-25 19:49+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -37,7 +37,7 @@ msgstr ""
 msgid "%1 words (+%2 / -%3)"
 msgstr ""
 
-#: src/lotus-config.h:180 src/lotus-config.h:181 src/lotus-config.h:182
+#: src/lotus-config.h:182 src/lotus-config.h:183 src/lotus-config.h:184
 msgid "(ms, 0 = default)"
 msgstr ""
 
@@ -94,19 +94,19 @@ msgstr ""
 msgid "All Files (*)"
 msgstr ""
 
-#: src/lotus-config.h:234
+#: src/lotus-config.h:237
 msgid "Allow Macro in Off Mode"
 msgstr ""
 
-#: src/lotus-config.h:212
+#: src/lotus-config.h:215
 msgid "Allow Type With More Freedom"
 msgstr ""
 
-#: src/lotus-config.h:213
+#: src/lotus-config.h:216
 msgid "Allow dd To Produce đ When Auto Restore Invalid Words Is On"
 msgstr ""
 
-#: settings-gui/qml/pages/TypingPage.qml:66
+#: settings-gui/qml/pages/TypingPage.qml:78
 msgid "Allow dd to produce đ when Auto Restore Invalid Words is enabled."
 msgstr ""
 
@@ -116,26 +116,26 @@ msgid ""
 "When disabled, macros are only available in active typing modes."
 msgstr ""
 
-#: src/lotus-config.h:56
+#: src/lotus-config.h:58
 msgid "Alt"
 msgstr ""
 
-#: src/lotus-config.h:179
+#: src/lotus-config.h:181
 msgid "App"
 msgstr ""
 
-#: src/lotus-config.h:198
+#: src/lotus-config.h:200
 msgid "App Rules"
 msgstr ""
 
-#: src/lotus-engine.cpp:1090
+#: src/lotus-engine.cpp:1102
 msgid "App: "
 msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1191
 #: settings-gui/cpp/settings_backend.cpp:1378
 #: settings-gui/cpp/settings_backend.cpp:1542
-#: settings-gui/cpp/settings_backend.cpp:2282
+#: settings-gui/cpp/settings_backend.cpp:2283
 msgid "Application Rules"
 msgstr ""
 
@@ -157,19 +157,19 @@ msgstr ""
 msgid "Apply Preset?"
 msgstr ""
 
-#: src/lotus-config.h:67
+#: src/lotus-config.h:69
 msgid "Auto"
 msgstr ""
 
-#: src/lotus-engine.cpp:214 src/lotus-engine.cpp:381
+#: src/lotus-engine.cpp:211 src/lotus-engine.cpp:377
 msgid "Auto Non-VN Restore"
 msgstr ""
 
-#: src/lotus-config.h:210 src/lotus-engine.cpp:214
+#: src/lotus-config.h:212 src/lotus-engine.cpp:211
 msgid "Auto Restore Invalid Words"
 msgstr ""
 
-#: src/lotus-config.h:207
+#: src/lotus-config.h:209
 msgid "Auto capitalize after sentence-ending punctuation (. ! ? Enter)"
 msgstr ""
 
@@ -195,7 +195,7 @@ msgstr ""
 msgid "Backend"
 msgstr ""
 
-#: src/lotus-config.h:181
+#: src/lotus-config.h:183
 msgid "Backspace Interval"
 msgstr ""
 
@@ -203,11 +203,11 @@ msgstr ""
 msgid "Backup"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2167
+#: settings-gui/cpp/settings_backend.cpp:2168
 msgid "Backup exported"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2338
+#: settings-gui/cpp/settings_backend.cpp:2339
 msgid "Backup restored"
 msgstr ""
 
@@ -254,16 +254,16 @@ msgid ""
 "format first."
 msgstr ""
 
-#: src/lotus-config.h:204 src/lotus-engine.cpp:212 src/lotus-engine.cpp:380
+#: src/lotus-config.h:206 src/lotus-engine.cpp:209 src/lotus-engine.cpp:376
 msgid "Capitalize Macro"
 msgstr ""
 
-#: settings-gui/qml/pages/TypingPage.qml:122
+#: settings-gui/qml/pages/TypingPage.qml:134
 msgid ""
 "Capitalize the next word after sentence-ending punctuation (. ! ? Enter)."
 msgstr ""
 
-#: src/lotus-engine.cpp:183
+#: src/lotus-engine.cpp:180
 msgid "Charset"
 msgstr ""
 
@@ -275,7 +275,7 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-#: src/lotus-config.h:180
+#: src/lotus-config.h:182
 msgid "Commit Interval"
 msgstr ""
 
@@ -295,7 +295,7 @@ msgstr ""
 msgid "Contributors"
 msgstr ""
 
-#: src/lotus-config.h:56
+#: src/lotus-config.h:58
 msgid "Ctrl"
 msgstr ""
 
@@ -304,14 +304,14 @@ msgid "Custom"
 msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1384
-#: settings-gui/cpp/settings_backend.cpp:2320 src/lotus-config.h:216
-#: src/lotus-engine.cpp:216 src/lotus-engine.cpp:382
+#: settings-gui/cpp/settings_backend.cpp:2321 src/lotus-config.h:219
+#: src/lotus-engine.cpp:213 src/lotus-engine.cpp:378
 msgid "Custom Dictionary"
 msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1231
-#: settings-gui/cpp/settings_backend.cpp:2296 src/lotus-config.h:177
-#: src/lotus-config.h:217 src/lotus-config.h:243
+#: settings-gui/cpp/settings_backend.cpp:2297 src/lotus-config.h:179
+#: src/lotus-config.h:220 src/lotus-config.h:246
 msgid "Custom Keymap"
 msgstr ""
 
@@ -331,15 +331,15 @@ msgstr ""
 msgid "Custom key-to-action mappings"
 msgstr ""
 
-#: src/lotus-config.h:197
+#: src/lotus-config.h:199
 msgid "Cycle Mode Hotkey"
 msgstr ""
 
-#: src/lotus-config.h:67
+#: src/lotus-config.h:69
 msgid "Dark"
 msgstr ""
 
-#: src/lotus-config.h:240
+#: src/lotus-config.h:243
 msgid "Date Format ($DATE in macro)"
 msgstr ""
 
@@ -347,7 +347,7 @@ msgstr ""
 msgid "Debug Log (*.log *.txt)"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2371
+#: settings-gui/cpp/settings_backend.cpp:2372
 msgid "Debug info exported"
 msgstr ""
 
@@ -359,15 +359,15 @@ msgstr ""
 msgid "Default"
 msgstr ""
 
-#: src/lotus-config.h:236
+#: src/lotus-config.h:239
 msgid "Default Backspace Interval"
 msgstr ""
 
-#: src/lotus-config.h:235
+#: src/lotus-config.h:238
 msgid "Default Commit Interval"
 msgstr ""
 
-#: src/lotus-config.h:237
+#: src/lotus-config.h:240
 msgid "Default Post Delay"
 msgstr ""
 
@@ -375,7 +375,7 @@ msgstr ""
 msgid "Default Timing"
 msgstr ""
 
-#: src/lotus-mode-menu.cpp:52
+#: src/lotus-mode-menu.cpp:54
 msgid "Default Typing"
 msgstr ""
 
@@ -399,8 +399,8 @@ msgstr ""
 msgid "Disable"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1462 src/lotus-config.h:37
-#: src/lotus-config.h:44 src/lotus-config.h:56
+#: settings-gui/cpp/settings_backend.cpp:1462 src/lotus-config.h:39
+#: src/lotus-config.h:46 src/lotus-config.h:58
 msgid "Disabled"
 msgstr ""
 
@@ -412,11 +412,11 @@ msgstr ""
 msgid "Dismiss"
 msgstr ""
 
-#: src/lotus-config.h:209
+#: src/lotus-config.h:211
 msgid "Double Hyphen to Em-Dash (--)"
 msgstr ""
 
-#: src/lotus-config.h:208
+#: src/lotus-config.h:210
 msgid "Double Space to Period"
 msgstr ""
 
@@ -438,7 +438,7 @@ msgstr ""
 msgid "Edit Macro"
 msgstr ""
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Emoji Picker"
 msgstr ""
 
@@ -454,15 +454,15 @@ msgstr ""
 msgid "Empty (0 words)"
 msgstr ""
 
-#: src/lotus-config.h:203
+#: src/lotus-config.h:205
 msgid "Enable Macro"
 msgstr ""
 
-#: src/lotus-config.h:203
+#: src/lotus-config.h:205
 msgid "Enable Spell Check Using Dictionary"
 msgstr ""
 
-#: src/lotus-config.h:77
+#: src/lotus-config.h:79
 msgid "English"
 msgstr ""
 
@@ -482,7 +482,7 @@ msgstr ""
 msgid "Escape to cancel · Backspace to disable"
 msgstr ""
 
-#: src/lotus-config.h:37 src/lotus-config.h:44
+#: src/lotus-config.h:39 src/lotus-config.h:46
 msgid "Everywhere"
 msgstr ""
 
@@ -511,7 +511,7 @@ msgstr ""
 msgid "Export failed"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2143
+#: settings-gui/cpp/settings_backend.cpp:2144
 msgid "Export failed: cannot read custom dictionary."
 msgstr ""
 
@@ -524,26 +524,26 @@ msgstr ""
 msgid "Export…"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2163
+#: settings-gui/cpp/settings_backend.cpp:2164
 msgid "Failed to export backup."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2345
 #: settings-gui/cpp/settings_backend.cpp:2346
-#: settings-gui/cpp/settings_backend.cpp:2371
+#: settings-gui/cpp/settings_backend.cpp:2347
+#: settings-gui/cpp/settings_backend.cpp:2372
 msgid "Failed to export debug info"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2187
-#: settings-gui/cpp/settings_backend.cpp:2243
+#: settings-gui/cpp/settings_backend.cpp:2188
+#: settings-gui/cpp/settings_backend.cpp:2244
 msgid "Failed to read backup: %1"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1639
+#: settings-gui/cpp/settings_backend.cpp:1640
 msgid "Failed to reset custom dictionary. Please check if Fcitx5 is running."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2332
+#: settings-gui/cpp/settings_backend.cpp:2333
 msgid "Failed to restore: %1"
 msgstr ""
 
@@ -570,7 +570,7 @@ msgid "Failed to save Macros. Saved: %1"
 msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1155
-#: settings-gui/cpp/settings_backend.cpp:2262
+#: settings-gui/cpp/settings_backend.cpp:2263
 msgid "Failed to save settings. Please check if Fcitx5 is running."
 msgstr ""
 
@@ -578,8 +578,8 @@ msgstr ""
 msgid "Fcitx5 Lotus Settings"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2103
-#: settings-gui/cpp/settings_backend.cpp:2119
+#: settings-gui/cpp/settings_backend.cpp:2104
+#: settings-gui/cpp/settings_backend.cpp:2120
 msgid "Fcitx5 is not running. Cannot export settings."
 msgstr ""
 
@@ -603,7 +603,7 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2275
+#: settings-gui/cpp/settings_backend.cpp:2276
 msgid "General & Typing"
 msgstr ""
 
@@ -619,7 +619,7 @@ msgstr ""
 msgid "Hide password"
 msgstr ""
 
-#: src/lotus-config.h:244
+#: src/lotus-config.h:247
 msgid "Icon Color"
 msgstr ""
 
@@ -643,7 +643,7 @@ msgstr ""
 msgid "Input"
 msgstr ""
 
-#: src/lotus-config.h:194
+#: src/lotus-config.h:196
 msgid "Input Method"
 msgstr ""
 
@@ -659,7 +659,7 @@ msgstr ""
 msgid "Insert $TIME dynamic placeholder"
 msgstr ""
 
-#: settings-gui/qml/pages/TypingPage.qml:134
+#: settings-gui/qml/pages/TypingPage.qml:146
 msgid "Insert a period followed by a space when pressing Space twice."
 msgstr ""
 
@@ -667,14 +667,14 @@ msgstr ""
 msgid "Interface"
 msgstr ""
 
-#: src/lotus-config.h:219
+#: src/lotus-config.h:222
 msgid "Interface Language"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2181
-#: settings-gui/cpp/settings_backend.cpp:2194
-#: settings-gui/cpp/settings_backend.cpp:2237
-#: settings-gui/cpp/settings_backend.cpp:2250
+#: settings-gui/cpp/settings_backend.cpp:2182
+#: settings-gui/cpp/settings_backend.cpp:2195
+#: settings-gui/cpp/settings_backend.cpp:2238
+#: settings-gui/cpp/settings_backend.cpp:2251
 msgid "Invalid backup file"
 msgstr ""
 
@@ -683,7 +683,7 @@ msgstr ""
 msgid "JSON Backup (*.json)"
 msgstr ""
 
-#: src/lotus-config.h:169
+#: src/lotus-config.h:171
 msgid "Key"
 msgstr ""
 
@@ -707,7 +707,7 @@ msgstr ""
 msgid "Licenses"
 msgstr ""
 
-#: src/lotus-config.h:67
+#: src/lotus-config.h:69
 msgid "Light"
 msgstr ""
 
@@ -719,7 +719,7 @@ msgstr ""
 msgid "Lotus"
 msgstr ""
 
-#: src/lotus-engine.cpp:1183
+#: src/lotus-engine.cpp:1195
 msgid "Lotus - Off"
 msgstr ""
 
@@ -736,12 +736,12 @@ msgid ""
 "modes and input methods."
 msgstr ""
 
-#: src/lotus-notify.cpp:88
+#: src/lotus-notify.cpp:90
 msgid "Lotus: the uinput server is not running"
 msgstr ""
 
-#: src/lotus-config.h:173 src/lotus-config.h:242 src/lotus-engine.cpp:211
-#: src/lotus-engine.cpp:379
+#: src/lotus-config.h:175 src/lotus-config.h:245 src/lotus-engine.cpp:208
+#: src/lotus-engine.cpp:375
 msgid "Macro"
 msgstr ""
 
@@ -759,7 +759,7 @@ msgstr ""
 
 #: settings-gui/cpp/settings_backend.cpp:1211
 #: settings-gui/cpp/settings_backend.cpp:1382
-#: settings-gui/cpp/settings_backend.cpp:2289
+#: settings-gui/cpp/settings_backend.cpp:2290
 msgid "Macros"
 msgstr ""
 
@@ -779,7 +779,7 @@ msgstr ""
 msgid "Minimize"
 msgstr ""
 
-#: src/lotus-config.h:179 src/lotus-config.h:193
+#: src/lotus-config.h:181 src/lotus-config.h:195
 msgid "Mode"
 msgstr ""
 
@@ -787,7 +787,7 @@ msgstr ""
 msgid "Mode Menu"
 msgstr ""
 
-#: src/lotus-config.h:196
+#: src/lotus-config.h:198
 msgid "Mode Menu Hotkey"
 msgstr ""
 
@@ -795,7 +795,7 @@ msgstr ""
 msgid "Mode Menu Switching"
 msgstr ""
 
-#: src/lotus-config.h:238
+#: src/lotus-config.h:241
 msgid "Mode Order"
 msgstr ""
 
@@ -803,7 +803,7 @@ msgstr ""
 msgid "Modern Vietnamese Input Method for Linux"
 msgstr ""
 
-#: src/lotus-config.h:206
+#: src/lotus-config.h:208
 msgid "Modifier to Skip Macro for Next Word"
 msgstr ""
 
@@ -835,15 +835,15 @@ msgstr ""
 msgid "No Matching Words"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2109
+#: settings-gui/cpp/settings_backend.cpp:2110
 msgid "No custom dictionary file to export."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2229
+#: settings-gui/cpp/settings_backend.cpp:2230
 msgid "No matching components found in backup"
 msgstr ""
 
-#: src/lotus-config.h:37 src/lotus-config.h:44
+#: src/lotus-config.h:39 src/lotus-config.h:46
 msgid "Non-Start"
 msgstr ""
 
@@ -864,7 +864,7 @@ msgstr ""
 msgid "None (0 rules)"
 msgstr ""
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "OFF"
 msgstr ""
 
@@ -880,7 +880,7 @@ msgstr ""
 msgid "Order"
 msgstr ""
 
-#: src/lotus-config.h:195
+#: src/lotus-config.h:197
 msgid "Output Charset"
 msgstr ""
 
@@ -888,7 +888,7 @@ msgstr ""
 msgid "Overwrite selected components: %1?"
 msgstr ""
 
-#: src/lotus-state.cpp:241
+#: src/lotus-state.cpp:275
 msgid "Page "
 msgstr ""
 
@@ -896,15 +896,15 @@ msgstr ""
 msgid "Per-application input modes and timing overrides"
 msgstr ""
 
-#: settings-gui/qml/pages/TypingPage.qml:98
+#: settings-gui/qml/pages/TypingPage.qml:110
 msgid "Place tone marks on newer vowel positions (oà, uý instead of òa, úy)."
 msgstr ""
 
-#: src/lotus-config.h:182
+#: src/lotus-config.h:184
 msgid "Post Delay"
 msgstr ""
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Preedit"
 msgstr ""
 
@@ -916,7 +916,7 @@ msgid ""
 "available the uinput service is used anyway."
 msgstr ""
 
-#: src/lotus-config.h:218
+#: src/lotus-config.h:221
 msgid "Prefer system keyboard injection when available"
 msgstr ""
 
@@ -988,8 +988,18 @@ msgstr ""
 msgid "Restore Defaults — {}"
 msgstr ""
 
+#: src/lotus-config.h:213
+msgid "Restore Doubled Tone Keys in English Words"
+msgstr ""
+
 #: settings-gui/qml/components/SectionResetDialog.qml:23
 msgid "Restore all modified settings to their factory defaults?"
+msgstr ""
+
+#: settings-gui/qml/pages/TypingPage.qml:66
+msgid ""
+"Restore doubled Telex tone keys when committing an invalid English word with "
+"Space (e.g: p + a + s + s -> \"pass\" instead of \"pas\")."
 msgstr ""
 
 #: settings-gui/qml/components/SectionHeader.qml:67
@@ -1000,7 +1010,7 @@ msgstr ""
 msgid "Restore selected components from a JSON backup file"
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:1662
+#: settings-gui/cpp/settings_backend.cpp:1663
 msgid "Restored defaults for %1"
 msgstr ""
 
@@ -1012,7 +1022,7 @@ msgstr ""
 msgid "Rule already exists"
 msgstr ""
 
-#: src/lotus-config.h:185
+#: src/lotus-config.h:187
 msgid "Rules"
 msgstr ""
 
@@ -1049,7 +1059,7 @@ msgstr ""
 msgid "Search..."
 msgstr ""
 
-#: settings-gui/cpp/settings_backend.cpp:2097
+#: settings-gui/cpp/settings_backend.cpp:2098
 msgid "Select at least one component to export"
 msgstr ""
 
@@ -1057,7 +1067,7 @@ msgstr ""
 msgid "Select at least one component to import"
 msgstr ""
 
-#: src/lotus-engine.cpp:220
+#: src/lotus-engine.cpp:217
 msgid "Settings"
 msgstr ""
 
@@ -1065,35 +1075,35 @@ msgstr ""
 msgid "Settings saved"
 msgstr ""
 
-#: src/lotus-config.h:56
+#: src/lotus-config.h:58
 msgid "Shift"
 msgstr ""
 
-#: src/lotus-config.h:233
+#: src/lotus-config.h:236
 msgid "Shortcut for Default Typing"
 msgstr ""
 
-#: src/lotus-config.h:231
+#: src/lotus-config.h:234
 msgid "Shortcut for Emoji Picker"
 msgstr ""
 
-#: src/lotus-config.h:232
+#: src/lotus-config.h:235
 msgid "Shortcut for OFF"
 msgstr ""
 
-#: src/lotus-config.h:229
+#: src/lotus-config.h:232
 msgid "Shortcut for Preedit"
 msgstr ""
 
-#: src/lotus-config.h:227
+#: src/lotus-config.h:230
 msgid "Shortcut for Surrounding Text"
 msgstr ""
 
-#: src/lotus-config.h:223
+#: src/lotus-config.h:226
 msgid "Shortcut for Uinput (Smooth)"
 msgstr ""
 
-#: src/lotus-config.h:225
+#: src/lotus-config.h:228
 msgid "Shortcut for Uinput (Super Smooth)"
 msgstr ""
 
@@ -1101,11 +1111,11 @@ msgstr ""
 msgid "Shortcuts"
 msgstr ""
 
-#: src/lotus-config.h:232
+#: src/lotus-config.h:235
 msgid "Show Default Typing"
 msgstr ""
 
-#: src/lotus-config.h:230
+#: src/lotus-config.h:233
 msgid "Show Emoji Picker"
 msgstr ""
 
@@ -1113,23 +1123,23 @@ msgstr ""
 msgid "Show More (%1)"
 msgstr ""
 
-#: src/lotus-config.h:231
+#: src/lotus-config.h:234
 msgid "Show OFF"
 msgstr ""
 
-#: src/lotus-config.h:228
+#: src/lotus-config.h:231
 msgid "Show Preedit"
 msgstr ""
 
-#: src/lotus-config.h:226
+#: src/lotus-config.h:229
 msgid "Show Surrounding Text"
 msgstr ""
 
-#: src/lotus-config.h:222
+#: src/lotus-config.h:225
 msgid "Show Uinput (Smooth)"
 msgstr ""
 
-#: src/lotus-config.h:224
+#: src/lotus-config.h:227
 msgid "Show Uinput (Super Smooth)"
 msgstr ""
 
@@ -1137,7 +1147,7 @@ msgstr ""
 msgid "Show password"
 msgstr ""
 
-#: src/lotus-engine.cpp:210 src/lotus-engine.cpp:378
+#: src/lotus-engine.cpp:207 src/lotus-engine.cpp:374
 msgid "Spell Check"
 msgstr ""
 
@@ -1145,7 +1155,7 @@ msgstr ""
 msgid "Spelling"
 msgstr ""
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Surrounding Text"
 msgstr ""
 
@@ -1157,7 +1167,7 @@ msgstr ""
 msgid "This operation will replace all existing keys with %1. Are you sure?"
 msgstr ""
 
-#: src/lotus-config.h:239
+#: src/lotus-config.h:242
 msgid "Time Format ($TIME in macro)"
 msgstr ""
 
@@ -1173,7 +1183,7 @@ msgstr ""
 msgid "Total words"
 msgstr ""
 
-#: settings-gui/qml/pages/TypingPage.qml:146
+#: settings-gui/qml/pages/TypingPage.qml:158
 msgid "Transform -- into an em-dash (—)."
 msgstr ""
 
@@ -1189,15 +1199,15 @@ msgstr ""
 msgid "Trigger Key"
 msgstr ""
 
-#: src/lotus-engine.cpp:1073
+#: src/lotus-engine.cpp:1085
 msgid "Type"
 msgstr ""
 
-#: src/lotus-config.h:200
+#: src/lotus-config.h:202
 msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 msgstr ""
 
-#: src/lotus-config.h:199
+#: src/lotus-config.h:201
 msgid "Type w to Produce ư"
 msgstr ""
 
@@ -1205,15 +1215,15 @@ msgstr ""
 msgid "Typing"
 msgstr ""
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Uinput (Smooth)"
 msgstr ""
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Uinput (Super Smooth)"
 msgstr ""
 
-#: src/lotus-notify.cpp:84
+#: src/lotus-notify.cpp:86
 msgid ""
 "Uinput modes need the Lotus uinput server. Enable the server service for "
 "your distribution and init system."
@@ -1223,7 +1233,7 @@ msgstr ""
 msgid "Unsaved Changes"
 msgstr ""
 
-#: src/lotus-config.h:214
+#: src/lotus-config.h:217
 msgid "Use Lotus Status Icons"
 msgstr ""
 
@@ -1231,15 +1241,15 @@ msgstr ""
 msgid "Use custom key-to-action bindings when Input Method is Custom"
 msgstr ""
 
-#: src/lotus-config.h:211
+#: src/lotus-config.h:214
 msgid "Use oà, uý (Instead Of òa, úy)"
 msgstr ""
 
-#: src/lotus-config.h:169
+#: src/lotus-config.h:171
 msgid "Value"
 msgstr ""
 
-#: src/lotus-config.h:77
+#: src/lotus-config.h:79
 msgid "Vietnamese"
 msgstr ""
 
@@ -1270,7 +1280,7 @@ msgid ""
 "in list."
 msgstr ""
 
-#: settings-gui/qml/pages/TypingPage.qml:110
+#: settings-gui/qml/pages/TypingPage.qml:122
 msgid "You can type tone marks at the end of the word or anywhere inside."
 msgstr ""
 

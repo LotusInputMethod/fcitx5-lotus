@@ -93,18 +93,19 @@ namespace fcitx {
         if (!lotusEngine_)
             return;
         lotus::Options option = {
-            .autoNonVnRestore    = *engine_.config().autoNonVnRestore,
-            .ddFreeStyle         = *engine_.config().ddFreeStyle,
-            .macroEnabled        = *engine_.config().enableMacro,
-            .autoCapitalizeMacro = *engine_.config().capitalizeMacro,
-            .spellCheckWithDicts = *engine_.config().spellCheck,
-            .modernStyle         = *engine_.config().modernStyle,
-            .freeMarking         = *engine_.config().freeMarking,
-            .outputCharset       = *engine_.config().outputCharset,
-            .w2u                 = *engine_.config().w2u,
-            .bracketTransform    = *engine_.config().bracketTransform,
-            .timeFormat          = *engine_.config().timeFormat,
-            .dateFormat          = *engine_.config().dateFormat,
+            .autoNonVnRestore       = *engine_.config().autoNonVnRestore,
+            .restoreDoubledToneKeys = *engine_.config().restoreDoubledToneKeys,
+            .ddFreeStyle            = *engine_.config().ddFreeStyle,
+            .macroEnabled           = *engine_.config().enableMacro,
+            .autoCapitalizeMacro    = *engine_.config().capitalizeMacro,
+            .spellCheckWithDicts    = *engine_.config().spellCheck,
+            .modernStyle            = *engine_.config().modernStyle,
+            .freeMarking            = *engine_.config().freeMarking,
+            .outputCharset          = *engine_.config().outputCharset,
+            .w2u                    = *engine_.config().w2u,
+            .bracketTransform       = *engine_.config().bracketTransform,
+            .timeFormat             = *engine_.config().timeFormat,
+            .dateFormat             = *engine_.config().dateFormat,
         };
 
         lotusEngine_->setOptions(option);
