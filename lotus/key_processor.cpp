@@ -242,7 +242,7 @@ namespace lotus {
             // A repeated tone key can leave only ASCII on screen, even though
             // the raw sequence still contains both letters. Restore only a
             // single lost ASCII tone key at Space on an invalid word.
-            if (keyVal == kFcitxSpace && options_.autoNonVnRestore && !oldText.empty() &&
+            if (options_.restoreDoubledToneKeys && keyVal == kFcitxSpace && options_.autoNonVnRestore && !oldText.empty() &&
                 std::ranges::all_of(oldText,
                                     [](char32_t ch) {
                                         const char32_t lower = case_map::toLower(ch);

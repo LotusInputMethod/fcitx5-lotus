@@ -314,7 +314,8 @@ namespace {
         const std::array<std::string_view, 6> words = {"pass", "office", "messenger", "coffee", "class", "google"};
         for (const bool spellCheckWithDicts : {false, true}) {
             for (const auto keys : words) {
-                auto engine = newTestEngine({"chào"}, spellCheckWithDicts);
+                auto engine                             = newTestEngine({"chào"}, spellCheckWithDicts);
+                engine.options().restoreDoubledToneKeys = true;
                 typeKeys(engine, keys);
                 checkBool("Space commits the word", engine.processKey(lotus::kFcitxSpace, {}), true);
                 checkU32("restore preserves all keys plus Space", engine.takeCommit(), lotus::utf8::decode(keys) + U" ");
@@ -326,6 +327,12 @@ namespace {
             checkBool("Space commits a valid Vietnamese word", vietnamese.processKey(lotus::kFcitxSpace, {}), true);
             checkU32("valid Vietnamese composition remains intact", vietnamese.takeCommit(), U"chào ");
         }
+
+        auto disabled = newTestEngine({"chào"}, false);
+        checkBool("restoreDoubledToneKeys defaults to false", disabled.options().restoreDoubledToneKeys, false);
+        typeKeys(disabled, "pass");
+        checkBool("Space commits the word with restore disabled", disabled.processKey(lotus::kFcitxSpace, {}), true);
+        checkU32("doubled tone restore is opt-in", disabled.takeCommit(), U"pas ");
     }
 
     // TestDDFreeStyle.

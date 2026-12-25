@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: fcitx5-lotus\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 22:31+0700\n"
-"PO-Revision-Date: 2026-12-05 22:41+0700\n"
+"POT-Creation-Date: 2026-12-25 19:49+0700\n"
+"PO-Revision-Date: 2026-12-25 20:02+0700\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: vi\n"
@@ -38,7 +38,7 @@ msgstr "%1 từ"
 msgid "%1 words (+%2 / -%3)"
 msgstr "%1 từ (+%2 / -%3)"
 
-#: src/lotus-config.h:180 src/lotus-config.h:181 src/lotus-config.h:182
+#: src/lotus-config.h:182 src/lotus-config.h:183 src/lotus-config.h:184
 msgid "(ms, 0 = default)"
 msgstr "(ms, 0 = mặc định)"
 
@@ -95,19 +95,19 @@ msgstr "Thêm từ"
 msgid "All Files (*)"
 msgstr "Tất cả tệp (*)"
 
-#: src/lotus-config.h:234
+#: src/lotus-config.h:237
 msgid "Allow Macro in Off Mode"
 msgstr "Cho phép gõ tắt trong chế độ \"Tắt\""
 
-#: src/lotus-config.h:212
+#: src/lotus-config.h:215
 msgid "Allow Type With More Freedom"
 msgstr "Cho phép gõ dấu tự do"
 
-#: src/lotus-config.h:213
+#: src/lotus-config.h:216
 msgid "Allow dd To Produce đ When Auto Restore Invalid Words Is On"
 msgstr "Cho phép gõ dd thành đ khi bật Tự động khôi phục với từ sai"
 
-#: settings-gui/qml/pages/TypingPage.qml:66
+#: settings-gui/qml/pages/TypingPage.qml:78
 msgid "Allow dd to produce đ when Auto Restore Invalid Words is enabled."
 msgstr "Cho phép gõ dd thành đ khi bật Tự động khôi phục với từ sai."
 
@@ -119,26 +119,26 @@ msgstr ""
 "Cho phép gõ tắt hoạt động khi chế độ gõ đang là \"Tắt\"\n"
 "Khi vô hiệu hoá, gõ tắt chỉ khả dụng trong các chế độ gõ được kích hoạt."
 
-#: src/lotus-config.h:56
+#: src/lotus-config.h:58
 msgid "Alt"
 msgstr "Alt"
 
-#: src/lotus-config.h:179
+#: src/lotus-config.h:181
 msgid "App"
 msgstr "App"
 
-#: src/lotus-config.h:198
+#: src/lotus-config.h:200
 msgid "App Rules"
 msgstr "Quy tắc ứng dụng"
 
-#: src/lotus-engine.cpp:1090
+#: src/lotus-engine.cpp:1102
 msgid "App: "
 msgstr "App: "
 
 #: settings-gui/cpp/settings_backend.cpp:1191
 #: settings-gui/cpp/settings_backend.cpp:1378
 #: settings-gui/cpp/settings_backend.cpp:1542
-#: settings-gui/cpp/settings_backend.cpp:2282
+#: settings-gui/cpp/settings_backend.cpp:2283
 msgid "Application Rules"
 msgstr "Quy tắc ứng dụng"
 
@@ -160,19 +160,19 @@ msgstr "Áp dụng & Đóng"
 msgid "Apply Preset?"
 msgstr "Áp dụng cài đặt sẵn?"
 
-#: src/lotus-config.h:67
+#: src/lotus-config.h:69
 msgid "Auto"
 msgstr "Tự động"
 
-#: src/lotus-engine.cpp:214 src/lotus-engine.cpp:381
+#: src/lotus-engine.cpp:211 src/lotus-engine.cpp:377
 msgid "Auto Non-VN Restore"
 msgstr "Tự động khôi phục với từ không phải tiếng Việt"
 
-#: src/lotus-config.h:210 src/lotus-engine.cpp:214
+#: src/lotus-config.h:212 src/lotus-engine.cpp:211
 msgid "Auto Restore Invalid Words"
 msgstr "Tự động khôi phục phím với từ sai"
 
-#: src/lotus-config.h:207
+#: src/lotus-config.h:209
 msgid "Auto capitalize after sentence-ending punctuation (. ! ? Enter)"
 msgstr "Tự động ghi hoa sau dấu câu (. ! ? Enter) (thử nghiệm)"
 
@@ -207,7 +207,7 @@ msgstr ""
 msgid "Backend"
 msgstr "Backend"
 
-#: src/lotus-config.h:181
+#: src/lotus-config.h:183
 msgid "Backspace Interval"
 msgstr "Khoảng cách giữa 2 dấu xoá"
 
@@ -215,11 +215,11 @@ msgstr "Khoảng cách giữa 2 dấu xoá"
 msgid "Backup"
 msgstr "Sao lưu"
 
-#: settings-gui/cpp/settings_backend.cpp:2167
+#: settings-gui/cpp/settings_backend.cpp:2168
 msgid "Backup exported"
 msgstr "Đã xuất sao lưu"
 
-#: settings-gui/cpp/settings_backend.cpp:2338
+#: settings-gui/cpp/settings_backend.cpp:2339
 msgid "Backup restored"
 msgstr "Đã khôi phục sao lưu"
 
@@ -267,16 +267,16 @@ msgid ""
 msgstr ""
 "Không thể lưu từ điển vì tải thất bại trước đó. Hãy sửa định dạng tệp trước."
 
-#: src/lotus-config.h:204 src/lotus-engine.cpp:212 src/lotus-engine.cpp:380
+#: src/lotus-config.h:206 src/lotus-engine.cpp:209 src/lotus-engine.cpp:376
 msgid "Capitalize Macro"
 msgstr "Gõ tắt chữ hoa"
 
-#: settings-gui/qml/pages/TypingPage.qml:122
+#: settings-gui/qml/pages/TypingPage.qml:134
 msgid ""
 "Capitalize the next word after sentence-ending punctuation (. ! ? Enter)."
 msgstr "Tự động viết hoa từ tiếp theo sau dấu kết thúc câu (. ! ? Enter)."
 
-#: src/lotus-engine.cpp:183
+#: src/lotus-engine.cpp:180
 msgid "Charset"
 msgstr "Bảng mã"
 
@@ -288,7 +288,7 @@ msgstr "Xoá"
 msgid "Close"
 msgstr "Đóng"
 
-#: src/lotus-config.h:180
+#: src/lotus-config.h:182
 msgid "Commit Interval"
 msgstr "Khoảng cách giữa 2 commit"
 
@@ -308,7 +308,7 @@ msgstr "Tuỳ chỉnh bộ gõ Fcitx5 Lotus"
 msgid "Contributors"
 msgstr "Những người đóng góp"
 
-#: src/lotus-config.h:56
+#: src/lotus-config.h:58
 msgid "Ctrl"
 msgstr "Ctrl"
 
@@ -317,14 +317,14 @@ msgid "Custom"
 msgstr "Tuỳ chỉnh"
 
 #: settings-gui/cpp/settings_backend.cpp:1384
-#: settings-gui/cpp/settings_backend.cpp:2320 src/lotus-config.h:216
-#: src/lotus-engine.cpp:216 src/lotus-engine.cpp:382
+#: settings-gui/cpp/settings_backend.cpp:2321 src/lotus-config.h:219
+#: src/lotus-engine.cpp:213 src/lotus-engine.cpp:378
 msgid "Custom Dictionary"
 msgstr "Từ điển tuỳ chỉnh"
 
 #: settings-gui/cpp/settings_backend.cpp:1231
-#: settings-gui/cpp/settings_backend.cpp:2296 src/lotus-config.h:177
-#: src/lotus-config.h:217 src/lotus-config.h:243
+#: settings-gui/cpp/settings_backend.cpp:2297 src/lotus-config.h:179
+#: src/lotus-config.h:220 src/lotus-config.h:246
 msgid "Custom Keymap"
 msgstr "Keymap tuỳ chỉnh"
 
@@ -344,15 +344,15 @@ msgstr "Các từ loại trừ trong từ điển tuỳ chỉnh"
 msgid "Custom key-to-action mappings"
 msgstr "Các ánh xạ phím tuỳ chỉnh"
 
-#: src/lotus-config.h:197
+#: src/lotus-config.h:199
 msgid "Cycle Mode Hotkey"
 msgstr "Phím tắt chuyển nhanh chế độ"
 
-#: src/lotus-config.h:67
+#: src/lotus-config.h:69
 msgid "Dark"
 msgstr "Tối"
 
-#: src/lotus-config.h:240
+#: src/lotus-config.h:243
 msgid "Date Format ($DATE in macro)"
 msgstr "Định dạng ngày ($DATE trong macro)"
 
@@ -360,7 +360,7 @@ msgstr "Định dạng ngày ($DATE trong macro)"
 msgid "Debug Log (*.log *.txt)"
 msgstr "Nhật ký gỡ lỗi (*.log *.txt)"
 
-#: settings-gui/cpp/settings_backend.cpp:2371
+#: settings-gui/cpp/settings_backend.cpp:2372
 msgid "Debug info exported"
 msgstr "Đã xuất thông tin gỡ lỗi"
 
@@ -372,15 +372,15 @@ msgstr "Giảm"
 msgid "Default"
 msgstr "Mặc định"
 
-#: src/lotus-config.h:236
+#: src/lotus-config.h:239
 msgid "Default Backspace Interval"
 msgstr "Khoảng cách giữa 2 phím xoá mặc định"
 
-#: src/lotus-config.h:235
+#: src/lotus-config.h:238
 msgid "Default Commit Interval"
 msgstr "Khoảng cách giữa 2 commit mặc định"
 
-#: src/lotus-config.h:237
+#: src/lotus-config.h:240
 msgid "Default Post Delay"
 msgstr "Độ trễ sau commit mặc định"
 
@@ -388,7 +388,7 @@ msgstr "Độ trễ sau commit mặc định"
 msgid "Default Timing"
 msgstr "Độ trễ mặc định"
 
-#: src/lotus-mode-menu.cpp:52
+#: src/lotus-mode-menu.cpp:54
 msgid "Default Typing"
 msgstr "Chế độ gõ mặc định"
 
@@ -412,8 +412,8 @@ msgstr "Từ trong từ điển không được chứa dấu cách."
 msgid "Disable"
 msgstr "Tắt"
 
-#: settings-gui/cpp/settings_backend.cpp:1462 src/lotus-config.h:37
-#: src/lotus-config.h:44 src/lotus-config.h:56
+#: settings-gui/cpp/settings_backend.cpp:1462 src/lotus-config.h:39
+#: src/lotus-config.h:46 src/lotus-config.h:58
 msgid "Disabled"
 msgstr "Tắt"
 
@@ -425,11 +425,11 @@ msgstr "Bỏ qua"
 msgid "Dismiss"
 msgstr "Đóng"
 
-#: src/lotus-config.h:209
+#: src/lotus-config.h:211
 msgid "Double Hyphen to Em-Dash (--)"
 msgstr "Dấu gạch ngang 2 lần để thành dấu gạch dài"
 
-#: src/lotus-config.h:208
+#: src/lotus-config.h:210
 msgid "Double Space to Period"
 msgstr "Phím cách 2 lần để chấm câu (thử nghiệm)"
 
@@ -451,7 +451,7 @@ msgstr "Phím tắt '{}' được sử dụng bởi một chế độ gõ khác 
 msgid "Edit Macro"
 msgstr "Sửa gõ tắt"
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Emoji Picker"
 msgstr "Chọn Emoji"
 
@@ -467,15 +467,15 @@ msgstr "Trống (0 gõ tắt)"
 msgid "Empty (0 words)"
 msgstr "Trống (0 từ)"
 
-#: src/lotus-config.h:203
+#: src/lotus-config.h:205
 msgid "Enable Macro"
 msgstr "Bật gõ tắt"
 
-#: src/lotus-config.h:203
+#: src/lotus-config.h:205
 msgid "Enable Spell Check Using Dictionary"
 msgstr "Bật kiểm tra chính tả bằng từ điển"
 
-#: src/lotus-config.h:77
+#: src/lotus-config.h:79
 msgid "English"
 msgstr "Tiếng Anh"
 
@@ -495,7 +495,7 @@ msgstr "Nhập tên tệp thực thi hoặc window class (ví dụ: discord, cod
 msgid "Escape to cancel · Backspace to disable"
 msgstr "Nhấn Escape để huỷ · Backspace để tắt"
 
-#: src/lotus-config.h:37 src/lotus-config.h:44
+#: src/lotus-config.h:39 src/lotus-config.h:46
 msgid "Everywhere"
 msgstr "Mọi nơi"
 
@@ -524,7 +524,7 @@ msgstr "Xuất thông tin gỡ lỗi"
 msgid "Export failed"
 msgstr "Xuất sao lưu thất bại"
 
-#: settings-gui/cpp/settings_backend.cpp:2143
+#: settings-gui/cpp/settings_backend.cpp:2144
 msgid "Export failed: cannot read custom dictionary."
 msgstr "Xuất thất bại: không thể đọc từ điển tuỳ chỉnh."
 
@@ -537,27 +537,27 @@ msgstr "Đang xuất thông tin gỡ lỗi..."
 msgid "Export…"
 msgstr "Xuất…"
 
-#: settings-gui/cpp/settings_backend.cpp:2163
+#: settings-gui/cpp/settings_backend.cpp:2164
 msgid "Failed to export backup."
 msgstr "Xuất sao lưu thất bại."
 
-#: settings-gui/cpp/settings_backend.cpp:2345
 #: settings-gui/cpp/settings_backend.cpp:2346
-#: settings-gui/cpp/settings_backend.cpp:2371
+#: settings-gui/cpp/settings_backend.cpp:2347
+#: settings-gui/cpp/settings_backend.cpp:2372
 msgid "Failed to export debug info"
 msgstr "Xuất thông tin gỡ lỗi thất bại"
 
-#: settings-gui/cpp/settings_backend.cpp:2187
-#: settings-gui/cpp/settings_backend.cpp:2243
+#: settings-gui/cpp/settings_backend.cpp:2188
+#: settings-gui/cpp/settings_backend.cpp:2244
 msgid "Failed to read backup: %1"
 msgstr "Đọc tệp sao lưu thất bại: %1"
 
-#: settings-gui/cpp/settings_backend.cpp:1639
+#: settings-gui/cpp/settings_backend.cpp:1640
 msgid "Failed to reset custom dictionary. Please check if Fcitx5 is running."
 msgstr ""
 "Cài đặt lại từ điển thất bại. Hãy kiểm tra xem Fcitx5 có đang chạy hay không."
 
-#: settings-gui/cpp/settings_backend.cpp:2332
+#: settings-gui/cpp/settings_backend.cpp:2333
 msgid "Failed to restore: %1"
 msgstr "Khôi phục thất bại: %1"
 
@@ -584,7 +584,7 @@ msgid "Failed to save Macros. Saved: %1"
 msgstr "Lưu gõ tắt thất bại. Đã lưu: %1"
 
 #: settings-gui/cpp/settings_backend.cpp:1155
-#: settings-gui/cpp/settings_backend.cpp:2262
+#: settings-gui/cpp/settings_backend.cpp:2263
 msgid "Failed to save settings. Please check if Fcitx5 is running."
 msgstr "Lưu cài đặt thất bại. Hãy kiểm tra xem Fcitx5 có đang chạy hay không."
 
@@ -592,8 +592,8 @@ msgstr "Lưu cài đặt thất bại. Hãy kiểm tra xem Fcitx5 có đang ch�
 msgid "Fcitx5 Lotus Settings"
 msgstr "Cài đặt Fcitx5 Lotus"
 
-#: settings-gui/cpp/settings_backend.cpp:2103
-#: settings-gui/cpp/settings_backend.cpp:2119
+#: settings-gui/cpp/settings_backend.cpp:2104
+#: settings-gui/cpp/settings_backend.cpp:2120
 msgid "Fcitx5 is not running. Cannot export settings."
 msgstr "Fcitx5 đang không chạy. Không thể xuất cài đặt."
 
@@ -617,7 +617,7 @@ msgstr "Định dạng cho biến động $TIME"
 msgid "General"
 msgstr "Tổng quan"
 
-#: settings-gui/cpp/settings_backend.cpp:2275
+#: settings-gui/cpp/settings_backend.cpp:2276
 msgid "General & Typing"
 msgstr "Tổng quan & Nhập liệu"
 
@@ -633,7 +633,7 @@ msgstr "Ẩn"
 msgid "Hide password"
 msgstr "Ẩn mật khẩu"
 
-#: src/lotus-config.h:244
+#: src/lotus-config.h:247
 msgid "Icon Color"
 msgstr "Màu biểu tượng"
 
@@ -657,7 +657,7 @@ msgstr "Tăng"
 msgid "Input"
 msgstr "Nhập liệu"
 
-#: src/lotus-config.h:194
+#: src/lotus-config.h:196
 msgid "Input Method"
 msgstr "Kiểu gõ"
 
@@ -673,7 +673,7 @@ msgstr "Chèn biến động $DATE"
 msgid "Insert $TIME dynamic placeholder"
 msgstr "Chèn biến động $TIME"
 
-#: settings-gui/qml/pages/TypingPage.qml:134
+#: settings-gui/qml/pages/TypingPage.qml:146
 msgid "Insert a period followed by a space when pressing Space twice."
 msgstr "Chèn dấu chấm theo sau bởi dấu cách khi nhấn phím Space hai lần."
 
@@ -681,14 +681,14 @@ msgstr "Chèn dấu chấm theo sau bởi dấu cách khi nhấn phím Space hai
 msgid "Interface"
 msgstr "Giao diện"
 
-#: src/lotus-config.h:219
+#: src/lotus-config.h:222
 msgid "Interface Language"
 msgstr "Ngôn ngữ giao diện"
 
-#: settings-gui/cpp/settings_backend.cpp:2181
-#: settings-gui/cpp/settings_backend.cpp:2194
-#: settings-gui/cpp/settings_backend.cpp:2237
-#: settings-gui/cpp/settings_backend.cpp:2250
+#: settings-gui/cpp/settings_backend.cpp:2182
+#: settings-gui/cpp/settings_backend.cpp:2195
+#: settings-gui/cpp/settings_backend.cpp:2238
+#: settings-gui/cpp/settings_backend.cpp:2251
 msgid "Invalid backup file"
 msgstr "Tệp sao lưu không hợp lệ"
 
@@ -697,7 +697,7 @@ msgstr "Tệp sao lưu không hợp lệ"
 msgid "JSON Backup (*.json)"
 msgstr "Sao lưu JSON (*.json)"
 
-#: src/lotus-config.h:169
+#: src/lotus-config.h:171
 msgid "Key"
 msgstr "Phím"
 
@@ -721,7 +721,7 @@ msgstr "Ngôn ngữ của addon Lotus và ứng dụng cài đặt."
 msgid "Licenses"
 msgstr "Giấy phép"
 
-#: src/lotus-config.h:67
+#: src/lotus-config.h:69
 msgid "Light"
 msgstr "Sáng"
 
@@ -733,7 +733,7 @@ msgstr "Tải ánh xạ phím từ bố cục có sẵn"
 msgid "Lotus"
 msgstr "Lotus"
 
-#: src/lotus-engine.cpp:1183
+#: src/lotus-engine.cpp:1195
 msgid "Lotus - Off"
 msgstr "Lotus - Tắt"
 
@@ -750,12 +750,12 @@ msgid ""
 "modes and input methods."
 msgstr "Lotus là bộ gõ tiếng Việt cho Fcitx5, hỗ trợ nhiều chế độ và kiểu gõ."
 
-#: src/lotus-notify.cpp:88
+#: src/lotus-notify.cpp:90
 msgid "Lotus: the uinput server is not running"
 msgstr "Lotus: máy chủ uinput đang không chạy"
 
-#: src/lotus-config.h:173 src/lotus-config.h:242 src/lotus-engine.cpp:211
-#: src/lotus-engine.cpp:379
+#: src/lotus-config.h:175 src/lotus-config.h:245 src/lotus-engine.cpp:208
+#: src/lotus-engine.cpp:375
 msgid "Macro"
 msgstr "Gõ tắt"
 
@@ -773,7 +773,7 @@ msgstr "Cảnh báo: từ gõ tắt không được chứa phím cách hoặc k�
 
 #: settings-gui/cpp/settings_backend.cpp:1211
 #: settings-gui/cpp/settings_backend.cpp:1382
-#: settings-gui/cpp/settings_backend.cpp:2289
+#: settings-gui/cpp/settings_backend.cpp:2290
 msgid "Macros"
 msgstr "Gõ tắt"
 
@@ -793,7 +793,7 @@ msgstr "Phóng to"
 msgid "Minimize"
 msgstr "Thu nhỏ"
 
-#: src/lotus-config.h:179 src/lotus-config.h:193
+#: src/lotus-config.h:181 src/lotus-config.h:195
 msgid "Mode"
 msgstr "Chế độ"
 
@@ -801,7 +801,7 @@ msgstr "Chế độ"
 msgid "Mode Menu"
 msgstr "Menu chế độ"
 
-#: src/lotus-config.h:196
+#: src/lotus-config.h:198
 msgid "Mode Menu Hotkey"
 msgstr "Phím tắt menu chế độ gõ"
 
@@ -809,7 +809,7 @@ msgstr "Phím tắt menu chế độ gõ"
 msgid "Mode Menu Switching"
 msgstr "Chuyển đổi qua Menu chế độ"
 
-#: src/lotus-config.h:238
+#: src/lotus-config.h:241
 msgid "Mode Order"
 msgstr "Thứ tự chế độ"
 
@@ -817,7 +817,7 @@ msgstr "Thứ tự chế độ"
 msgid "Modern Vietnamese Input Method for Linux"
 msgstr "Bộ gõ tiếng Việt hiện đại cho Linux"
 
-#: src/lotus-config.h:206
+#: src/lotus-config.h:208
 msgid "Modifier to Skip Macro for Next Word"
 msgstr "Phím để bỏ qua gõ tắt cho từ hiện tại"
 
@@ -849,15 +849,15 @@ msgstr "Không có từ gõ tắt khớp"
 msgid "No Matching Words"
 msgstr "Không có từ khớp"
 
-#: settings-gui/cpp/settings_backend.cpp:2109
+#: settings-gui/cpp/settings_backend.cpp:2110
 msgid "No custom dictionary file to export."
 msgstr "Không có tệp từ điển tuỳ chỉnh để xuất."
 
-#: settings-gui/cpp/settings_backend.cpp:2229
+#: settings-gui/cpp/settings_backend.cpp:2230
 msgid "No matching components found in backup"
 msgstr "Không tìm thấy thành phần phù hợp trong tệp sao lưu"
 
-#: src/lotus-config.h:37 src/lotus-config.h:44
+#: src/lotus-config.h:39 src/lotus-config.h:46
 msgid "Non-Start"
 msgstr "Không phải đầu từ"
 
@@ -878,7 +878,7 @@ msgstr "Rỗng"
 msgid "None (0 rules)"
 msgstr "Không có (0 quy tắc)"
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "OFF"
 msgstr "Tắt"
 
@@ -894,7 +894,7 @@ msgstr "Bật"
 msgid "Order"
 msgstr "Thứ tự"
 
-#: src/lotus-config.h:195
+#: src/lotus-config.h:197
 msgid "Output Charset"
 msgstr "Bảng mã"
 
@@ -902,7 +902,7 @@ msgstr "Bảng mã"
 msgid "Overwrite selected components: %1?"
 msgstr "Ghi đè các thành phần đã chọn: %1?"
 
-#: src/lotus-state.cpp:241
+#: src/lotus-state.cpp:275
 msgid "Page "
 msgstr "Trang "
 
@@ -910,15 +910,15 @@ msgstr "Trang "
 msgid "Per-application input modes and timing overrides"
 msgstr "Chế độ gõ và độ trễ riêng cho từng ứng dụng"
 
-#: settings-gui/qml/pages/TypingPage.qml:98
+#: settings-gui/qml/pages/TypingPage.qml:110
 msgid "Place tone marks on newer vowel positions (oà, uý instead of òa, úy)."
 msgstr "Đặt dấu thanh theo kiểu mới (oà, uý thay vì òa, úy)."
 
-#: src/lotus-config.h:182
+#: src/lotus-config.h:184
 msgid "Post Delay"
 msgstr "Độ trễ sau commit"
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Preedit"
 msgstr "Gạch chân"
 
@@ -934,7 +934,7 @@ msgstr ""
 "Tắt tuỳ chọn này để luôn sử dụng dịch vụ uinput, khi không có backend nào "
 "khả dụng thì uinput sẽ luôn được sử dụng."
 
-#: src/lotus-config.h:218
+#: src/lotus-config.h:221
 msgid "Prefer system keyboard injection when available"
 msgstr "Ưu tiên bơm phím qua hệ thống khi khả dụng"
 
@@ -1009,9 +1009,21 @@ msgstr "Khôi phục sao lưu?"
 msgid "Restore Defaults — {}"
 msgstr "Khôi phục mặc định — {}"
 
+#: src/lotus-config.h:213
+msgid "Restore Doubled Tone Keys in English Words"
+msgstr "Khôi phục phím gõ đúp gõ dấu trong từ tiếng Anh"
+
 #: settings-gui/qml/components/SectionResetDialog.qml:23
 msgid "Restore all modified settings to their factory defaults?"
 msgstr "Khôi phục tất cả cài đặt đã thay đổi về mặc định ban đầu?"
+
+#: settings-gui/qml/pages/TypingPage.qml:66
+msgid ""
+"Restore doubled Telex tone keys when committing an invalid English word with "
+"Space (e.g: p + a + s + s -> \"pass\" instead of \"pas\")."
+msgstr ""
+"Khôi phục phím kép để xoá dấu của chế độ Telex khi commit một từ tiếng Anh "
+"(ví dụ p + a + s + s -> \"pass\" thay vì \"pas\")."
 
 #: settings-gui/qml/components/SectionHeader.qml:67
 msgid "Restore section defaults"
@@ -1021,7 +1033,7 @@ msgstr "Khôi phục mặc định mục này"
 msgid "Restore selected components from a JSON backup file"
 msgstr "Khôi phục các thành phần đã chọn từ tệp sao lưu JSON"
 
-#: settings-gui/cpp/settings_backend.cpp:1662
+#: settings-gui/cpp/settings_backend.cpp:1663
 msgid "Restored defaults for %1"
 msgstr "Đã khôi phục mặc định cho %1"
 
@@ -1033,7 +1045,7 @@ msgstr "Thử lại"
 msgid "Rule already exists"
 msgstr "Quy tắc đã tồn tại"
 
-#: src/lotus-config.h:185
+#: src/lotus-config.h:187
 msgid "Rules"
 msgstr "Quy tắc"
 
@@ -1072,7 +1084,7 @@ msgstr "Tìm từ..."
 msgid "Search..."
 msgstr "Tìm kiếm..."
 
-#: settings-gui/cpp/settings_backend.cpp:2097
+#: settings-gui/cpp/settings_backend.cpp:2098
 msgid "Select at least one component to export"
 msgstr "Chọn ít nhất một thành phần để xuất"
 
@@ -1080,7 +1092,7 @@ msgstr "Chọn ít nhất một thành phần để xuất"
 msgid "Select at least one component to import"
 msgstr "Chọn ít nhất một thành phần để nhập"
 
-#: src/lotus-engine.cpp:220
+#: src/lotus-engine.cpp:217
 msgid "Settings"
 msgstr "Cài đặt"
 
@@ -1088,35 +1100,35 @@ msgstr "Cài đặt"
 msgid "Settings saved"
 msgstr "Đã lưu cài đặt"
 
-#: src/lotus-config.h:56
+#: src/lotus-config.h:58
 msgid "Shift"
 msgstr "Shift"
 
-#: src/lotus-config.h:233
+#: src/lotus-config.h:236
 msgid "Shortcut for Default Typing"
 msgstr "Phím tắt cho Chế độ gõ mặc định"
 
-#: src/lotus-config.h:231
+#: src/lotus-config.h:234
 msgid "Shortcut for Emoji Picker"
 msgstr "Phím tắt cho Chọn Emoji"
 
-#: src/lotus-config.h:232
+#: src/lotus-config.h:235
 msgid "Shortcut for OFF"
 msgstr "Phím tắt cho Tắt"
 
-#: src/lotus-config.h:229
+#: src/lotus-config.h:232
 msgid "Shortcut for Preedit"
 msgstr "Phím tắt cho Gạch chân"
 
-#: src/lotus-config.h:227
+#: src/lotus-config.h:230
 msgid "Shortcut for Surrounding Text"
 msgstr "Phím tắt cho Văn bản xung quanh"
 
-#: src/lotus-config.h:223
+#: src/lotus-config.h:226
 msgid "Shortcut for Uinput (Smooth)"
 msgstr "Phím tắt cho Uinput (Mượt)"
 
-#: src/lotus-config.h:225
+#: src/lotus-config.h:228
 msgid "Shortcut for Uinput (Super Smooth)"
 msgstr "Phím tắt cho Uinput (Siêu mượt)"
 
@@ -1124,11 +1136,11 @@ msgstr "Phím tắt cho Uinput (Siêu mượt)"
 msgid "Shortcuts"
 msgstr "Phím tắt"
 
-#: src/lotus-config.h:232
+#: src/lotus-config.h:235
 msgid "Show Default Typing"
 msgstr "Hiển thị chế độ gõ mặc định"
 
-#: src/lotus-config.h:230
+#: src/lotus-config.h:233
 msgid "Show Emoji Picker"
 msgstr "Hiển thị chế độ Chọn Emoji"
 
@@ -1136,23 +1148,23 @@ msgstr "Hiển thị chế độ Chọn Emoji"
 msgid "Show More (%1)"
 msgstr "Xem thêm (%1)"
 
-#: src/lotus-config.h:231
+#: src/lotus-config.h:234
 msgid "Show OFF"
 msgstr "Hiển thị chế độ Tắt"
 
-#: src/lotus-config.h:228
+#: src/lotus-config.h:231
 msgid "Show Preedit"
 msgstr "Hiển thị chế độ Gạch chân"
 
-#: src/lotus-config.h:226
+#: src/lotus-config.h:229
 msgid "Show Surrounding Text"
 msgstr "Hiển thị chế độ Văn bản xung quanh"
 
-#: src/lotus-config.h:222
+#: src/lotus-config.h:225
 msgid "Show Uinput (Smooth)"
 msgstr "Hiển thị chế độ Uinput (Mượt)"
 
-#: src/lotus-config.h:224
+#: src/lotus-config.h:227
 msgid "Show Uinput (Super Smooth)"
 msgstr "Hiển thị chế độ Uinput (Siêu mượt)"
 
@@ -1160,7 +1172,7 @@ msgstr "Hiển thị chế độ Uinput (Siêu mượt)"
 msgid "Show password"
 msgstr "Hiện mật khẩu"
 
-#: src/lotus-engine.cpp:210 src/lotus-engine.cpp:378
+#: src/lotus-engine.cpp:207 src/lotus-engine.cpp:374
 msgid "Spell Check"
 msgstr "Kiểm tra chính tả"
 
@@ -1168,7 +1180,7 @@ msgstr "Kiểm tra chính tả"
 msgid "Spelling"
 msgstr "Chính tả"
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Surrounding Text"
 msgstr "Văn bản xung quanh"
 
@@ -1182,7 +1194,7 @@ msgstr ""
 "Thao tác này sẽ thay thế toàn bộ phím hiện có bằng %1. Bạn có chắc chắn "
 "không?"
 
-#: src/lotus-config.h:239
+#: src/lotus-config.h:242
 msgid "Time Format ($TIME in macro)"
 msgstr "Định dạng giờ ($TIME trong gõ tắt)"
 
@@ -1198,7 +1210,7 @@ msgstr "Dấu thanh & Dấu câu"
 msgid "Total words"
 msgstr "Tổng số từ"
 
-#: settings-gui/qml/pages/TypingPage.qml:146
+#: settings-gui/qml/pages/TypingPage.qml:158
 msgid "Transform -- into an em-dash (—)."
 msgstr "Chuyển -- thành dấu gạch dài (—)."
 
@@ -1214,15 +1226,15 @@ msgstr "Biểu tượng khay"
 msgid "Trigger Key"
 msgstr "Phím kích hoạt"
 
-#: src/lotus-engine.cpp:1073
+#: src/lotus-engine.cpp:1085
 msgid "Type"
 msgstr "Gõ"
 
-#: src/lotus-config.h:200
+#: src/lotus-config.h:202
 msgid "Type [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 msgstr "Gõ [ -> ơ, ] -> ư, { -> Ơ, } -> Ư"
 
-#: src/lotus-config.h:199
+#: src/lotus-config.h:201
 msgid "Type w to Produce ư"
 msgstr "Gõ w thành ư"
 
@@ -1230,15 +1242,15 @@ msgstr "Gõ w thành ư"
 msgid "Typing"
 msgstr "Nhập liệu"
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Uinput (Smooth)"
 msgstr "Uinput (Mượt)"
 
-#: src/lotus-config.h:31
+#: src/lotus-config.h:33
 msgid "Uinput (Super Smooth)"
 msgstr "Uinput (Siêu mượt)"
 
-#: src/lotus-notify.cpp:84
+#: src/lotus-notify.cpp:86
 msgid ""
 "Uinput modes need the Lotus uinput server. Enable the server service for "
 "your distribution and init system."
@@ -1250,7 +1262,7 @@ msgstr ""
 msgid "Unsaved Changes"
 msgstr "Thay đổi chưa lưu"
 
-#: src/lotus-config.h:214
+#: src/lotus-config.h:217
 msgid "Use Lotus Status Icons"
 msgstr "Sử dụng biểu tượng trạng thái Lotus"
 
@@ -1258,15 +1270,15 @@ msgstr "Sử dụng biểu tượng trạng thái Lotus"
 msgid "Use custom key-to-action bindings when Input Method is Custom"
 msgstr "Sử dụng ánh xạ phím tuỳ chỉnh khi Kiểu gõ là Custom"
 
-#: src/lotus-config.h:211
+#: src/lotus-config.h:214
 msgid "Use oà, uý (Instead Of òa, úy)"
 msgstr "Sử dụng oà, uý (Thay vì òa, úy)"
 
-#: src/lotus-config.h:169
+#: src/lotus-config.h:171
 msgid "Value"
 msgstr "Giá trị"
 
-#: src/lotus-config.h:77
+#: src/lotus-config.h:79
 msgid "Vietnamese"
 msgstr "Tiếng Việt"
 
@@ -1300,7 +1312,7 @@ msgstr ""
 "với từ sai'. Dùng cho tên riêng, thuật ngữ kỹ thuật hoặc từ chưa có trong "
 "danh sách mặc định."
 
-#: settings-gui/qml/pages/TypingPage.qml:110
+#: settings-gui/qml/pages/TypingPage.qml:122
 msgid "You can type tone marks at the end of the word or anywhere inside."
 msgstr "Bạn có thể gõ dấu câu ở cuối từ hoặc bất cứ đâu."
 

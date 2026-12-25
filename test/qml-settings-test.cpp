@@ -213,6 +213,7 @@ namespace {
             enumItem(QStringLiteral("InterfaceLanguage"), QStringLiteral("Interface Language"), QStringLiteral("English"), interfaceLanguages),
             makeItem(QStringLiteral("SpellCheck"), QStringLiteral("Boolean"), QStringLiteral("Spell Check"), true, {}),
             makeItem(QStringLiteral("AutoNonVnRestore"), QStringLiteral("Boolean"), QStringLiteral("Auto Restore"), true, {}),
+            makeItem(QStringLiteral("RestoreDoubledToneKeys"), QStringLiteral("Boolean"), QStringLiteral("Restore Doubled Tone Keys"), false, {}),
             makeItem(QStringLiteral("DdFreeStyle"), QStringLiteral("Boolean"), QStringLiteral("Free dd to đ"), true, {}),
             makeItem(QStringLiteral("ModernStyle"), QStringLiteral("Boolean"), QStringLiteral("Modern Tone Style"), true, {}),
             makeItem(QStringLiteral("FreeMarking"), QStringLiteral("Boolean"), QStringLiteral("Free Tone Marking"), true, {}),
@@ -435,6 +436,8 @@ namespace {
         check("factory default PreferVirtualKeyboard", vals.value(QStringLiteral("PreferVirtualKeyboard")).toBool() == *cfg.preferVirtualKeyboard);
         check("factory default SpellCheck", vals.value(QStringLiteral("SpellCheck")).toBool() == *cfg.spellCheck);
         check("factory default AutoNonVnRestore", vals.value(QStringLiteral("AutoNonVnRestore")).toBool() == *cfg.autoNonVnRestore);
+        check("factory default RestoreDoubledToneKeys == false",
+              vals.value(QStringLiteral("RestoreDoubledToneKeys")).toBool() == *cfg.restoreDoubledToneKeys && !*cfg.restoreDoubledToneKeys);
         check("factory default DdFreeStyle", vals.value(QStringLiteral("DdFreeStyle")).toBool() == *cfg.ddFreeStyle);
         check("factory default ModernStyle == true", vals.value(QStringLiteral("ModernStyle")).toBool() == *cfg.modernStyle && *cfg.modernStyle);
         check("factory default FreeMarking", vals.value(QStringLiteral("FreeMarking")).toBool() == *cfg.freeMarking);
