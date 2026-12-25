@@ -1,7 +1,7 @@
 %bcond_without tests
 
 Name:           fcitx5-lotus
-Version:        7.1.2
+Version:        7.2.0
 Release:        1
 Summary:        Vietnamese input method for fcitx5
 License:        GPL-3.0-or-later
@@ -125,8 +125,5 @@ fi
 %systemd_postun_with_restart fcitx5-lotus-server@.service
 
 %changelog
-* Wed Dec 23 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.1.2-1
-- Remove charset "Unicode tổ hợp"
-- Restore doubled Telex tone keys in English words
-- Restrict oo vowel cluster to c/ng codas
-- Fix delay surrounding text report in some app
+* Fri Dec 25 2026 Nguyen Hoang Ky <nhktmdzhg@gmail.com> - 7.2.0-1
+- Add option to restore doubled tone keys in English words
